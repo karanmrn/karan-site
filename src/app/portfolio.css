@@ -43,8 +43,7 @@ button {
 .project-name,
 .closing,
 .options,
-.contact-link,
-.sculpture figcaption {
+.contact-link {
   display: flex;
   align-items: center;
 }
@@ -196,44 +195,6 @@ button {
   text-decoration: none;
   margin-right: 8px;
 }
-.sculpture {
-  position: relative;
-  display: grid;
-  place-items: center;
-  isolation: isolate;
-}
-.sculpture::before {
-  content: "";
-  position: absolute;
-  inset: -3% -11%;
-  z-index: -1;
-  background:
-    radial-gradient(#89b9b84a 0.9px, transparent 1px) 0 0/23px 23px,
-    radial-gradient(ellipse, #20393d59, transparent 69%);
-  mask-image: radial-gradient(ellipse, #000 28%, transparent 71%);
-}
-.sculpture canvas {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  cursor: grab;
-  touch-action: pan-y;
-  outline-offset: -5px;
-}
-.sculpture canvas:active {
-  cursor: grabbing;
-}
-.sculpture figcaption {
-  position: absolute;
-  bottom: -2%;
-  gap: 14px;
-  color: #909da4;
-  font:
-    12px var(--font-geist-mono),
-    monospace;
-}
-.sculpture button,
 .sheet form button {
   display: grid;
   place-items: center;
@@ -244,18 +205,9 @@ button {
   color: #b9c4c9;
   background: #0d1013;
 }
-.sculpture button:hover,
 .sheet form button:hover {
   color: white;
   border-color: #76858e;
-}
-.sculpture svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-  width: 16px;
 }
 .work,
 .closing,
@@ -464,17 +416,12 @@ dialog::backdrop {
   .intro h1 {
     font-size: 8.4vw;
   }
-  .sculpture figcaption {
-    bottom: -4%;
-  }
+
   .gallery {
     gap: 16px;
   }
   .hero-links {
     gap: 17px;
-  }
-  .sculpture::before {
-    inset: -3% -7%;
   }
 }
 @media (max-width: 820px) {
@@ -531,17 +478,7 @@ dialog::backdrop {
   .hero-links {
     margin-top: 23px;
   }
-  .sculpture {
-    width: min(98%, 460px);
-    justify-self: center;
-    margin-top: 12px;
-  }
-  .sculpture figcaption {
-    bottom: -3%;
-  }
-  .sculpture::before {
-    inset: 0 -4%;
-  }
+
   .work {
     padding: 33px 0 44px;
   }
@@ -587,9 +524,6 @@ dialog::backdrop {
   }
   .place {
     font-size: 12px;
-  }
-  .sculpture figcaption {
-    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -710,14 +644,7 @@ dialog::backdrop {
 .role a:hover {
   text-decoration: underline;
 }
-.sculpture canvas[data-ready="false"] {
-  background: url(/images/knot.webp) center/contain no-repeat;
-  cursor: default;
-  pointer-events: none;
-}
-.sculpture canvas {
-  max-width: 100%;
-}
+
 .essays {
   max-width: 805px;
 }

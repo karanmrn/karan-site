@@ -9,7 +9,7 @@ export const metadata = { title: "Experience", description: site.description };
 
 export default function Experience() {
   return (
-    <main id="main-content" className={`frame inner ${styles.career}`}>
+    <main id="main-content" className={`frame inner career-list ${styles.career}`}>
       <h1>Experience</h1>
       <p className={styles.intro}>
         I’m Karan Manoharan. I build AI tools and data platforms at Pets Choice.

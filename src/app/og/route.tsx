@@ -7,7 +7,7 @@ export function GET() {
     (
       <div
         style={{
-          background: "#07080a",
+          background: "#050c18",
           width: "1200px",
           height: "630px",
           display: "flex",
@@ -16,7 +16,7 @@ export function GET() {
           padding: "80px",
         }}
       >
-        <p style={{ color: "#9fb8c7", fontSize: "24px", margin: 0 }}>
+        <p style={{ color: "#ffd497", fontSize: "24px", margin: 0 }}>
           Senior AI Engineer and founder of PubMaxx
         </p>
         <h1

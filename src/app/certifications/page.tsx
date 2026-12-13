@@ -28,7 +28,7 @@ const issuerCount = new Set(
 export default function CertificationsPage() {
   return (
     <main id="main-content" className="py-16 sm:py-24">
-      <Container size="wide">
+      <Container size="wide" className="certificates">
         <section className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-end">
           <SectionHeader
             headingLevel="h1"

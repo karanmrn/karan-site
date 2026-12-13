@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { LocalTime } from "@/components/LocalTime";
-import { Sculpture } from "@/components/Sculpture";
+
 import { Arrow, Contact } from "@/components/Contact";
 import { Showcase } from "@/components/Showcase";
 
 export default function Home() {
   return (
-    <main id="main-content" className="frame">
+    <main id="main-content" className="frame landing">
       <section className="intro">
         <div className="identity">
           <LocalTime />
           <h1>
             Karan
             <br />
-            Manoharan<span>.</span>
+            <em>
+              Manoharan<span>.</span>
+            </em>
           </h1>
           <p>
             Senior AI Engineer and founder of{" "}
@@ -50,7 +52,6 @@ export default function Home() {
             </a>
           </div>
         </div>
-        <Sculpture />
       </section>
       <section id="projects" className="work">
         <div className="section-row">
@@ -60,6 +61,18 @@ export default function Home() {
           </Link>
         </div>
         <Showcase />
+      </section>
+      <section className="pathways">
+        <h2>Beyond the builds</h2>
+        <Link href="/resume">
+          <span>Experience</span> <Arrow />
+        </Link>
+        <Link href="/writing">
+          <span>Writing</span> <Arrow />
+        </Link>
+        <Link href="/about">
+          <span>About me</span> <Arrow />
+        </Link>
       </section>
       <section className="closing">
         <h2>What are you building?</h2>
