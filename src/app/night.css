@@ -842,3 +842,35 @@ dialog::backdrop {
     background: linear-gradient(#030b19c9, transparent 17svh, #030d1aa0 32svh);
   }
 }
+
+.place .forecast {
+  border-left: 1px solid #8996a969;
+  padding-left: 11px;
+  letter-spacing: 0.035em;
+}
+.place .forecast:hover,
+.world-menu small a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 450px) {
+  .place {
+    gap: 7px;
+    letter-spacing: 0.03em;
+  }
+  .place .forecast,
+  .place time {
+    padding-left: 7px;
+  }
+}
+@media (max-width: 355px) {
+  .place {
+    font-size: 9px;
+    gap: 5px;
+    letter-spacing: 0;
+  }
+  .place .forecast,
+  .place time {
+    padding-left: 5px;
+  }
+}

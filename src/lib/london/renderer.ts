@@ -1,3 +1,4 @@
+import type { atmosphere } from "./weather";
 import { sample } from "./flight";
 import { smooth, workView } from "./voyage";
 import type { flight } from "./voyage";
@@ -258,6 +259,8 @@ export function createRenderer(el: HTMLCanvasElement) {
         "boatX",
         "bridgeOpen",
         "weather",
+        "conditions",
+        "wind",
         "daylight",
         "xray",
         "level",
@@ -286,6 +289,7 @@ export function createRenderer(el: HTMLCanvasElement) {
       wire: boolean,
       floor: number,
       daylight: number,
+      air: ReturnType<typeof atmosphere> & { drift: number; flutter: number },
       camera?: ReturnType<typeof flight>,
     ) {
       if (width !== el.width || height !== el.height) {
@@ -358,7 +362,7 @@ export function createRenderer(el: HTMLCanvasElement) {
         horizonWater = Math.min(0.91, Math.max(0.04, horizonWater));
       }
       const minute = Math.floor(Date.now() / 60000);
-      if (minute !== lastMinute && (scene > 3 || sky === 0)) {
+      if (minute !== lastMinute && scene > 3) {
         [londonHour, londonMinute] = clock
           .format(new Date())
           .split(":")
@@ -385,6 +389,7 @@ export function createRenderer(el: HTMLCanvasElement) {
         pose?.f ?? 0,
       );
       gl.uniform3f(w.angles, pose?.yaw ?? 0, pose?.pitch ?? 0, pose?.bank ?? 0);
+      gl.uniform4f(w.wind, air.flutter, air.east, air.wind, air.fog);
       gl.uniform1f(w.daylight, daylight);
       gl.uniform1f(w.time, time);
       gl.uniform1f(w.level, floor);
@@ -458,11 +463,9 @@ export function createRenderer(el: HTMLCanvasElement) {
           (mobile ? 0.19 : 0.08) * full,
         mobile ? 0.038 : 0.082,
       );
-      const hour = londonHour;
-      gl.uniform1f(
-        s.weather,
-        sky || (hour >= 6 && hour < 15 ? 2 : hour >= 15 && hour < 20 ? 3 : 1),
-      );
+      gl.uniform4f(s.conditions, air.cloud, air.rain, air.fog, air.snow);
+      gl.uniform4f(s.wind, air.drift, air.east, air.wind, air.warm);
+      gl.uniform1f(s.weather, sky);
       gl.uniform1f(s.xray, wire ? 1 : 0);
       gl.uniform1f(s.rush, camera?.travel ?? 0);
       gl.uniform1f(s.daylight, daylight);

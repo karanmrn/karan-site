@@ -30,7 +30,7 @@ Select the X on the pump or the Pubmaxxing title to open the live site in anothe
 
 ## Explore
 
-- Open [Seasons](http://127.0.0.1:3480/seasons). Swipe the sleeves or press the arrow keys. Each of the eight seasons has a soundtrack. The Everest sleeve links to the Chennai role in Experience. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
+- Open [Seasons](http://127.0.0.1:3480/seasons). Drag the covers, swipe horizontally on a trackpad or press the arrow keys. Each of the eight seasons has a soundtrack. The Everest sleeve links to the Chennai role in Experience. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
 - Select the MacBook Pro or one of the four NVIDIA DGX Spark units in [Karan OS](http://127.0.0.1:3480/os) to see local models. Press Command K or Control K to search projects, apps, repositories and songs. Try “met Lewis” for the Formula 1 post.
 - In [After Hours](http://127.0.0.1:3480/after-hours), select the Karan Radio sign or the turntable. [Favourites](http://127.0.0.1:3480/after-hours?mode=radio) contains eight tracks from Liked Songs. Choose a song to open Spotify. LondonMaxxing opens the playlist. The car opens the racing strategy game. The helmet on the right links to Karan’s post about meeting Lewis Hamilton. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
 - Open [Pit wall](http://127.0.0.1:3480/after-hours?mode=garage) to play the F1 tyre strategy game.
@@ -54,3 +54,13 @@ The route uses native scrolling. The camera smooths isolated wheel movements ove
 The site follows the device theme by default. Use the sun or moon beside Menu to save a preference in this browser. Select Menu, City settings, then Use device theme to follow the device again. The city uses a matching still image only if WebGL fails.
 
 The browser caches files under `/images` for one day. Rename a changed image and update its references if visitors need the change immediately. The room artwork cache holds up to 32 MiB of RGBA pixels in the current tab and clears on reload. The London renderer uploads vehicle geometry once per WebGL context. Big Ben updates its hands once a minute when in view.
+
+## London weather
+
+Live London is the default sky. The existing City settings menu also offers manual presets. Light and dark modes remain independent of the weather. Cloud cover, wind, precipitation, visibility and sunrise or sunset influence the outdoor scene. Indoor lighting follows the theme.
+
+The browser requests `/api/weather` after the first paint and refreshes about every 15 minutes while the page is visible. The server queries fixed coordinates near Tower Bridge. It caches the upstream response for ten minutes. If data is unavailable, the city still works. The browser discards readings older than 40 minutes when it checks for updates.
+
+[Open-Meteo](https://open-meteo.com/en/docs) supplies modelled current conditions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The artwork interprets these values. The local preview uses the free non-commercial API. Check the [usage terms](https://open-meteo.com/en/terms) before commercial use.
+
+Run `node tests/weather.mjs` and `node tests/seasons.mjs` against the local preview for weather fallback, manual presets, scrubbing, rapid reversal and reduced motion.

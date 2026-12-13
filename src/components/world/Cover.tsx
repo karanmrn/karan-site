@@ -1,5 +1,12 @@
 import { chapters } from "@/data/chapters";
-export function Cover({ index: i, title }: { index: number; title?: string }) {
+import { memo } from "react";
+export const Cover = memo(function Cover({
+  index: i,
+  title,
+}: {
+  index: number;
+  title?: string;
+}) {
   const { name, ink, tint } = chapters[i];
   const seq = (n: number) => Array.from({ length: n }, (_, j) => j);
   return (
@@ -10,14 +17,6 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
       style={{ backgroundColor: tint, color: ink }}
     >
       <defs>
-        <filter id={"noise" + i}>
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency=".61"
-            numOctaves="3"
-            stitchTiles="stitch"
-          />
-        </filter>
         <linearGradient id={"wash" + i} x2="0%" y2="100%">
           <stop stopColor={tint} />
           <stop offset="1" stopColor="#fff1c8" />
@@ -236,13 +235,6 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
           />
         ))}
       </g>
-      <rect
-        width="400"
-        height="400"
-        filter={"url(#noise" + i + ")"}
-        opacity=".23"
-        style={{ mixBlendMode: "multiply" }}
-      />
     </svg>
   );
-}
+});

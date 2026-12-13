@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { landmarks } from "@/lib/london/city";
 import { bindVoyage, flight, routeMotion } from "@/lib/london/voyage";
+import { atmosphere } from "@/lib/london/weather";
 import { createRenderer } from "@/lib/london/renderer";
 
 function destination(path: string) {
@@ -91,6 +92,7 @@ export function River() {
   const node = useRef<HTMLCanvasElement>(null);
   const {
     daylight,
+    conditions,
     sky,
     wire,
     scene: override,
@@ -141,6 +143,7 @@ export function River() {
   const [active, setActive] = useState([0, 0, 0, 0, 0]);
   const request = useRef({
     effects: active,
+    air: atmosphere(conditions, sky),
     daylight,
     sky,
     wire,
@@ -192,6 +195,8 @@ export function River() {
       /* An ephemeral seed works without storage. */
     }
     let time = seed;
+    const air = { ...state.air, drift: 0, flutter: 0 };
+    const fields = Object.keys(state.air) as (keyof typeof state.air)[];
     const effects = [0, 0, 0, 0, 0];
     function draw(now: number) {
       frame = 0;
@@ -274,6 +279,15 @@ export function River() {
         camera && state.trip < 0.5
           ? 0.5 * Math.sin(Math.min(1, state.trip * 2) * Math.PI) ** 2
           : 0;
+      // Integrate wind rather than multiplying elapsed time by the latest
+      // speed. A new forecast must not jump the clouds across the skyline.
+      const blend = state.playing ? 1 - Math.exp(-dt / 630) : 1;
+      for (const field of fields)
+        air[field] += (state.air[field] - air[field]) * blend;
+      if (state.playing) {
+        air.drift += air.east * dt * 0.001;
+        air.flutter += (1.6 + air.wind * 4) * dt * 0.001;
+      }
       engine.render(
         scene,
         time,
@@ -288,6 +302,7 @@ export function River() {
         state.wire,
         state.floor,
         sun,
+        air,
         camera,
       );
       delay = moving || state.trip !== destination ? 0 : 31;
@@ -422,6 +437,7 @@ export function River() {
     state.floor = path === "/resume" ? floor : 0;
     state.effects = active;
     state.daylight = daylight;
+    state.air = atmosphere(conditions, sky);
     state.sky = sky;
     state.wire = wire;
     state.playing = playing;
@@ -430,7 +446,18 @@ export function River() {
     window.dispatchEvent(new Event("voyage"));
     state.wake();
     document.getElementById("portfolio")!.inert = tour;
-  }, [active, playing, tour, target, daylight, sky, wire, floor, path]);
+  }, [
+    active,
+    playing,
+    tour,
+    target,
+    daylight,
+    conditions,
+    sky,
+    wire,
+    floor,
+    path,
+  ]);
   useEffect(() => {
     const state = request.current;
     state.pan = 0;

@@ -513,13 +513,14 @@ body:has(.records) {
   z-index: -1;
 }
 .shelf {
-  --size: min(30vw, 43vh, 445px);
-  height: calc(var(--size) * 1.17);
+  --size: min(30vw, clamp(224px, 65svh - 265px, 420px));
+  height: calc(var(--size) * 1.22);
+  margin-inline: calc((100% - 100vw) / 2);
   perspective: 1400px;
   position: relative;
   isolation: isolate;
-  touch-action: pan-y;
-  margin: 2vh 0 0;
+  touch-action: pan-y pinch-zoom;
+  margin-top: 2svh;
   cursor: grab;
   user-select: none;
 }
@@ -529,22 +530,33 @@ body:has(.records) {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform-style: preserve-3d;
-  transition:
-    transform 0.82s cubic-bezier(0.2, 0.78, 0.18, 1),
-    opacity 0.45s;
-  transform: translate(-50%, -50%)
-    translate3d(
-      calc(var(--off) * 73%),
-      calc(var(--depth) * 2%),
-      calc(var(--depth) * -190px)
+  --step: 73%;
+  transform: translate3d(
+      calc(-50% + var(--off) * var(--step) - var(--centre) * 5%),
+      calc(-48% - var(--centre) * 2%),
+      calc(var(--depth) * -185px)
     )
-    rotateY(calc(var(--off) * -35deg));
-  filter: brightness(calc(1 - var(--depth) * 0.24));
+    rotateY(calc(var(--off) * -31deg - var(--centre) * 8deg))
+    rotateZ(calc(var(--centre) * -3deg));
   cursor: grab;
+  will-change: transform;
 }
-.sleeve[aria-pressed="true"] {
-  transform: translate(-54%, -50%) rotateY(-9deg) rotateX(4deg) rotateZ(-3deg);
+.shelf:active,
+.shelf:active .sleeve {
+  cursor: grabbing;
+}
+.sleeve:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #080a18;
+  opacity: calc(var(--depth) * 0.19);
+  pointer-events: none;
+}
+.sleeve .cover {
+  box-shadow:
+    -3px 1px 0 #bbac8b,
+    0 14px 25px #03091755;
 }
 .cover {
   display: block;
@@ -562,7 +574,8 @@ body:has(.records) {
   top: 2%;
   left: 2%;
   border-radius: 50%;
-  transition: transform 1s ease;
+  transform: translateX(calc(var(--centre) * 25%))
+    rotate(calc(var(--centre) * 58deg));
   box-shadow:
     2px 3px 5px #0008,
     inset 0 0 0 2px #292938;
@@ -591,17 +604,10 @@ body:has(.records) {
       #131315 2px 3.3px
     );
 }
-.sleeve[aria-pressed="true"] .vinyl {
-  transform: translateX(24%) rotate(60deg);
-  transition-delay: 0.28s;
-}
-.sleeve[aria-pressed="true"]:hover .vinyl {
-  transform: translateX(41%) rotate(112deg);
-}
 .selector {
   justify-content: center;
   gap: 8px;
-  margin: 10px auto 30px;
+  margin: 10px auto clamp(14px, 2svh, 30px);
 }
 .selector button {
   width: 45px;
@@ -628,11 +634,11 @@ body:has(.records) {
   display: grid;
   grid-template-columns: 1fr 1.22fr;
   gap: 38px;
-  padding-top: 30px;
+  padding-top: clamp(16px, 2.3svh, 30px);
   border-top: 1px solid var(--edge);
 }
 #portfolio .chapter h1 {
-  font-size: clamp(44px, 5vw, 82px);
+  font-size: clamp(44px, min(5vw, 7.5svh), 82px);
   margin-top: 8px;
 }
 .chapter .primary-link,
@@ -642,20 +648,15 @@ body:has(.records) {
 }
 @media (max-width: 820px) {
   .shelf {
-    --size: min(58vw, 37vh);
-    margin-top: 4vh;
+    --size: min(58vw, 30svh);
+    margin-top: 2svh;
   }
   .sleeve {
-    transform: translate(-50%, -50%)
-      translate3d(calc(var(--off) * 59%), 4%, calc(var(--depth) * -185px))
-      rotateY(calc(var(--off) * -34deg));
-  }
-  .sleeve[aria-pressed="true"] {
-    transform: translate(-57%, -50%) rotateY(-9deg) rotateX(4deg) rotateZ(-3deg);
+    --step: 63%;
   }
   .selector {
     gap: 1px;
-    margin: 16px auto 23px;
+    margin: 10px auto 15px;
   }
   .selector .tick {
     width: 8.5vw;
@@ -667,7 +668,7 @@ body:has(.records) {
   .chapter {
     grid-template-columns: 1fr;
     gap: 3px;
-    padding-top: 21px;
+    padding-top: 14px;
   }
   .record-head .eyebrow {
     font-size: 10px;
@@ -1906,22 +1907,11 @@ body:has(.after) .night-shade {
     font-size: 12px;
   }
 }
-.shelf {
-  overflow: clip;
-  overflow-clip-margin: 0px;
-  margin-inline: calc((100% - 100vw) / 2);
-  height: calc(var(--size) * 1.22);
-}
-.sleeve {
-  pointer-events: auto;
+#portfolio main.world.records {
+  padding-top: clamp(14px, 2.6svh, 36px);
 }
 html:has(.records) {
   overflow-x: clip;
-}
-@media (min-width: 821px) {
-  .shelf {
-    --size: min(30vw, 40vh, 420px);
-  }
 }
 @media (max-width: 820px) {
   .after .record-head .options {

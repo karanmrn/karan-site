@@ -12,10 +12,12 @@ import Link from "next/link";
 import { music, spotifyProfile } from "@/data/music";
 import { routes } from "@/data/chapters";
 import { useDaylight, setMode } from "./theme";
+import { useWeather } from "./useWeather";
+import type { LondonWeather } from "@/lib/london/weather";
 import { Evie } from "./Evie";
 
 export const skies = [
-  "London time",
+  "Live London",
   "Midnight",
   "Sunrise",
   "Golden hour",
@@ -26,6 +28,7 @@ type UserWorld = {
   track: number;
   radio: (i: number) => void;
   sky: number;
+  conditions: LondonWeather | null;
   weather: (i: number) => void;
   scene: number | null;
   go: (i: number | null) => void;
@@ -88,9 +91,10 @@ export function Narrate({ text }: { text: string }) {
 export function Universe({ children }: { children: ReactNode }) {
   const path = usePathname();
   const daylight = useDaylight();
-  const [sky, weather] = useState(1),
+  const [sky, weather] = useState(0),
     [wire, scan] = useState(false),
     [scene, go] = useState<number | null>(null);
+  const conditions = useWeather(sky === 0);
   const [history, save] = useState<string[]>([]),
     [track, select] = useState(-1),
     [mini, minimise] = useState(false),
@@ -138,8 +142,9 @@ export function Universe({ children }: { children: ReactNode }) {
               .filter((s: unknown) => typeof s === "string")
               .slice(-24),
           );
+        // Migrate the previous default midnight sky. Keep explicit presets.
         if (Number.isInteger(state.sky) && skies[state.sky])
-          weather(Number(state.sky));
+          weather(state.sky === 1 && !state.liveSky ? 0 : Number(state.sky));
       } catch {}
     });
     window.addEventListener("keydown", onKey);
@@ -162,7 +167,10 @@ export function Universe({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (history.length)
       try {
-        localStorage.setItem("szn:v1", JSON.stringify({ sky, history }));
+        localStorage.setItem(
+          "szn:v1",
+          JSON.stringify({ sky, history, liveSky: true }),
+        );
       } catch {}
   }, [history, sky]);
   const item = music[track];
@@ -170,6 +178,7 @@ export function Universe({ children }: { children: ReactNode }) {
     <World.Provider
       value={{
         daylight,
+        conditions,
         sky,
         weather,
         wire,
@@ -235,6 +244,19 @@ export function Universe({ children }: { children: ReactNode }) {
               {paused ? "Resume motion" : "Pause motion"}
             </button>
           </div>
+          {conditions && (
+            <small>
+              London weather from{" "}
+              <a
+                href="https://open-meteo.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open-Meteo
+              </a>{" "}
+              · {Math.round(conditions.wind)} km/h wind
+            </small>
+          )}
           {history.length > 1 && (
             <small>Your trail · {history.slice(-5).join(" / ")}</small>
           )}
@@ -253,7 +275,7 @@ export function Universe({ children }: { children: ReactNode }) {
             className="copy"
             onClick={() => {
               save([]);
-              weather(1);
+              weather(0);
               scan(false);
               try {
                 localStorage.removeItem("szn:v1");

@@ -1,7 +1,15 @@
 "use client";
-import { useState, useRef, useEffect, type CSSProperties } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  type CSSProperties,
+} from "react";
 import { Passage as Link } from "@/components/world/Passage";
 import { chapters } from "@/data/chapters";
+import { turntable } from "./turntable";
 import { Cover } from "@/components/world/Cover";
 import { Narrate, useWorld } from "@/components/world/World";
 import { Arrow } from "@/components/Contact";
@@ -9,12 +17,17 @@ import { Arrow } from "@/components/Contact";
 export function Seasons() {
   const [current, set] = useState(0),
     [alternate, flip] = useState(false);
-  const start = useRef(0);
-  const { go, radio, visit } = useWorld();
+  const shelf = useRef<HTMLDivElement>(null);
+  const deck = useRef<ReturnType<typeof turntable> | null>(null);
+  const selected = useRef(0);
+
+  const { go, radio, visit, paused } = useWorld();
   const c = chapters[current],
     n = chapters.length;
   function pick(i: number) {
     const next = (i + n) % n;
+    if (selected.current === next) return;
+    selected.current = next;
     set(next);
     flip(false);
     visit(chapters[next].name);
@@ -24,10 +37,30 @@ export function Seasons() {
     } catch {}
     window.speechSynthesis?.cancel();
   }
+  const choose = useEffectEvent(pick);
+  useLayoutEffect(() => {
+    const table = turntable(shelf.current!, selected.current, paused, (index) =>
+      choose(index),
+    );
+    deck.current = table;
+    return () => {
+      table.dispose();
+      deck.current = null;
+    };
+  }, [paused]);
+  function change(i: number) {
+    deck.current?.move(i);
+    pick(i);
+  }
   useEffect(() => {
+    function restore(index: number) {
+      selected.current = index;
+      deck.current?.move(index, true);
+      set(index);
+    }
     const id = requestAnimationFrame(() => {
       const i = Number(location.hash.slice(1));
-      if (i >= 1 && i <= n && Number.isInteger(i)) set(i - 1);
+      if (i >= 1 && i <= n && Number.isInteger(i)) restore(i - 1);
       else
         try {
           const saved = localStorage.getItem("szn:record");
@@ -39,7 +72,7 @@ export function Seasons() {
                   (item) =>
                     item.name === (saved === "PubMaxx" ? "Pubmaxxing" : saved),
                 );
-            if (chapters[idx]) set(idx);
+            if (chapters[idx]) restore(idx);
           }
         } catch {}
     });
@@ -53,8 +86,8 @@ export function Seasons() {
     function key(e: KeyboardEvent) {
       if (document.querySelector("dialog[open]") || e.metaKey || e.altKey)
         return;
-      if (e.key === "ArrowRight") pick(current + 1);
-      if (e.key === "ArrowLeft") pick(current - 1);
+      if (e.key === "ArrowRight") change(selected.current + 1);
+      if (e.key === "ArrowLeft") change(selected.current - 1);
     }
     window.addEventListener("keydown", key);
     return () => {
@@ -76,25 +109,11 @@ export function Seasons() {
       <div
         className="shelf"
         aria-label="Season selector"
-        onPointerDown={(e) => {
-          start.current = e.clientX;
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerUp={(e) => {
-          const dx = e.clientX - start.current;
-          if (Math.abs(dx) > 32) {
-            pick(current + (dx < 0 ? 1 : -1));
-          } else {
-            const hit = document
-              .elementFromPoint(e.clientX, e.clientY)
-              ?.closest("button");
-            if (hit?.dataset.index) pick(Number(hit.dataset.index));
-          }
-        }}
+        ref={shelf}
+        role="group"
       >
         {chapters.map((it, i) => {
-          const distance =
-            ((i - current + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
+          const distance = ((i + Math.floor(n / 2)) % n) - Math.floor(n / 2);
           return (
             <button
               key={it.name}
@@ -103,14 +122,16 @@ export function Seasons() {
               aria-pressed={current === i}
               data-index={i}
               onClick={(e) => {
-                if (e.detail === 0) pick(i);
+                if (e.detail === 0) change(i);
               }}
-              tabIndex={Math.abs(distance) > 1 ? -1 : 0}
+              tabIndex={current === i ? 0 : -1}
               style={
                 {
+                  "--tone": it.tint,
+                  "--centre": Number(i === 0),
                   "--off": distance,
                   "--depth": Math.abs(distance),
-                  zIndex: 5 - Math.abs(distance),
+                  zIndex: 4 - Math.abs(distance),
                   opacity: Math.abs(distance) > 2 ? 0 : 1,
                 } as CSSProperties
               }
@@ -122,7 +143,10 @@ export function Seasons() {
         })}
       </div>
       <div className="selector">
-        <button aria-label="Previous season" onClick={() => pick(current - 1)}>
+        <button
+          aria-label="Previous season"
+          onClick={() => change(selected.current - 1)}
+        >
           ←
         </button>
         {chapters.map((item, i) => (
@@ -131,24 +155,27 @@ export function Seasons() {
             key={item.name}
             aria-label={"Select " + item.name}
             aria-current={i === current}
-            onClick={() => pick(i)}
+            onClick={() => change(i)}
           >
             0{i + 1}
           </button>
         ))}
-        <button aria-label="Next season" onClick={() => pick(current + 1)}>
+        <button
+          aria-label="Next season"
+          onClick={() => change(selected.current + 1)}
+        >
           →
         </button>
       </div>
-      <section key={current} className="chapter" aria-live="polite">
+      <section className="chapter" aria-live="polite">
         <div>
           <span className="eyebrow">
             {alternate ? "Imagined timeline" : c.year}
           </span>
-          <h1>{alternate ? "What if?" : c.subtitle}</h1>
+          <h1 key={current}>{alternate ? "What if?" : c.subtitle}</h1>
         </div>
         <div>
-          <p>{alternate ? c.alternate : c.story}</p>
+          <p key={current}>{alternate ? c.alternate : c.story}</p>
           <div className="options">
             <Link className="primary-link" href={c.link}>
               {c.action}
@@ -168,7 +195,7 @@ export function Seasons() {
               {alternate ? "Back to reality" : "What if?"}
             </button>
             <Narrate
-              key={String(alternate)}
+              key={current + String(alternate)}
               text={alternate ? c.alternate : c.story}
             />
           </div>
