@@ -1,4 +1,6 @@
 "use client";
+import { Narrate } from "./world/World";
+import Link from "next/link";
 import { useRef } from "react";
 import { featured } from "@/data/featured";
 import { Arrow, Contact, remember } from "./Contact";
@@ -72,6 +74,7 @@ function Project({ item }: { item: (typeof featured)[number] }) {
       <dialog
         ref={ref}
         aria-label={item.name}
+        onClose={() => window.speechSynthesis?.cancel()}
         onClick={(e) => {
           if (e.target === e.currentTarget) ref.current?.close();
         }}
@@ -83,6 +86,7 @@ function Project({ item }: { item: (typeof featured)[number] }) {
           <small>{item.category}</small>
           <h2>{item.name}</h2>
           <p>{item.detail}</p>
+          <Narrate text={item.detail} />
           <div className="options">
             <a
               className="primary-link"
@@ -92,6 +96,12 @@ function Project({ item }: { item: (typeof featured)[number] }) {
             >
               {item.action} <Arrow />
             </a>
+            <Link
+              className="outline-link"
+              href={item.name === "PubMaxx" ? "/pub" : "/os?app=lab"}
+            >
+              {item.name === "PubMaxx" ? "Enter the pub" : "Open the lab"}
+            </Link>
             <Contact className="outline-link" subject={item.name}>
               Get in touch
             </Contact>

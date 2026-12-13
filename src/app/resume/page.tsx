@@ -9,7 +9,10 @@ export const metadata = { title: "Experience", description: site.description };
 
 export default function Experience() {
   return (
-    <main id="main-content" className={`frame inner career-list ${styles.career}`}>
+    <main
+      id="main-content"
+      className={`frame inner career-list ${styles.career}`}
+    >
       <h1>Experience</h1>
       <p className={styles.intro}>
         I’m Karan Manoharan. I build AI tools and data platforms at Pets Choice.
@@ -30,8 +33,21 @@ export default function Experience() {
 
       <section>
         <h2>Work</h2>
-        {companySystems.map((job) => (
-          <article className={styles.entry} key={job.company}>
+        <nav aria-label="Shard floors" className="floors">
+          <small>The Shard / Career lift</small>
+          {companySystems.map((job, i) => (
+            <a key={job.company} href={"#floor-" + (4 - i)}>
+              <b>0{4 - i}</b>
+              {job.company}
+            </a>
+          ))}
+        </nav>
+        {companySystems.map((job, i) => (
+          <article
+            id={"floor-" + (4 - i)}
+            className={styles.entry}
+            key={job.company}
+          >
             <div className={styles.meta}>
               <span>{job.dates}</span>
               <span>{job.location}</span>

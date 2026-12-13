@@ -62,6 +62,9 @@ export default function AboutPage() {
           Ask me about Formula 1 race strategy, spacing on a basketball court or
           where to get a pint in London.
         </p>
+        <Link href="/after-hours?mode=flat">
+          Visit my virtual flat <Arrow />
+        </Link>
         <Contact className="primary-link">
           Get in touch <Arrow />
         </Contact>

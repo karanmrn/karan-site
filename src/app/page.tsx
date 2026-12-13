@@ -26,7 +26,13 @@ export default function Home() {
             I build tools for AI agents and help Londoners find a good pint.
           </p>
           <div className="hero-links">
-            <a className="primary-link" href="#projects">
+            <Link className="primary-link" href="/seasons">
+              <svg width="15" height="16" viewBox="0 0 16 16">
+                <path d="M3 2L14 8 3 14Z" fill="currentColor" />
+              </svg>
+              Play the seasons
+            </Link>
+            <a className="quick-work" href="#projects">
               Explore projects <Arrow down />
             </a>
             <a href={site.github} aria-label="GitHub">
@@ -64,6 +70,15 @@ export default function Home() {
       </section>
       <section className="pathways">
         <h2>Beyond the builds</h2>
+        <Link href="/os">
+          Karan OS <Arrow />
+        </Link>
+        <Link href="/after-hours">
+          After Hours <Arrow />
+        </Link>
+        <Link href="/pub">
+          The PubMaxx Arms <Arrow />
+        </Link>
         <Link href="/resume">
           <span>Experience</span> <Arrow />
         </Link>

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useWorld } from "./world/World";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { landmarks } from "@/lib/london/city";
@@ -20,8 +21,8 @@ const tourLinks = [
       "London is where I build AI systems and plan my next night out.",
   },
   {
-    href: "/projects",
-    label: "Projects",
+    href: "/pub",
+    label: "Enter the pub",
     description:
       "My imaginary local, named after the app I built for finding real pubs.",
   },
@@ -88,7 +89,22 @@ function Control({
 export function River() {
   const path = usePathname();
   const node = useRef<HTMLCanvasElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const { sky, wire, scene: override, paused, pause, visit } = useWorld();
+  const playing = !paused;
+  const setPlaying = (value: boolean) => pause(!value);
+  const room = ["/os", "/after-hours", "/seasons", "/pub"].includes(path);
+  const [floor, setFloor] = useState(0);
+  useEffect(() => {
+    function floorFromHash() {
+      setFloor(Number(location.hash.match(/^#floor-([1-4])$/)?.[1] || 0));
+    }
+    const id = requestAnimationFrame(floorFromHash);
+    window.addEventListener("hashchange", floorFromHash);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("hashchange", floorFromHash);
+    };
+  }, [path]);
   const [ready, show] = useState(false);
   const [tour, expand] = useState(false);
 
@@ -96,12 +112,21 @@ export function River() {
   const [choice, select] = useState<{ key: string; index: number } | null>(
     null,
   );
-  const auto = path === "/" && lower ? 1 : destination(path);
+  const auto =
+    override ??
+    ((path === "/" && lower) || path === "/pub"
+      ? 1
+      : path === "/after-hours"
+        ? 3
+        : destination(path));
   const key = path + ":" + auto;
   const target = choice?.key === key ? choice.index : auto;
   const [active, setActive] = useState([0, 0, 0, 0, 0]);
   const request = useRef({
     effects: active,
+    sky,
+    wire,
+    floor,
     scene: target,
     playing: false,
     expanded: false,
@@ -113,7 +138,7 @@ export function River() {
   useEffect(() => {
     const el = node.current!,
       state = request.current;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+
     const small = matchMedia("(max-width: 820px)");
     let engine: ReturnType<typeof createRenderer>;
     let frame = 0,
@@ -182,6 +207,9 @@ export function River() {
         small.matches,
         seed,
         effects,
+        state.sky,
+        state.wire,
+        state.floor,
       );
       delay = moving ? 0 : 31;
       if (state.playing) wake();
@@ -217,9 +245,6 @@ export function River() {
       show(false);
       expand(false);
     }
-    function preference() {
-      setPlaying(!reduce.matches);
-    }
     function pointer(e: PointerEvent) {
       if (
         e.pointerType !== "mouse" ||
@@ -252,10 +277,10 @@ export function River() {
     window.addEventListener("pointermove", pointer);
     window.addEventListener("scroll", update, { passive: true });
     document.addEventListener("visibilitychange", wake);
-    reduce.addEventListener("change", preference);
+
     el.addEventListener("webglcontextlost", lost);
     el.addEventListener("webglcontextrestored", initialise);
-    preference();
+
     initialise();
     update();
     return () => {
@@ -265,20 +290,23 @@ export function River() {
       window.removeEventListener("pointermove", pointer);
       window.removeEventListener("scroll", update);
       document.removeEventListener("visibilitychange", wake);
-      reduce.removeEventListener("change", preference);
+
       el.removeEventListener("webglcontextlost", lost);
       el.removeEventListener("webglcontextrestored", initialise);
     };
   }, []);
   useEffect(() => {
     const state = request.current;
+    state.floor = path === "/resume" ? floor : 0;
     state.effects = active;
+    state.sky = sky;
+    state.wire = wire;
     state.playing = playing;
     state.expanded = tour;
     state.scene = target;
     state.wake();
     document.getElementById("portfolio")!.inert = tour;
-  }, [active, playing, tour, target]);
+  }, [active, playing, tour, target, sky, wire, floor, path]);
   useEffect(() => {
     const state = request.current;
     state.pan = 0;
@@ -289,6 +317,7 @@ export function River() {
   function step(direction: number) {
     const to = (target + direction + landmarks.length) % landmarks.length;
     select({ key, index: to });
+    visit(landmarks[to]);
   }
   function interact() {
     setActive((prev) =>
@@ -303,6 +332,9 @@ export function River() {
     <figure
       className="river"
       data-tour={tour}
+      data-room={room}
+      data-paused={paused}
+      data-wire={wire}
       data-home={path === "/" && !lower}
       data-place={station}
       data-live={ready}
@@ -375,6 +407,24 @@ export function River() {
             </Link>
           </div>
         </>
+      )}
+      {tour && (
+        <div className="taxi">
+          <span>Black cab</span>
+          {landmarks.map((name, i) => (
+            <button
+              aria-label={"Ride to " + name}
+              aria-pressed={target === i}
+              key={name}
+              onClick={() => {
+                select({ key, index: i });
+                visit(name);
+              }}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
       )}
       <figcaption>
         <div className="station" aria-live="polite">

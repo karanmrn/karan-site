@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Cover } from "@/components/world/Cover";
 import { Badge } from "@/components/Badge";
 
 import { getWritingPosts } from "@/lib/writing";
@@ -17,21 +18,28 @@ export default async function WritingPage() {
     <main className="frame inner essays" id="main-content">
       <h1>Writing</h1>
       <div className="mt-10 space-y-4">
-        {posts.map((post) => (
+        {posts.map((post, i) => (
           <Link
             key={post.slug}
             href={`/writing/${post.slug}`}
-            className="block rounded-md border border-line bg-panel p-5 transition hover:border-muted hover:bg-panel-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="book-link block rounded-md border border-line bg-panel p-5 transition hover:border-muted hover:bg-panel-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
-            <p className="text-sm text-accent-soft">{post.date}</p>
-            <h2 className="mt-3 text-xl font-semibold text-foreground">
-              {post.title}
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-muted">{post.summary}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <Badge key={tag}>{tag}</Badge>
-              ))}
+            <div className="book" aria-hidden="true">
+              <Cover index={[4, 2, 3, 1, 0, 6, 5][i % 7]} title="Notes" />
+            </div>
+            <div>
+              <p className="text-sm text-accent-soft">{post.date}</p>
+              <h2 className="mt-3 text-xl font-semibold text-foreground">
+                {post.title}
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-muted">
+                {post.summary}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {post.tags.map((tag) => (
+                  <Badge key={tag}>{tag}</Badge>
+                ))}
+              </div>
             </div>
           </Link>
         ))}

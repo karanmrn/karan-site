@@ -38,6 +38,18 @@ export function Contact({
   const ref = useRef<HTMLDialogElement>(null);
   const [topic, setTopic] = useState("");
   const [selection, setSelection] = useState("");
+  const [note, setNote] = useState("");
+  function greeting(subject: string) {
+    if (subject === "A role on my team")
+      return "Hi Karan, I read about your work in AI and data engineering. Could we talk about a role on my team?";
+    if (subject === "Just saying hello" || !subject)
+      return "Hi Karan, I took a trip through your London site and wanted to say hello.";
+    if (subject === "A project together")
+      return "Hi Karan, I have an idea I’d like to build with you.";
+    if (subject === "Your writing")
+      return "Hi Karan, I was reading your notes on data and AI. I have a question.";
+    return "Hi Karan, I’d love to talk about " + subject + ".";
+  }
   const [status, setStatus] = useState("");
   function open() {
     let suggested = subject;
@@ -50,6 +62,9 @@ export function Contact({
       try {
         suggested = sessionStorage.getItem("interest") || "";
       } catch {}
+    if (!suggested && route === "/after-hours") suggested = "LondonMaxxing";
+    if (!suggested && route === "/os") suggested = "Karan OS";
+    setNote(greeting(suggested || ""));
     setTopic(suggested || "");
     setSelection(suggested || "");
     setStatus("");
@@ -82,17 +97,32 @@ export function Contact({
           <form method="dialog">
             <button aria-label="Close">×</button>
           </form>
+          <div className="phonebooth">
+            <span>TELEPHONE</span>
+          </div>
           <h2>Get in touch</h2>
           <label>
             What’s on your mind?
             <select
               value={selection || "Just saying hello"}
-              onChange={(e) => setSelection(e.target.value)}
+              onChange={(e) => {
+                setSelection(e.target.value);
+                setNote(greeting(e.target.value));
+              }}
             >
               {options.map((v) => (
                 <option key={v}>{v}</option>
               ))}
             </select>
+          </label>
+          <label>
+            Draft message
+            <textarea
+              value={note}
+              maxLength={800}
+              className="field"
+              onChange={(e) => setNote(e.target.value)}
+            />
           </label>
           <a
             className="contact-link"
@@ -100,7 +130,9 @@ export function Contact({
               "mailto:" +
               site.email +
               "?subject=" +
-              encodeURIComponent(selection || "Just saying hello")
+              encodeURIComponent(selection || "Just saying hello") +
+              "&body=" +
+              encodeURIComponent(note)
             }
           >
             {site.email} <Arrow />

@@ -8,10 +8,13 @@ uniform float orbit;
 uniform float turn;
 uniform float lift;
 uniform vec3 illumination;
+uniform float level;
 uniform float time;
+out vec3 bary;
 out vec3 colour;
 out float glow;
 void main(){
+ bary=vec3(gl_VertexID%3==0,gl_VertexID%3==1,gl_VertexID%3==2);
  vec3 p=pos;
  if(lift!=0.){
    mat2 axis=mat2(cos(.39),sin(.39),-sin(.39),cos(.39));
@@ -48,10 +51,13 @@ void main(){
  if(abs(pos.x-184.)<1.7&&pos.y>6.4&&pos.y<8.36&&pigment.r>.9){
   colour=mix(colour,vec3(.25,.72,1.),illumination.z);
  }
+ if(level>0. && abs(pos.x-92.)<2.25 && pos.z>-1.5 && abs(pos.y-2.14*level)<.43)colour=vec3(1.,.76,.34);
  glow=(1.-haze*.65)*(.92+.08*sin(time*2.1+pos.x*425.+pos.y*143.));
 }`;
 export const worldFragment = `#version 300 es
 precision highp float;
+in vec3 bary;
+uniform float xray;
 in vec3 colour;
 in float glow;
 uniform bool light;
@@ -63,7 +69,9 @@ void main(){
   frag=vec4((colour+vec3(.15))*intensity*glow,0.);
  }else{
     float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
-    frag=vec4(colour*(.96+.08*grain),1.);
+    vec3 band=smoothstep(vec3(0.),max(fwidth(bary),vec3(.0001)),bary);
+    float edge=1.-min(band.x,min(band.y,band.z));
+    frag=vec4(mix(colour*(.96+.08*grain),vec3(.01,.06,.095)+vec3(.16,.97,.9)*edge*.69,xray),1.);
  }
 }`;
 export const screenVertex = `#version 300 es
@@ -82,6 +90,8 @@ uniform float time;
 uniform vec2 resolution;
 uniform vec4 view;
 uniform vec3 sky;
+uniform float weather;
+uniform float xray;
 out vec4 frag;
 float field(vec2 p){return texture(noiseMap,p).r;}
 float hash(vec2 p){
@@ -123,7 +133,11 @@ vec3 air(vec2 p){
   vec3 moon=vec3(1.,.948,.815)*(1.08+.28*(m-.5)-.12*r*r-vapour*.07);
   colour=mix(colour,moon,1.-smoothstep(.98,1.01,r));
  }
- return colour;
+ if(weather==2.) colour=mix(colour, mix(vec3(1.,.7,.55),vec3(.24,.57,.9),h)+.12*n,.69);
+ if(weather==3.) colour=mix(colour, mix(vec3(1.,.42,.07),vec3(.28,.065,.285),smoothstep(.0,1.,h))+.18*n,.69);
+ if(weather==4.) colour=mix(colour,vec3(.21,.28,.38)*n,.7);
+ if(r<.99 && weather>1.&& weather<4.)colour=vec3(1.,.91,.68);
+ return mix(colour,colour*vec3(.24,.73,.76),xray);
 }
 void main(){
  float depth=view.y-uv.y;
@@ -144,6 +158,12 @@ void main(){
    float shimmer=.61+ripple*.51;
    col=vec3(.012,.037,.081)+col*shimmer*vec3(.96,1.,1.09);
    col+=vec3(.045,.072,.109)*max(ripple,0.);
+ }
+ if(weather==4.){
+  vec2 rain=vec2(uv.x+uv.y*.22,uv.y)*vec2(260.,21.);
+  float speed=hash(vec2(floor(rain.x),0.));
+  rain.y+=time*(8.+speed*9.);
+  col+=vec3(.15,.22,.33)*smoothstep(.78,.99,hash(floor(rain)))*max(0.,1.-abs(fract(rain.x)-.5)*6.)*fract(rain.y);
  }
  col*=1.-.25*pow(length((uv-.5)*1.42),2.);
  col+=(hash(gl_FragCoord.xy)-.5)*.029;

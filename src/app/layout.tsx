@@ -8,6 +8,8 @@ import { site } from "@/lib/site";
 import "./globals.css";
 import "./portfolio.css";
 import "./night.css";
+import "./world.css";
+import { Universe } from "@/components/world/World";
 import { River } from "@/components/River";
 
 const instrumentSerif = Instrument_Serif({
@@ -63,18 +65,20 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable}`}
     >
       <body>
-        <River />
-        <div id="portfolio">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-panel focus:px-4 focus:py-2 focus:text-foreground focus:outline focus:outline-2 focus:outline-accent"
-          >
-            Skip to main content
-          </a>
-          <Navbar />
-          {children}
-          <Footer />
-        </div>
+        <Universe>
+          <River />
+          <div id="portfolio">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-panel focus:px-4 focus:py-2 focus:text-foreground focus:outline focus:outline-2 focus:outline-accent"
+            >
+              Skip to main content
+            </a>
+            <Navbar />
+            {children}
+            <Footer />
+          </div>
+        </Universe>
       </body>
     </html>
   );

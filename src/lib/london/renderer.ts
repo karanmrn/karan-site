@@ -30,7 +30,12 @@ function movingLights(scene: number, time: number, lift: number) {
       const x =
         (((i * 7.71 + time * (i % 3 === 0 ? 0.79 : 1.25)) % 40) - 20) * dir;
       if (lift > 0 && Math.abs(x) < 5.1) continue;
-      if (i % 5 === 0) {
+      if (i % 5 === 2) {
+        g.block(x, 2.33, 0.32 * dir, 0.59, 0.185, 0.22, 0x10121d);
+        g.block(x, 2.51, 0.32 * dir, 0.36, 0.13, 0.22, 0x141a26, 0.8);
+        g.panel(x, 2.52, 0.32 * dir + 0.12, 0.28, 0.075, 0xc0d2e7);
+        g.lamp(x, 2.66, 0.32 * dir, 0xff9e10, 0.22);
+      } else if (i % 5 === 0) {
         g.block(x, 2.33, 0.32 * dir, 0.87, 0.39, 0.24, 0xd8221b);
         for (let j = -2; j <= 2; j++)
           for (const y of [2.4, 2.58])
@@ -215,6 +220,9 @@ export function createRenderer(el: HTMLCanvasElement) {
         "turn",
         "lift",
         "illumination",
+        "weather",
+        "xray",
+        "level",
       ].map((key) => [key, gl.getUniformLocation(p, key)]),
     );
   const w = uniforms(world),
@@ -232,6 +240,9 @@ export function createRenderer(el: HTMLCanvasElement) {
       mobile: boolean,
       seed: number,
       effects: number[],
+      sky: number,
+      wire: boolean,
+      floor: number,
     ) {
       if (width !== el.width || height !== el.height) {
         width = el.width;
@@ -283,8 +294,10 @@ export function createRenderer(el: HTMLCanvasElement) {
       gl.uniform2f(w.resolution, width, height);
       gl.uniform1f(w.orbit, pan * 0.104 + 0.036 * Math.sin(time * 0.14 + seed));
       gl.uniform1f(w.time, time);
+      gl.uniform1f(w.level, floor);
       gl.uniform3f(w.illumination, effects[1], effects[2], effects[4]);
       gl.uniform1i(w.light, 0);
+      gl.uniform1f(w.xray, wire ? 1 : 0);
       gl.uniform1f(w.turn, 0);
       shapes(gl.TRIANGLES);
       lines(gl.LINES);
@@ -325,6 +338,12 @@ export function createRenderer(el: HTMLCanvasElement) {
         (mobile ? 0.43 : 0.763) + tilt * 0.016 + (mobile ? 0.19 : 0.08) * full,
         mobile ? 0.038 : 0.082,
       );
+      const hour = sky === 0 ? Number(clock.format(new Date()).slice(0, 2)) : 0;
+      gl.uniform1f(
+        s.weather,
+        sky || (hour >= 6 && hour < 15 ? 2 : hour >= 15 && hour < 20 ? 3 : 1),
+      );
+      gl.uniform1f(s.xray, wire ? 1 : 0);
       gl.uniform1f(s.time, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
