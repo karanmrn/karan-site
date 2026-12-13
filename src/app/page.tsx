@@ -14,8 +14,7 @@ export default function Home() {
           <div className="identity">
             <LocalTime />
             <h1>
-              Karan
-              <br />
+              <strong>Karan</strong>{" "}
               <em>
                 Manoharan<span>.</span>
               </em>
@@ -24,10 +23,7 @@ export default function Home() {
               Senior AI Engineer and founder of{" "}
               <a href="https://pubmaxxing.com">PubMaxx</a>.
             </p>
-            <p>
-              I make tools for coding agents. I also built an app to settle
-              where we’re going for a pint.
-            </p>
+            <p>I’m mapping what a pint costs across London.</p>
             <div className="hero-links">
               <a className="fly" href="#to-pub">
                 Fly through London <Arrow down />
@@ -38,7 +34,7 @@ export default function Home() {
       </Voyage>
       <section id="projects" className="work">
         <div className="section-row">
-          <h2>Selected projects</h2>
+          <h2>My projects</h2>
           <Link href="/projects">
             All projects <Arrow />
           </Link>
@@ -64,7 +60,7 @@ export default function Home() {
         </Link>
       </section>
       <section className="closing">
-        <h2>What are you building?</h2>
+        <h2>Say hello</h2>
         <Contact className="primary-link">
           Get in touch <Arrow />
         </Contact>

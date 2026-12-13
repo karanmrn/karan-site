@@ -20,9 +20,9 @@ export default function ProjectsPage() {
           <h2>London experiments</h2>
         </div>
         <p className="mt-5 text-muted">
-          I’m also exploring how rent varies across London. My rental prototype
-          scores rent pressure on a 500 metre grid. It’s part of a wider project
-          I call London Nervous System.
+          I split London into 500 metre squares to compare rent pressure from
+          one neighbourhood to the next. It’s a prototype called London Nervous
+          System.
         </p>
       </section>
       <section className="work">

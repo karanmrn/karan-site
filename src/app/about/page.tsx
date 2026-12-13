@@ -8,17 +8,20 @@ export default function AboutPage() {
     <main id="main-content" className="frame inner reading">
       <h1>About me</h1>
       <p className="lead">
-        I’m Karan, a Senior AI Engineer in London. I started PubMaxx to help
-        friends agree on a pub and see what a pint costs before they get there.
+        I’m Karan. I worked with data in Chennai and Delhi, moved to Cardiff for
+        my master’s and now live in London.
       </p>
       <p>
-        At Pets Choice, I work on a different kind of question. When someone in
-        sales asks how much margin an account makes, can an AI agent give them
-        the same number as finance? I build the data models and tests behind
-        those answers.
+        At Pets Choice, I make sure sales and finance get the same answer when
+        they ask about margins. I build the models and tests behind those
+        numbers.
       </p>
       <section className="role">
         <h2>On my desk</h2>
+        <p>
+          I built <a href="https://pubmaxxing.com">PubMaxx</a> for the point in
+          a group chat when everyone wants a pint and nobody’s picked a pub.
+        </p>
         <p>
           I run coding agents across several Macs. Each one reads the same three
           short guides about how I work, how I write and what I mean when I say
@@ -71,7 +74,7 @@ export default function AboutPage() {
         </Link>
       </section>
       <section className="role">
-        <h2>Off the clock</h2>
+        <h2>Get in touch</h2>
         <p>
           Ask me about Formula 1 race strategy, spacing on a basketball court or
           where to get a pint in London.

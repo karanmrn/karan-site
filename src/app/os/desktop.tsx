@@ -94,10 +94,6 @@ export function Desktop() {
             <Network />
           ) : app[0] === "print" ? (
             <Fingerprint />
-          ) : app[0] === "replay" ? (
-            <Replay />
-          ) : app[0] === "museum" ? (
-            <Museum />
           ) : (
             <Terminal launch={launch} />
           )}
@@ -109,7 +105,7 @@ export function Desktop() {
 function Terminal({ launch }: { launch: Launch }) {
   const [commands, run] = useState([
     "karan@studio ~ % help",
-    "Open an app by name: lab, map, graph, print, replay, museum, desk.",
+    "Apps: lab, map, graph, print, desk.",
     "Try whoami, ls, firstmate, night, clear or type a project name.",
   ]);
   const [q, set] = useState("");
@@ -134,17 +130,18 @@ function Terminal({ launch }: { launch: Launch }) {
             return;
           }
           const links: Record<string, string> = {
+            projects: "/projects",
             night: "/after-hours?mode=midnight",
             pubmaxx: "/pub",
             evie: "/projects",
             kstack: "/projects",
-            spotify: "/after-hours",
+            spotify: "/after-hours?mode=radio",
             firstmate: "https://github.com/kunchenguid/firstmate/pull/8217",
           };
           const output: Record<string, string> = {
             whoami: "Karan Manoharan · Senior AI Engineer / PubMaxx founder",
             ls: "PubMaxx   Evie   kstack   Firstmate   Spotify",
-            help: "lab  map  graph  print  replay  museum  desk  ls  whoami  firstmate  night  clear",
+            help: "lab  map  graph  print  desk  projects  ls  whoami  firstmate  night  clear",
           };
           if (Object.hasOwn(links, cmd)) open(links[cmd]);
           run(
@@ -171,107 +168,6 @@ function Terminal({ launch }: { launch: Launch }) {
         <button>Run</button>
       </form>
       <small>Portfolio simulation · No shell commands run on this Mac.</small>
-    </div>
-  );
-}
-const setbacks = [
-  [
-    "One test, two Macs",
-    "Firstmate",
-    "The same process tests behaved differently under different parent processes. Inherited environment settings interfered with the result.",
-    "I isolated those settings and improved the macOS tests. The upstream project merged the change.",
-    "https://github.com/kunchenguid/firstmate/pull/8217",
-  ],
-  [
-    "Five spreadsheets, five answers",
-    "Pets Choice",
-    "Sales and finance had conflicting definitions of contribution margin. A polished dashboard would still have given them conflicting answers.",
-    "I put the shared definitions into one dbt layer that Power BI and Snowflake could both use.",
-    "/projects/semantic-metrics-unit-economics-layer",
-  ],
-  [
-    "Missing evidence",
-    "This website",
-    "Three images in the Snowflake case study returned 404. A page could load successfully while its evidence disappeared.",
-    "I removed the broken embeds, kept the architecture diagram and checked image requests alongside page status.",
-    "/projects/snowflake-iceberg-lakehouse-platform",
-  ],
-];
-function Museum() {
-  const [i, set] = useState(0),
-    row = setbacks[i];
-  return (
-    <div className="split">
-      <div className="list">
-        {setbacks.map(([title, where], j) => (
-          <button key={title} aria-pressed={i === j} onClick={() => set(j)}>
-            <small>{where}</small>
-            {title}
-          </button>
-        ))}
-      </div>
-      <section key={i} className="story">
-        <small className="micro">Failure museum / 0{i + 1}</small>
-        <h2>{row[0]}</h2>
-        <p>{row[2]}</p>
-        <h3>What changed</h3>
-        <p>{row[3]}</p>
-        <Link className="textlink" href={row[4]}>
-          Read the evidence ↗
-        </Link>
-      </section>
-    </div>
-  );
-}
-
-const playback = [
-  [
-    "Reproduce",
-    "A macOS process test runs inside another harness. The parent passes along an environment marker. The test gets a different result.",
-  ],
-  [
-    "Isolate",
-    "Separate the test’s environment from its parent. Keep a case where a marker exists without the expected ancestor.",
-  ],
-  [
-    "Review",
-    "Check that the process tests still detect an untrusted marker and that the harness runs under macOS.",
-  ],
-  [
-    "Merge",
-    "The Firstmate project merged Karan’s test portability and isolation changes in pull request #8217.",
-  ],
-];
-function Replay() {
-  const [i, jump] = useState(0);
-  return (
-    <div className="split">
-      <div className="list">
-        {playback.map(([t], j) => (
-          <button key={t} aria-pressed={j === i} onClick={() => jump(j)}>
-            0{j + 1}　{t}
-          </button>
-        ))}
-      </div>
-      <div className="story" key={i}>
-        <small className="micro">Firstmate / Reconstructed walkthrough</small>
-        <h2>{playback[i][0]}</h2>
-        <p>{playback[i][1]}</p>
-        <progress aria-label="Replay progress" value={i + 1} max="4" />
-        <div className="options">
-          <button className="chip" onClick={() => jump((i + 1) % 4)}>
-            {i === 3 ? "Replay" : "Next step →"}
-          </button>
-          <a
-            href="https://github.com/kunchenguid/firstmate/pull/8217"
-            target="_blank"
-            rel="noreferrer"
-            className="textlink"
-          >
-            Read the merged change ↗
-          </a>
-        </div>
-      </div>
     </div>
   );
 }

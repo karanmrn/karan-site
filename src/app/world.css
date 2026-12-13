@@ -630,7 +630,6 @@ body:has(.records) {
   gap: 38px;
   padding-top: 30px;
   border-top: 1px solid var(--edge);
-  animation: enter 0.6s both;
 }
 #portfolio .chapter h1 {
   font-size: clamp(44px, 5vw, 82px);
@@ -956,7 +955,7 @@ body:has(.records) {
   box-shadow: 0 21px 70px #0007;
   overflow: hidden;
   translate: var(--dx) var(--dy);
-  animation: enter 0.4s both;
+  animation: enter 0.16s ease-out both;
 }
 .window-title {
   gap: 8px;
@@ -1022,7 +1021,7 @@ body:has(.records) {
   margin-top: 20px;
 }
 .story {
-  animation: enter 0.45s both;
+  animation: enter 0.16s ease-out both;
   min-width: 0;
 }
 .story h2 {
@@ -1452,7 +1451,7 @@ body:has(.after) .night-shade {
   font-size: 2.5cqw;
 }
 .radio-copy {
-  animation: enter 0.5s both;
+  animation: enter 0.16s ease-out both;
 }
 .radio-copy h2 {
   margin: 13px 0 20px;

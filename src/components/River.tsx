@@ -215,7 +215,7 @@ export function River() {
         progress = 0;
       }
       progress = state.playing
-        ? Math.min(1, progress + dt / (1100 + Math.abs(waypoint - from) * 220))
+        ? Math.min(1, progress + dt / (360 + Math.abs(waypoint - from) * 65))
         : 1;
       scene = from + (waypoint - from) * progress ** 2 * (3 - 2 * progress);
       moving = progress < 1;

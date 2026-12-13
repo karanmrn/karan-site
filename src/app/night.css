@@ -261,7 +261,6 @@ main:not(.landing) {
 }
 main:not(.landing) {
   padding-top: 6vh;
-  animation: enter 0.55s ease both;
 }
 main:not(.landing) h1 {
   font-family: var(--font-instrument-serif), serif;

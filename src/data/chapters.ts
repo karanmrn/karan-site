@@ -2,13 +2,13 @@ export const chapters = [
   {
     name: "Chennai",
     year: "2014 – 2018",
-    subtitle: "The beginning",
+    subtitle: "Chennai",
     tint: "#fc754f",
     ink: "#34194a",
     location: 0,
     track: 4,
     story:
-      "I studied computer science at Anna University in Chennai. Years later, I returned to the city to work on a different question. What makes someone come back to a product?",
+      "I studied computer science at Anna University in Chennai. My first job took me north to Delhi.",
     link: "/resume",
     action: "Read my story",
     alternate:
@@ -17,7 +17,7 @@ export const chapters = [
   {
     name: "Delhi",
     year: "2018 – 2020",
-    subtitle: "Discovering data",
+    subtitle: "My first data job",
     tint: "#ffce65",
     ink: "#512327",
     location: 2,
@@ -47,7 +47,7 @@ export const chapters = [
   {
     name: "Cardiff",
     year: "2022 – 2023",
-    subtitle: "Starting again",
+    subtitle: "A year in Cardiff",
     tint: "#89dcca",
     ink: "#003d46",
     location: 3,
@@ -62,22 +62,22 @@ export const chapters = [
   {
     name: "London",
     year: "2023 – 2024",
-    subtitle: "Engineering at scale",
+    subtitle: "Over 50 million events a day",
     tint: "#81adff",
     ink: "#151962",
     location: 0,
     track: 3,
     story:
-      "At Tenacium DC in London, I led four people building pipelines for more than 50 million events a day. Three production models depended on what came out the other end.",
+      "At Tenacium DC, I led a team of four in London. Our pipelines fed three machine learning models.",
     link: "/resume#floor-3",
     action: "Read about Tenacium",
     alternate:
-      "Imagine I worked on race telemetry. I’d put those streaming pipelines to work on tyre temperatures and pit windows.",
+      "I’d love to use the same tools on a Formula 1 pit wall. When do you bring Lewis in for fresh tyres?",
   },
   {
     name: "Machine hours",
     year: "2024 – present",
-    subtitle: "The AI obsession",
+    subtitle: "At Pets Choice",
     tint: "#c29eff",
     ink: "#29104d",
     location: 2,
@@ -92,13 +92,13 @@ export const chapters = [
   {
     name: "PubMaxx",
     year: "2026 – present",
-    subtitle: "A night in London",
+    subtitle: "How much for a round?",
     tint: "#ffb33e",
     ink: "#42192f",
     location: 1,
     track: 0,
     story:
-      "Where can four friends go for a drink without guessing the bill? I built PubMaxx around that question. Now you can compare prices, ask Pub Pal and share a route.",
+      "I built PubMaxx so we could check pint prices before picking a pub. Now I can plan a whole crawl and drop the route in the group chat.",
     link: "/pub",
     action: "Step into the pub",
     alternate:
@@ -106,14 +106,14 @@ export const chapters = [
   },
   {
     name: "Side B",
-    year: "Open edition",
-    subtitle: "Whatever comes next",
+    year: "Side B",
+    subtitle: "Your turn",
     tint: "#e3ebef",
     ink: "#172328",
     location: 4,
     track: 8,
     story:
-      "This side is still blank. Bring an idea to the lab, see how I’d break it down and leave with a little working prototype.",
+      "Try the little app builder on my desk. Give it a question for your friends and turn it into a poll.",
     link: "/os?app=lab",
     action: "Build something",
     alternate:
@@ -132,7 +132,7 @@ export const routes = [
     name: "Meet Karan",
     path: "/seasons",
     scene: 0,
-    words: "Eight chapters, from Chennai to London.",
+    words: "Eight records from Chennai to London.",
   },
   {
     name: "Hire Karan",

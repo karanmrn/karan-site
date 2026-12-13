@@ -117,7 +117,6 @@ button {
   position: relative;
   z-index: 1;
   pointer-events: none;
-  animation: enter 0.7s ease both;
 }
 .identity > * {
   pointer-events: auto;
@@ -125,7 +124,7 @@ button {
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(6px);
   }
 }
 .place {

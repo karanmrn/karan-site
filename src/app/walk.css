@@ -377,7 +377,7 @@ body:has(main.walkspace) {
   box-shadow: 0 20px 130px #0008;
   border-radius: 20px;
   padding: 26px;
-  animation: enter 0.45s both;
+  animation: enter 0.16s ease-out;
 }
 #portfolio .activity-inner.arms {
   max-width: 637px;

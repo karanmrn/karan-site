@@ -1,4 +1,4 @@
-import { activity } from "@/data/studio";
+import { featured, projectLink } from "@/data/featured";
 import { paintPrint, prints } from "./prints";
 import { SetDesign, dark } from "./kit";
 import { pot } from "./shell";
@@ -23,6 +23,8 @@ export function studio(s: SetDesign) {
     s.hit("LondonMaxxing", "spotify", 2.5 * v, 1.3, -2, 0.44, 0.68, 0.46);
   }
   for (const i of [-1, 0, 1]) {
+    const listTop = 255,
+      rowHeight = 142;
     const wide = i === 0 ? 1.87 : 1.31,
       height = i === 0 ? 1.14 : 1;
     s.at(i * 1.58, 0, i === 0 ? -2.19 : -1.93, -i * 0.36, () => {
@@ -39,7 +41,7 @@ export function studio(s: SetDesign) {
         c.fillStyle = "#a5f4ff";
         c.font = "29px monospace";
         c.fillText(
-          ["01    /    TERMINAL", "02    /    KARAN OS", "03    /    GITHUB"][
+          ["01    /    TERMINAL", "02    /    KARAN OS", "03    /    WORK"][
             i + 1
           ],
           52,
@@ -59,34 +61,21 @@ export function studio(s: SetDesign) {
             c.fillText(v, 58, 183 + k * 83);
           });
         } else if (i === 1) {
-          c.font = "bold 151px Arial";
-          c.fillStyle = "#ffc78f";
-          c.fillText(
-            activity[activity.length - 1].toLocaleString("en-GB"),
-            44,
-            276,
-          );
-          c.font = "32px monospace";
-          c.fillText("commits   /   2026", 53, 351);
-          const years = activity.slice(-4),
-            maximum = Math.max(...years, 1);
-          c.font = "32px monospace";
-          years.forEach((count, j) => {
-            const x = 50 + j * 221;
-            c.fillStyle = "#7af4bf";
-            c.fillRect(
-              x,
-              583 - (158 * count) / maximum,
-              172,
-              Math.max(3, (158 * count) / maximum),
-            );
-            c.fillStyle = "#d5e8ff";
-            c.fillText(String(2023 + j), x, 637);
-            c.fillText(
-              count.toLocaleString("en-GB"),
-              x,
-              Math.min(555, 575 - (158 * count) / maximum),
-            );
+          c.fillStyle = "#fff6e4";
+          c.font = "italic 124px Georgia";
+          c.fillText("Projects", 49, 201);
+          c.font = "72px Arial";
+          featured.forEach(({ name }, j) => {
+            const y = listTop + 30 + j * rowHeight;
+            c.fillStyle = "#ffffff30";
+            c.fillRect(54, y - 30, w - 110, 2);
+            c.fillStyle = ["#ff5a5f", "#b79eff", "#7bf6ce"][j];
+            c.beginPath();
+            c.arc(95, y + 39, 22, 0, Math.PI * 2);
+            c.fill();
+            c.fillStyle = "#fff8ea";
+            c.fillText(name, 159, y + 64);
+            c.fillText("↗", w - 130, y + 64);
           });
         } else {
           const sky = c.createLinearGradient(0, 0, 0, h);
@@ -137,20 +126,52 @@ export function studio(s: SetDesign) {
           c.stroke();
           c.font = "46px Arial";
           c.fillStyle = "#fff8e9";
-          c.fillText("Search the studio", 208, 470);
+          c.fillText("Search Karan OS", 208, 470);
           c.font = "45px monospace";
           c.fillText("↗", 794, 469);
         }
       });
-      s.hit(
-        ["Terminal", "Search Karan OS", "GitHub fingerprint"][i + 1],
-        ["/os?app=terminal", "guide", "/os?app=print"][i + 1],
-        0,
-        1.925,
-        0.04,
-        wide,
-        height,
-      );
+      if (i === 1) {
+        // Map the painted rows into the monitor’s local coordinates.
+        const pixel = wide / 960;
+        const top = 1.925 + height / 2;
+        const header = listTop * pixel;
+        s.hit(
+          "All projects",
+          "/projects",
+          0,
+          top - header / 2,
+          0.04,
+          wide,
+          header,
+          0.006,
+        );
+        featured.forEach(({ name }, j) => {
+          const rowTop = header + j * rowHeight * pixel;
+          const size =
+            j === featured.length - 1 ? height - rowTop : rowHeight * pixel;
+          s.hit(
+            name,
+            projectLink(name),
+            0,
+            top - rowTop - size / 2,
+            0.04,
+            wide,
+            size,
+            0.006,
+          );
+        });
+      } else {
+        s.hit(
+          i === 0 ? "Search Karan OS" : "Terminal",
+          i === 0 ? "guide" : "/os?app=terminal",
+          0,
+          1.925,
+          0.04,
+          wide,
+          height,
+        );
+      }
     });
   }
   s.hit("Search Karan OS", "guide", 0, 1.05, -1.419, 1.22, 0.18, 0.46);
@@ -212,7 +233,7 @@ export function studio(s: SetDesign) {
 
   s.box(-1.85, 1.109, -1.33, 0.46, 0.202, 0.4, silver, s.gloss);
   s.ball(-1.69, 1.108, -1.127, 0.016, 0.016, 0.016, teal, s.light);
-  s.hit("Replay a fix", "/os?app=replay", -1.85, 1.16, -1.3, 0.56, 0.35, 0.41);
+  s.hit("Agent lab", "/os?app=lab", -1.85, 1.16, -1.3, 0.56, 0.35, 0.41);
   s.ball(1.94, 1.28, -1.34, 0.42, 0.42, 0.42, 0x827fff, s.light);
   s.halo(1.94, 1.29, -1.08, 0x73cbff, 1.06, 0.82);
   s.hit("Ask Evie", "evie", 1.94, 1.28, -1.34, 0.62, 0.61, 0.61);
@@ -254,10 +275,10 @@ export function studio(s: SetDesign) {
           );
         s.box(0.23, 0.22 + j * 0.18, 0.572, 0.44, 0.037, 0.012, dark);
       }
-      s.sign(0, 3.24, 0.55, 1.16, 0.22, i ? "FIELD NOTES" : "PROJECTS");
+      s.sign(0, 3.24, 0.55, 1.16, 0.22, i ? "WRITING" : "GITHUB");
       s.hit(
-        i ? "Writing" : "All projects",
-        i ? "/writing" : "/projects",
+        i ? "Writing" : "GitHub fingerprint",
+        i ? "/writing" : "/os?app=print",
         0,
         1.57,
         0.51,
@@ -328,21 +349,12 @@ export function studio(s: SetDesign) {
       0.4,
       1.78,
       0.35,
-      "What went wrong",
+      "Seasons",
       "#191924",
       "#ffd7a0",
       "italic Georgia",
     );
-    s.hit(
-      "Engineering setbacks",
-      "/os?app=museum",
-      0,
-      1,
-      0.28,
-      2.26,
-      1.75,
-      0.58,
-    );
+    s.hit("Seasons", "/seasons", 0, 1, 0.28, 2.26, 1.75, 0.58);
     s.block(0, 0, 2.28, 0.9);
   });
 }

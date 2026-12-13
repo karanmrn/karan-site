@@ -1,8 +1,8 @@
 "use client";
 import { useWorld } from "./world/World";
 import Link from "next/link";
-import { useRef } from "react";
-import { featured } from "@/data/featured";
+import { useEffect, useRef } from "react";
+import { featured, projectLink } from "@/data/featured";
 import { Arrow, remember } from "./Contact";
 
 export function Artwork({ name }: { name: string }) {
@@ -36,6 +36,19 @@ export function Showcase() {
 function Project({ item }: { item: (typeof featured)[number] }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { ask } = useWorld();
+  const href = projectLink(item.name);
+  useEffect(() => {
+    const sheet = ref.current!;
+    const sync = () => {
+      if (location.pathname + location.hash === href) {
+        remember(item.name);
+        if (!sheet.open) sheet.showModal();
+      } else if (sheet.open) sheet.close();
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [href, item.name]);
   return (
     <article>
       <button
@@ -55,7 +68,15 @@ function Project({ item }: { item: (typeof featured)[number] }) {
       <dialog
         ref={ref}
         aria-label={item.name}
-        onClose={() => window.speechSynthesis?.cancel()}
+        onClose={() => {
+          if (location.pathname + location.hash === href) {
+            window.history.replaceState(
+              null,
+              "",
+              location.pathname + location.search,
+            );
+          }
+        }}
         onClick={(e) => {
           if (e.target === e.currentTarget) ref.current?.close();
         }}

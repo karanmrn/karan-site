@@ -329,7 +329,7 @@
   border-left: 1px solid #c3dff024;
   padding: 22px 30px;
   overflow: auto;
-  animation: enter 0.28s both;
+  animation: enter 0.14s ease-out;
 }
 .finder-view h2 {
   font: 500 clamp(22px, 2.1vw, 34px)/1.1 var(--font-geist-sans);
@@ -585,5 +585,104 @@
   }
   .finder-shell.room-sheet {
     margin-top: 7dvh;
+  }
+}
+
+.finder-visual .studio-projects {
+  width: 88%;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.finder-visual .studio-projects .art {
+  position: relative;
+  width: 35%;
+  aspect-ratio: 1;
+  border-radius: 18%;
+  box-shadow: 0 9px 24px #04071588;
+  transform: rotate(-10deg) translateX(10%);
+}
+.finder-visual .studio-projects .art:nth-child(2) {
+  z-index: 1;
+  transform: translateY(-6%);
+}
+.finder-visual .studio-projects .art:nth-child(3) {
+  transform: rotate(10deg) translateX(-10%);
+}
+.finder-visual .studio-projects .art :is(.evie-light, .crossing) {
+  width: 56%;
+}
+
+/* Keep the bridge and the reading column still while the type arrives. */
+.intro h1 strong {
+  display: block;
+  font: inherit;
+}
+#portfolio .intro h1 em {
+  display: block;
+  width: fit-content;
+}
+.identity p + p {
+  text-wrap: pretty;
+}
+#portfolio main.inner :is(p, li),
+.chapter p {
+  text-wrap: pretty;
+}
+#portfolio main.inner h1,
+.chapter h1 {
+  text-wrap: balance;
+}
+#portfolio .chapter p {
+  font-size: clamp(16px, 1.32vw, 21px);
+  line-height: 1.53;
+  max-width: 50ch;
+}
+.directory-page nav a {
+  width: fit-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro h1 strong,
+  .intro h1 em {
+    animation: name-line 440ms cubic-bezier(0.18, 0.76, 0.18, 1) backwards;
+  }
+  .intro h1 em {
+    animation-delay: 65ms;
+  }
+  #portfolio main:not(.landing) h1 {
+    animation: title-in 220ms cubic-bezier(0.19, 0.75, 0.18, 1) backwards;
+  }
+  .chapter p,
+  .project-name,
+  .directory[open] nav a {
+    animation: title-in 160ms ease-out backwards;
+  }
+  .directory[open] nav a:nth-child(n + 3) {
+    animation-delay: 24ms;
+  }
+  .directory[open] nav a:nth-child(n + 5) {
+    animation-delay: 48ms;
+  }
+  .directory-page nav a {
+    transition:
+      translate 150ms ease-out,
+      color 150ms;
+  }
+  .directory-page nav a:is(:focus-visible, :hover) {
+    translate: 4px 0;
+    color: var(--mint);
+  }
+}
+@keyframes name-line {
+  from {
+    opacity: 0;
+    transform: translateY(0.24em) rotate(1.3deg);
+  }
+}
+@keyframes title-in {
+  from {
+    opacity: 0.34;
+    transform: translateY(0.14em);
   }
 }

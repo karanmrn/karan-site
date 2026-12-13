@@ -201,8 +201,8 @@ export function Midnight() {
         <h2>{unlocked ? "The hidden floor" : "After midnight"}</h2>
         <p>
           {unlocked
-            ? "You found the after-hours experiments. Try the city’s wireframe and visit the source of its shapes."
-            : "The door opens at midnight in London. Enter the four digits on this door, including the colon, to skip ahead."}
+            ? "See London in wireframe or turn my GitHub history into a sculpture."
+            : "Opens at midnight, London time. Type the time on the door to get in early."}
         </p>
         {unlocked ? (
           <div className="options">
@@ -211,9 +211,6 @@ export function Midnight() {
             </button>
             <Link className="chip" href="/os?app=print">
               GitHub sculpture ↗
-            </Link>
-            <Link href="/os?app=museum" className="chip">
-              Failures ↗
             </Link>
           </div>
         ) : (

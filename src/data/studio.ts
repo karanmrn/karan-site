@@ -20,6 +20,4 @@ export const apps = [
     "Fingerprint",
     "M3 12a9 9 0 0 1 18 0M6 17q1-12 7-10t5 11M9 21q1-12 4-10t0 10",
   ],
-  ["replay", "Replay", "M6 4v16l14-8z"],
-  ["museum", "Failures", "M3 7l9-5 9 5H3zM5 11v7m5-7v7m4-7v7m5-7v7M3 21h18"],
 ];

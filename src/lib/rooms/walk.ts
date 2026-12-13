@@ -167,8 +167,12 @@ export function buildRoom(
     const dt = Math.min(0.052, Math.max(0, (now - last) / 1000));
     last = now;
     if (!paused) time += dt;
+    // The river controls the full doorway walk. Direct links start inside,
+    // close enough for the screen under the pointer to work on frame one.
     if (!tour)
-      entry = paused ? 1 : Math.max(entry, smooth(0, 1850, now - clock));
+      entry = paused
+        ? 1
+        : Math.max(entry, 0.95 + 0.05 * smooth(0, 280, now - clock));
     const live = ready() && entry > 0.94;
     const key = (code: string) => Number(live && keys.has(code));
     const steer = key("ArrowLeft") - key("ArrowRight");

@@ -20,7 +20,7 @@ The [newspaper](http://127.0.0.1:3480/#to-x) opens into a separate [X archive](h
 
 The animation uses native page scrolling. The camera follows the path in `src/lib/london/flight.ts`. The rooms, objects and walking controls live in `src/lib/rooms`. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/data/press.ts`. The X player loads when the reader approaches Westminster. It needs a network connection.
 
-To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal. Run `node tests/studio.mjs` to check app switching and the X archive.
+To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal. Run `node tests/studio.mjs` to check app switching and the X archive. Run `node tests/navigation.mjs` to check menu timing and project links.
 
 ## Walk inside
 
@@ -31,7 +31,7 @@ Select Room guide in the pub or After Hours. Select Search in Karan OS. This als
 ## Explore
 
 - Open [Seasons](http://127.0.0.1:3480/seasons). Swipe the sleeves or press the arrow keys. Each of the eight seasons has a soundtrack. The Everest sleeve links to the Chennai role in Experience. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
-- Open [Karan OS](http://127.0.0.1:3480/os). Select the centre monitor or press Command K or Control K. Search for an app, project, repository, job, song or post. Try “met Lewis” to find the Formula 1 post. Use the arrow keys and Enter to open a result. Turn left to see prints for Sam Altman, Elon Musk and Jensen Huang. Underground searches the public repository snapshot. Failures links to evidence for each setback. Replay reconstructs a fix. The terminal is a simulation. Type `night` for a hidden link.
+- Open [Karan OS](http://127.0.0.1:3480/os). Select the centre monitor or press Command K or Control K. Search for an app, project, repository, job, song or post. Try “met Lewis” to find the Formula 1 post. Use the arrow keys and Enter to open a result. Turn left to see prints for Sam Altman, Elon Musk and Jensen Huang. Underground searches the public repository snapshot. Select the title on the right monitor to open Projects. Each row opens that project’s details. The GitHub rack opens the commit sculpture. The bookshelf opens Seasons. The terminal is a simulation. Type `night` for a hidden link.
 - In [After Hours](http://127.0.0.1:3480/after-hours), select the Karan Radio sign or the turntable. [Favourites](http://127.0.0.1:3480/after-hours?mode=radio) contains eight tracks from Liked Songs. Choose a song to open Spotify. LondonMaxxing opens the playlist. The car opens the racing strategy game. The helmet on the right links to Karan’s post about meeting Lewis Hamilton. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
 - Try the £12 challenge in [The PubMaxx Arms](http://127.0.0.1:3480/pub). The game uses sample listings from 13 December 2026.
 - Press X to switch to wireframe. Press ? to open Evie. Open City settings to change the sky or clear the visit history saved in this browser.

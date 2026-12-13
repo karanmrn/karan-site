@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { posts } from "@/data/press";
 import { apps } from "@/data/studio";
 import { Artwork } from "../Showcase";
-import { featured } from "@/data/featured";
+import { featured, projectLink } from "@/data/featured";
 import { music } from "@/data/music";
 import { chapters } from "@/data/chapters";
 import { companySystems } from "@/data/work";
@@ -23,11 +23,19 @@ type Entry = {
 };
 const actions: Entry[] = [
   {
+    label: "Projects",
+    kind: "Work",
+    action: "/projects",
+    hint: "portfolio github work",
+    detail:
+      "My pub map, a voice assistant for Mac and the tools I use to write code.",
+  },
+  {
     label: "Agent lab",
     kind: "App",
     action: "/os?app=lab",
     hint: "idea prototype create build poll checklist",
-    detail: "Describe an idea and try a working poll, list or checklist.",
+    detail: "Make a poll, list or checklist. Try “A poll for Friday night”.",
   },
   {
     label: "GitHub Underground",
@@ -35,17 +43,7 @@ const actions: Entry[] = [
     action: "/os?app=map",
     hint: "projects map repository code",
     detail:
-      "Follow a line through my projects or look up any of the " +
-      repos.length +
-      " public repositories in this snapshot.",
-  },
-  {
-    label: "Replay a fix",
-    kind: "App",
-    action: "/os?app=replay",
-    hint: "firstmate tests mac engineering",
-    detail:
-      "The same test passed on one Mac and failed on the other. Follow the investigation.",
+      "I mapped my GitHub projects onto Tube lines. Pick a stop to see the code.",
   },
   {
     label: "Terminal",
@@ -53,7 +51,7 @@ const actions: Entry[] = [
     action: "/os?app=terminal",
     hint: "command line shell cli",
     detail:
-      "Explore the site from a simulated command line. Try ls or type night.",
+      "Type ls to see my projects. Try night for a shortcut to After Hours.",
   },
   {
     label: "Fingerprint",
@@ -61,21 +59,14 @@ const actions: Entry[] = [
     action: "/os?app=print",
     hint: "3d git commits contributions",
     detail:
-      "Turn my GitHub activity into a sculpture. Drag to rotate it or travel back a year.",
+      "A sculpture made from my commits. Drag to turn it, or pick another year.",
   },
   {
     label: "Thinking room",
     kind: "App",
     action: "/os?app=graph",
     hint: "ideas graph notes",
-    detail: "Explore the links between my ideas, products and writing.",
-  },
-  {
-    label: "Failures",
-    kind: "App",
-    action: "/os?app=museum",
-    hint: "engineering mistakes bugs",
-    detail: "What broke, what I changed and what you can check for yourself.",
+    detail: "See which ideas overlap across my projects and notes.",
   },
   {
     label: "Studio prints",
@@ -93,30 +84,24 @@ const actions: Entry[] = [
   },
 ];
 const other: Entry[] = [
-  ...featured.map((item, i) => ({
+  ...featured.map((item) => ({
     label: item.name,
     kind: "Project",
     detail: item.summary,
-    action: ["/pub", "evie", "/projects"][i],
+    action: projectLink(item.name),
   })),
-  {
-    label: "Projects",
-    kind: "Index",
-    action: "/projects",
-    detail: "Browse the products and data projects I’ve worked on.",
-  },
   {
     label: "Experience",
     kind: "Career",
     action: "/resume",
     hint: "cv résumé resume work jobs",
-    detail: "Read my work history and the decisions behind each project.",
+    detail: "My roles, from Orkash to Pets Choice.",
   },
   {
     label: "Seasons",
     kind: "Career",
     action: "/seasons",
-    detail: "My life in record sleeves.",
+    detail: "Eight records, from Chennai to London.",
   },
   ...chapters.map((c, i) => ({
     label: c.name,
@@ -225,10 +210,12 @@ function find(text: string) {
 }
 function SymbolFor({ row }: { row: Entry }) {
   const icon =
-    apps.find(([id]) => row.action === "/os?app=" + id)?.[2] ||
-    (row.action === "fan0"
-      ? "M3 4h18v16H3zM3 16l6-6 5 5 3-3 4 4"
-      : "M4 4h16v13H9l-5 4zM8 9h8M8 13h5");
+    row.action === "/projects"
+      ? "M3 6h7l2 2h9v12H3zM3 10h18"
+      : apps.find(([id]) => row.action === "/os?app=" + id)?.[2] ||
+        (row.action === "fan0"
+          ? "M3 4h18v16H3zM3 16l6-6 5 5 3-3 4 4"
+          : "M4 4h16v13H9l-5 4zM8 9h8M8 13h5");
   return (
     <svg
       viewBox="0 0 24 24"
@@ -247,6 +234,14 @@ function SymbolFor({ row }: { row: Entry }) {
 }
 function Preview({ row }: { row: Entry }) {
   const n = row.label;
+  if (row.kind === "Work")
+    return (
+      <div className="studio-projects">
+        {featured.map((item) => (
+          <Artwork key={item.name} name={item.name} />
+        ))}
+      </div>
+    );
   if (row.cover !== undefined) return <Cover index={row.cover} />;
   if (row.kind === "Project" || n === "Ask Evie")
     return <Artwork name={n === "Ask Evie" ? "Evie" : n} />;
@@ -430,8 +425,11 @@ export function Finder({ run }: { run: (action: string) => void }) {
       </div>
       <footer>
         <span>
-          {repos.length} repositories · {chapters.length} seasons ·{" "}
-          {music.length - 1} songs
+          {query.trim()
+            ? results.length +
+              " " +
+              (results.length === 1 ? "result" : "results")
+            : "Karan OS"}
         </span>
         <span>↑ ↓ Browse　 ↵ Open</span>
       </footer>

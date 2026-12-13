@@ -26,7 +26,7 @@ const places = {
   },
   os: {
     title: "Karan OS",
-    hint: "Select a screen",
+    hint: "Pick a screen",
     items: [],
   },
   "after-hours": {

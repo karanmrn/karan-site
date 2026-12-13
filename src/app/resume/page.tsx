@@ -15,9 +15,8 @@ export default function Experience() {
     >
       <h1>Experience</h1>
       <p className={styles.intro}>
-        I’m Karan Manoharan. I build AI tools and data platforms at Pets Choice.
-        I also founded <a href="https://pubmaxxing.com">PubMaxx</a> to help
-        people plan a night out.
+        I build AI tools for the sales and finance teams at Pets Choice. I also
+        run <a href="https://pubmaxxing.com">PubMaxx</a>.
       </p>
       <div className="options">
         <Contact className="primary-link">
@@ -33,8 +32,8 @@ export default function Experience() {
 
       <section>
         <h2>Work</h2>
-        <nav aria-label="Shard floors" className="floors">
-          <small>The Shard / Career lift</small>
+        <nav aria-label="Employers" className="floors">
+          <small>Jump to a role</small>
           {companySystems.map((job, i) => (
             <a key={job.company} href={"#floor-" + (4 - i)}>
               <b>0{4 - i}</b>

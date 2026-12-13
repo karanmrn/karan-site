@@ -176,7 +176,7 @@ function Radio() {
             <p>
               {channel === 1
                 ? "My London playlist. One for the train, the walk to the pub and the long way home."
-                : "A few records from my Spotify Liked Songs."}
+                : "Eight picks from my Liked Songs on Spotify."}
             </p>
             {lists[channel].length > 1 && (
               <div className="tracks-list">
@@ -236,16 +236,11 @@ function Radio() {
             >
               Karan Manoharan on Spotify ↗
             </a>
-            <small>
-              Press play inside Spotify. The platter controls motion only.
-            </small>
+            <small>Press play in Spotify to hear the music.</small>
           </>
         ) : channel === 2 ? (
           <>
-            <p>
-              Short stories from my life as an engineer. Computer narration
-              reads each chapter.
-            </p>
+            <p>Three chapters from Seasons, read by a computer.</p>
             {chapters.slice(4, 7).map((c) => (
               <div className="route-link" key={c.name}>
                 {c.name}
@@ -255,10 +250,7 @@ function Radio() {
           </>
         ) : (
           <>
-            <p>
-              An original soundscape of rain, river noise and slow chords.
-              Synthesised in your browser.
-            </p>
+            <p>Rain on the Thames, mixed in your browser.</p>
             <button className="primary-link" onClick={ambience}>
               {air ? "Stop ambience" : "Listen to the Thames"}
             </button>
@@ -277,10 +269,7 @@ function Flat() {
       <div className="story">
         <small className="micro">An imagined London flat</small>
         <h2>Come on in.</h2>
-        <p>
-          The desk is for building. The rest of the room is for switching off.
-          Pick an object to explore.
-        </p>
+        <p>Pick something in the room.</p>
       </div>
       <div className="wall">
         <Link className="art-print" href="/seasons">
