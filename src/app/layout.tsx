@@ -6,6 +6,7 @@ import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./portfolio.css";
 
 const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
@@ -18,12 +19,12 @@ const instrumentSerif = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} - Senior Data Engineer`,
+    default: `${site.name} - Senior AI Engineer and founder of PubMaxx`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
   openGraph: {
-    title: `${site.name} - Senior Data Engineer`,
+    title: `${site.name} - Senior AI Engineer and founder of PubMaxx`,
     description: site.description,
     url: site.url,
     siteName: site.name,
@@ -33,13 +34,13 @@ export const metadata: Metadata = {
         url: "/og",
         width: 1200,
         height: 630,
-        alt: "Karan Manoharan — Senior Data Engineer",
+        alt: "Karan Manoharan | Senior AI Engineer and founder of PubMaxx",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} - Senior Data Engineer`,
+    title: `${site.name} - Senior AI Engineer and founder of PubMaxx`,
     description: site.description,
     images: ["/og"],
   },
@@ -55,7 +56,8 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="en-GB"
+      data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable}`}
     >
       <body>

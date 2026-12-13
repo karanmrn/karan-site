@@ -67,7 +67,7 @@ function EvidenceGallery({ project }: CaseStudyLayoutProps) {
     <section className="mt-6 rounded-md border border-line bg-background/45 p-5 sm:p-6">
       <div className="max-w-3xl">
         <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent-soft">
-          § visual proof
+          § Examples
         </p>
         <h2 className="font-display mt-3 text-3xl leading-tight tracking-tight text-foreground">
           {evidence.title}
@@ -104,10 +104,10 @@ export function CaseStudyLayout({ project, nextProject }: CaseStudyLayoutProps) 
     <main id="main-content" className="py-16 sm:py-24">
       <Container>
         <Link
-          href="/projects"
+          href="/resume"
           className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          ← back to work
+          ← Experience
         </Link>
         <header className="mt-10">
           <div className="flex flex-wrap gap-2">

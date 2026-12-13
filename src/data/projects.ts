@@ -53,7 +53,7 @@ export const projects: Project[] = [
       "A Snowflake Iceberg lakehouse unifying Finance, Sales, Procurement, and Operations data across 1,389 outlets.",
     focus: "Pets Choice / Senior Data Engineer",
     tags: ["Snowflake", "Iceberg", "Lakehouse", "Commercial Data"],
-    status: "November 2024 - Present",
+    status: "Commercial analytics",
     state: "SHIPPED · PRODUCTION",
     architecture: {
       title: "What I built",
@@ -93,27 +93,6 @@ export const projects: Project[] = [
           label: "Controls",
           detail:
             "dbt tests, dynamic tables, Snowflake tasks, grants, alerting scripts, and role-based access kept refresh, quality, and access patterns explicit.",
-        },
-      ],
-    },
-    evidence: {
-      title: "Platform evidence",
-      note: "Public repository screenshots and brand context make the work feel tangible without exposing internal dashboards or sensitive data.",
-      images: [
-        {
-          src: "https://github.com/user-attachments/assets/0ff562b8-6cbe-4ece-8bb7-42ff26db5ff5",
-          alt: "Snowflake data platform repository screenshot",
-          caption: "Snowflake platform repository evidence",
-        },
-        {
-          src: "https://github.com/user-attachments/assets/1ca2430a-1f20-428a-bfe4-051846303eb9",
-          alt: "Azure portal resources for Pets Choice data platform",
-          caption: "Azure resources behind the ingestion layer",
-        },
-        {
-          src: "https://github.com/user-attachments/assets/13781164-ba03-463c-9668-8bcded488828",
-          alt: "Azure Data Lake Gen2 containers for Pets Choice data platform",
-          caption: "ADLS Gen2 containers for parquet landing zones",
         },
       ],
     },
@@ -176,7 +155,7 @@ export const projects: Project[] = [
       "A governed dbt semantic layer and unit-economics framework powering Power BI, Snowflake Intelligence, and ad-hoc SQL.",
     focus: "Pets Choice / Senior Data Engineer",
     tags: ["dbt", "Semantic Layer", "Power BI", "Unit Economics"],
-    status: "November 2024 - Present",
+    status: "Commercial analytics",
     state: "SHIPPED · PRODUCTION",
     architecture: {
       title: "Metric operating layer",
@@ -215,8 +194,8 @@ export const projects: Project[] = [
       ],
     },
     evidence: {
-      title: "Commercial metric surface",
-      note: "The system turns product, customer, finance, rebate, and forecast data into a governed decision layer for commercial teams.",
+      title: "Brand reporting",
+      note: "The team could compare sales and margins by brand, customer or individual product.",
       images: [
         {
           src: "https://www.petschoice.co.uk/wp-content/uploads/2024/06/logo-webbox-new.png",
@@ -295,7 +274,7 @@ export const projects: Project[] = [
       "Databricks Lakehouse pipelines processing 50M+ daily events via Kafka and Spark Structured Streaming for ML feature and reporting datasets.",
     focus: "Tenacium DC / Data Engineer and Tech Lead",
     tags: ["Databricks", "Kafka", "Spark Streaming", "Great Expectations"],
-    status: "July 2023 - October 2024",
+    status: "Data engineering",
     state: "SHIPPED · PRODUCTION",
     architecture: {
       title: "Streaming reliability path",

@@ -48,7 +48,7 @@ export default async function WritingPostPage({ params }: WritingPageProps) {
   }
 
   return (
-    <main className="py-16 sm:py-24">
+    <main id="main-content" className="py-16 sm:py-24">
       <Container>
         <Link
           href="/writing"

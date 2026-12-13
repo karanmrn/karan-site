@@ -17,7 +17,7 @@ export function GET() {
         }}
       >
         <p style={{ color: "#9fb8c7", fontSize: "24px", margin: 0 }}>
-          Senior Data Engineer
+          Senior AI Engineer and founder of PubMaxx
         </p>
         <h1
           style={{
@@ -31,7 +31,7 @@ export function GET() {
           Karan Manoharan
         </h1>
         <p style={{ color: "#a8aaa3", fontSize: "28px", marginTop: "24px" }}>
-          Snowflake · dbt · Databricks
+          karanszn.com
         </p>
       </div>
     ),

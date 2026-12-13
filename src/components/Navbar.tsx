@@ -1,58 +1,73 @@
 "use client";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Container } from "@/components/Container";
+import { useState } from "react";
+import { Contact, Arrow } from "./Contact";
 
-const navItems = [
-  { href: "/projects", label: "Work" },
-  { href: "/certifications", label: "Certs" },
-  { href: "/writing", label: "Writing" },
-  { href: "/about", label: "About" },
-  { href: "/resume", label: "Builder" },
+const items = [
+  ["Projects", "/projects"],
+  ["Experience", "/resume"],
+  ["Writing", "/writing"],
+  ["About", "/about"],
 ];
-
 export function Navbar() {
-  const pathname = usePathname();
-
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-background/80 backdrop-blur-md">
-      <Container
-        size="wide"
-        className="flex min-h-16 items-center justify-between"
-      >
+    <header
+      className="masthead"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") setOpen(false);
+      }}
+    >
+      <div className="frame topbar">
         <Link
+          className="wordmark"
           href="/"
-          className="text-sm font-semibold text-foreground transition hover:text-accent-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           aria-label="Karan home"
+          onClick={() => setOpen(false)}
         >
-          Karan
+          <svg
+            width="34"
+            height="32"
+            viewBox="0 0 34 32"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M1 2h7v28H1zM10 16 22 2h9L19 16l12 14h-9z" />
+            <circle cx="29" cy="16" r="3.4" fill="var(--mint)" />
+          </svg>
+          karanszn
         </Link>
-        <nav aria-label="Primary navigation">
-          <ul className="flex items-center gap-1 sm:gap-2">
-            {navItems.map((item) => {
-              const isActive =
-                pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-              return (
-                <li key={item.href} className={item.href === "/certifications" ? "hidden sm:block" : undefined}>
-                  <Link
-                    href={item.href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`rounded px-2.5 py-2 text-sm transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:px-3 ${
-                      isActive
-                        ? "text-foreground"
-                        : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <nav aria-label="Primary navigation" id="menu" data-open={open}>
+          {items.map(([label, url]) => (
+            <Link
+              key={url}
+              href={url}
+              aria-current={path === url ? "page" : undefined}
+              onClick={() => setOpen(false)}
+            >
+              {label}
+            </Link>
+          ))}
         </nav>
-      </Container>
+        <div className="actions">
+          <Contact className="outline-link">
+            Get in touch <Arrow />
+          </Contact>
+          <button
+            className="hamburger"
+            aria-label="Menu"
+            aria-controls="menu"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <svg width="24" height="24" stroke="currentColor" strokeWidth="1.6">
+              <path d={open ? "M4 4l16 16M20 4 4 20" : "M2 8h20M2 16h20"} />
+            </svg>
+          </button>
+        </div>
+      </div>
     </header>
   );
 }

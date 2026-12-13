@@ -1,10 +1,12 @@
 ﻿type SectionHeaderProps = {
+  headingLevel?: "h1" | "h2";
   eyebrow?: string;
   title: string;
   description?: string;
 };
 
 export function SectionHeader({
+  headingLevel: Heading = "h2",
   eyebrow,
   title,
   description,
@@ -16,9 +18,9 @@ export function SectionHeader({
           § {eyebrow}
         </p>
       ) : null}
-      <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
+      <Heading className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
         {title}
-      </h2>
+      </Heading>
       {description ? (
         <p className="mt-4 text-base leading-7 text-muted sm:text-lg">
           {description}
