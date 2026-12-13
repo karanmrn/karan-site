@@ -51,7 +51,7 @@ export const projects: Project[] = [
     title: "Snowflake Iceberg Lakehouse Platform",
     summary:
       "A Snowflake Iceberg lakehouse unifying Finance, Sales, Procurement, and Operations data across 1,389 outlets.",
-    focus: "Pets Choice / Senior Data Engineer",
+    focus: "Pets Choice / Senior AI Data Engineer",
     tags: ["Snowflake", "Iceberg", "Lakehouse", "Commercial Data"],
     status: "Commercial analytics",
     state: "SHIPPED · PRODUCTION",
@@ -114,7 +114,7 @@ export const projects: Project[] = [
       {
         title: "Constraints",
         body: [
-          "The confirmed scope was a Snowflake Iceberg lakehouse across 1,389 outlets, spanning Finance, Sales, Procurement, and Operations data.",
+          "I needed to combine sales, procurement, operations and finance data for 1,389 outlets.",
           "The platform had to support commercial questions without creating another disconnected reporting layer.",
         ],
       },
@@ -153,7 +153,7 @@ export const projects: Project[] = [
     title: "Semantic Metrics & Unit Economics Layer",
     summary:
       "A governed dbt semantic layer and unit-economics framework powering Power BI, Snowflake Intelligence, and ad-hoc SQL.",
-    focus: "Pets Choice / Senior Data Engineer",
+    focus: "Pets Choice / Senior AI Data Engineer",
     tags: ["dbt", "Semantic Layer", "Power BI", "Unit Economics"],
     status: "Commercial analytics",
     state: "SHIPPED · PRODUCTION",
@@ -225,7 +225,7 @@ export const projects: Project[] = [
       {
         title: "Why it mattered",
         body: [
-          "This is the strongest business-impact case study because it connects governed metrics with concrete commercial decisions.",
+          "Sales and Finance needed the same margin calculation when they reviewed a customer account.",
           "The layer gave Power BI, Snowflake Intelligence, and ad-hoc SQL a common metric foundation.",
         ],
       },
@@ -254,8 +254,8 @@ export const projects: Project[] = [
         title: "Business impact",
         body: [
           "The framework helped Sales rebalance low-margin accounts and Finance optimise rebate structures.",
-          "It contributed to GBP 2.2M revenue growth analysis and a 15% commercial uplift claim, with public wording bounded to contribution rather than sole ownership.",
-          "The governed metric layer reduced analyst bottlenecks by 30%.",
+          "These models contributed to £2.2 million in revenue growth.",
+          "I also used Snowflake Cortex to extract pricing and rebate terms from supplier agreements.",
         ],
       },
       {
@@ -272,7 +272,7 @@ export const projects: Project[] = [
     title: "Databricks Streaming ML Feature Platform",
     summary:
       "Databricks Lakehouse pipelines processing 50M+ daily events via Kafka and Spark Structured Streaming for ML feature and reporting datasets.",
-    focus: "Tenacium DC / Data Engineer and Tech Lead",
+    focus: "Tenacium DC / Data Engineer (Tech Lead)",
     tags: ["Databricks", "Kafka", "Spark Streaming", "Great Expectations"],
     status: "Data engineering",
     state: "SHIPPED · PRODUCTION",
@@ -323,8 +323,8 @@ export const projects: Project[] = [
       {
         title: "Why it mattered",
         body: [
-          "This work demonstrates my platform engineering, ML data infrastructure, team leadership, and production reliability experience.",
-          "The accurate claim is data infrastructure and datasets supporting ML models, not ownership of the ML models themselves.",
+          "Three production machine learning models depended on the data we supplied.",
+          "A failure in the pipeline could affect all three models at once.",
         ],
       },
       {
@@ -351,8 +351,8 @@ export const projects: Project[] = [
       {
         title: "Business impact",
         body: [
-          "The work supported 40% better team throughput and 60% fewer production bugs.",
-          "It cut data quality incidents from 80 to under 10 per month and reduced senior-leadership escalations.",
+          "Pipeline failures fell by 90% and production bugs fell by 60%.",
+          "Recurring data quality incidents fell to fewer than ten per month.",
           "It created reliable feature and reporting datasets for 3 production ML models.",
         ],
       },

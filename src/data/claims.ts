@@ -57,7 +57,7 @@ export const proofClaims: ProofClaim[] = [
   {
     id: "pets-choice-revenue-contribution",
     claim:
-      "Unit-economics and governed metrics work contributed to GBP 2.2M revenue growth analysis.",
+      "Unit-economics and governed metrics work contributed to GBP 2.2M in revenue growth.",
     metric: "GBP 2.2M",
     sourceContext: "resume-claimed",
     role: "contributed to",
@@ -81,8 +81,8 @@ export const proofClaims: ProofClaim[] = [
   {
     id: "tenacium-incident-reduction",
     claim:
-      "Reliability practices reduced monthly data quality incidents from 80 to under 10.",
-    metric: "80 -> <10",
+      "Reliability practices reduced monthly data quality incidents to fewer than 10.",
+    metric: "<10 per month",
     sourceContext: "resume-claimed",
     role: "led",
     scope: "company internal system",

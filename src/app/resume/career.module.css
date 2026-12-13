@@ -1,0 +1,126 @@
+.career {
+  max-width: 970px;
+}
+.career h1 {
+  margin-bottom: 24px;
+}
+.intro {
+  font-size: clamp(19px, 2vw, 25px);
+  line-height: 1.48;
+  letter-spacing: -0.025em;
+  color: #c4cace;
+  max-width: 58ch;
+  margin-bottom: 28px;
+}
+.intro a,
+.entry a,
+.entry summary {
+  color: var(--mint);
+}
+.career h2 {
+  font-size: clamp(29px, 3vw, 39px);
+  letter-spacing: -0.05em;
+  font-weight: 500;
+  margin: 60px 0 16px;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  gap: 4%;
+  padding: 32px 0;
+  border-top: 1px solid var(--hair);
+}
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--dim);
+  padding-top: 5px;
+}
+.meta span:first-child {
+  color: #d7dfe2;
+  font:
+    13px/1.5 var(--font-geist-mono),
+    monospace;
+}
+.entry h3 {
+  font-size: clamp(24px, 2.2vw, 29px);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  font-weight: 540;
+}
+.entry p {
+  color: #b8c1c6;
+  line-height: 1.6;
+  font-size: 17px;
+  margin-top: 13px;
+}
+.entry .title {
+  color: var(--mint);
+  margin-top: 5px;
+  font-size: 16px;
+}
+.entry a,
+.entry summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  font-weight: 500;
+  min-height: 44px;
+  font-size: 15px;
+  margin-top: 6px;
+}
+.entry a svg {
+  flex-shrink: 0;
+}
+.entry a:hover,
+.intro a:hover {
+  text-decoration: underline;
+}
+.entry summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--paper);
+}
+.entry summary::-webkit-details-marker {
+  display: none;
+}
+.entry summary::before {
+  content: "+";
+  color: var(--mint);
+  font-size: 20px;
+  transition: transform 0.25s ease;
+}
+.entry details[open] summary::before {
+  transform: rotate(45deg);
+}
+.entry details p {
+  font-size: 16px;
+  margin: 0 0 14px;
+}
+@media (max-width: 760px) {
+  .career h2 {
+    margin: 42px 0 12px;
+  }
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding: 24px 0;
+  }
+  .meta {
+    padding: 0;
+    gap: 4px 12px;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+  }
+  .meta span:first-child {
+    font-size: 12px;
+  }
+  .entry p {
+    font-size: 16px;
+  }
+}

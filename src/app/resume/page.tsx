@@ -3,26 +3,18 @@ import { site } from "@/lib/site";
 import { Contact, Arrow } from "@/components/Contact";
 import { projects } from "@/data/projects";
 import { companySystems } from "@/data/work";
+import styles from "./career.module.css";
+
 export const metadata = { title: "Experience", description: site.description };
-const summaries: Record<string, string> = {
-  "Pets Choice":
-    "I built a Snowflake lakehouse and a shared set of business metrics. Finance and sales teams could ask questions about the numbers in plain English.",
-  "Tenacium DC":
-    "I worked on streaming data pipelines with Kafka, Spark and Databricks to supply reporting and machine learning systems.",
-  Everest:
-    "I moved data pipelines to Databricks and tuned Spark jobs that combined product and customer data.",
-  "Orkash Services":
-    "I used SQL and Airflow to build reporting tables and schedule daily updates.",
-};
+
 export default function Experience() {
   return (
-    <main id="main-content" className="frame inner reading">
+    <main id="main-content" className={`frame inner ${styles.career}`}>
       <h1>Experience</h1>
-      <p className="lead">
-        I’m Karan Manoharan, a Senior AI Engineer and founder of{" "}
-        <a href="https://pubmaxxing.com">PubMaxx</a>. Before building tools for
-        coding agents, I worked on the data platforms behind reporting and
-        machine learning.
+      <p className={styles.intro}>
+        I’m Karan Manoharan. I build AI tools and data platforms at Pets Choice.
+        I also founded <a href="https://pubmaxxing.com">PubMaxx</a> to help
+        people plan a night out.
       </p>
       <div className="options">
         <Contact className="primary-link">
@@ -35,19 +27,111 @@ export default function Experience() {
           Certifications
         </Link>
       </div>
-      {companySystems.map((company) => (
-        <section className="role" key={company.company}>
-          <h2>{company.company}</h2>
-          <p>{summaries[company.company] ?? company.summary}</p>
-          {projects
-            .filter((item) => item.focus.startsWith(company.company))
-            .map((item) => (
-              <Link key={item.slug} href={"/projects/" + item.slug}>
-                {item.title} <Arrow />
-              </Link>
-            ))}
-        </section>
-      ))}
+
+      <section>
+        <h2>Work</h2>
+        {companySystems.map((job) => (
+          <article className={styles.entry} key={job.company}>
+            <div className={styles.meta}>
+              <span>{job.dates}</span>
+              <span>{job.location}</span>
+            </div>
+            <div>
+              <h3>{job.company}</h3>
+              <p className={styles.title}>{job.role}</p>
+              <p>{job.summary}</p>
+              <details>
+                <summary>How I built it</summary>
+                <p>{job.architecture}</p>
+                {job.impact.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+                {projects
+                  .filter((item) => item.focus.startsWith(job.company + " /"))
+                  .map((item) => (
+                    <Link key={item.slug} href={"/projects/" + item.slug}>
+                      {item.title} <Arrow />
+                    </Link>
+                  ))}
+              </details>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <section>
+        <h2>Independent work</h2>
+        <article className={styles.entry}>
+          <div className={styles.meta}>
+            <span>2026 to present</span>
+            <span>United Kingdom</span>
+          </div>
+          <div>
+            <h3>PubMaxx</h3>
+            <p className={styles.title}>Founder and Engineer</p>
+            <p>
+              I built a mobile site for comparing pint prices, finding events
+              and planning pub crawls. Pub Pal remembers the drinks and pubs you
+              like.
+            </p>
+            <p>
+              I use Next.js, TypeScript and Supabase. The data pipeline tracks
+              where each price came from, so a pub listing and a recorded price
+              stay separate.
+            </p>
+            <a href="https://pubmaxxing.com">
+              Explore PubMaxx <Arrow />
+            </a>
+          </div>
+        </article>
+        <article className={styles.entry}>
+          <div className={styles.meta}>
+            <span>Open source</span>
+            <span>Developer tools</span>
+          </div>
+          <div>
+            <h3>Tools for coding agents</h3>
+            <p>
+              I wrote five skills for kstack, including tools for comparing
+              agents’ answers and cleaning up old Git worktrees. I built Fleet
+              Deck to track token use and costs across seven sources.
+            </p>
+            <a href={site.github + "/fleet-deck"}>
+              Fleet Deck <Arrow />
+            </a>
+            <a href={site.github + "/kstack"}>
+              kstack <Arrow />
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <article className={styles.entry}>
+          <div className={styles.meta}>
+            <span>Sep 2022 to Sep 2023</span>
+            <span>Cardiff, Wales</span>
+          </div>
+          <div>
+            <h3>Cardiff University</h3>
+            <p>MSc Data Science and Analytics</p>
+            <Link href="/projects#university-projects">
+              Early projects <Arrow />
+            </Link>
+          </div>
+        </article>
+        <article className={styles.entry}>
+          <div className={styles.meta}>
+            <span>Jul 2014 to Jul 2018</span>
+            <span>Chennai, India</span>
+          </div>
+          <div>
+            <h3>Anna University</h3>
+            <p>BE Computer Science</p>
+          </div>
+        </article>
+      </section>
     </main>
   );
 }

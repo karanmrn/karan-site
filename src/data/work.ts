@@ -5,7 +5,6 @@
   location: string;
   summary: string;
   architecture: string;
-  influence: string;
   impact: string[];
   tags: string[];
   visual?: {
@@ -46,22 +45,16 @@ export type GithubLab = {
 export const companySystems: CompanySystem[] = [
   {
     company: "Pets Choice",
-    role: "Senior Data Engineer",
-    dates: "November 2024 - Present",
-    location: "Blackburn, United Kingdom",
+    role: "Senior AI Data Engineer",
+    dates: "Nov 2024 to present",
+    location: "Blackburn, UK",
     summary:
-      "Lead technical voice on the platform rebuild: Snowflake Iceberg medallion lakehouse, governed semantic metrics, Cortex-native AI analytics, and unit-economics decision systems for commercial teams.",
+      "I built a Snowflake Iceberg lakehouse that brings together data from 1,389 retail outlets. Sales and finance teams can now ask questions about margins and rebates in plain English.",
     architecture:
-      "Snowflake Iceberg medallion lakehouse with pre-aggregated gold models and dbt semantic layer feeding Power BI, Snowflake Intelligence, Cortex Search, Cortex Analyst, Cortex Agent, and Streamlit-in-Snowflake apps for Finance, Sales, Procurement, and Operations.",
-    influence:
-      "Re-engineered 200+ ELT pipelines with observability and governance, shaped Cortex-native AI access on top of the trusted semantic layer, and mentored analysts on CI/CD and dbt testing standards.",
+      "I used Azure Data Factory and dbt to combine sales, finance, procurement and operations data. I defined the business terms that Snowflake agents use and built evaluations to check their answers.",
     impact: [
-      "Unit-economics and customer analytics work contributed to GBP 2.2M revenue growth analysis and 5% trade-spend reduction across 1,389 retail outlets.",
-      "Budgeting and operational analysis supported 8% lower operational waste and 25% better forecast accuracy.",
-      "Power BI dashboard refresh from 30 minutes to under 1 minute via pre-aggregated gold models.",
-      "Re-engineered 200+ ELT pipelines, reducing failures by 90%.",
-      "Cortex Search, Analyst, and Agent integrations gave Finance and Sales natural-language access to governed metrics.",
-      "Streamlit-in-Snowflake apps replaced ad-hoc spreadsheet reviews for margin and rebate inspection.",
+      "I built a Snowflake Cortex Document AI pipeline to extract pricing and rebate terms from supplier agreements.",
+      "We launched self-service analytics in under eight weeks. Reusable deployment steps and validation checks cut pipeline deployment time from three days to under two hours.",
     ],
     tags: [
       "Snowflake",
@@ -110,56 +103,48 @@ export const companySystems: CompanySystem[] = [
   },
   {
     company: "Tenacium DC",
-    role: "Data Engineer / Tech Lead",
-    dates: "July 2023 - October 2024",
-    location: "London, United Kingdom",
+    role: "Data Engineer (Tech Lead)",
+    dates: "Jul 2023 to Oct 2024",
+    location: "London, UK",
     summary:
-      "Greenfield Databricks Lakehouse platform for downstream ML and reporting datasets, with hard reliability practices and a small analytics team behind it.",
+      "I led a team of four and designed pipelines that processed over 50 million events a day. Three production machine learning models used the resulting datasets.",
     architecture:
-      "Databricks Lakehouse on Delta Lake with Kafka pub-sub and Spark Structured Streaming for micro-batch and real-time processing, Z-Ordering and Bin-packing for query performance, and Great Expectations + Write-Audit-Publish gates around critical pipelines.",
-    influence:
-      "Led technical direction for a 4-person analytics team — architecture reviews, code-quality standards, and engineering practices that moved delivery from reactive firefighting to structured shipping.",
+      "I used Kafka and Spark Structured Streaming on Databricks. I added checks with Great Expectations before each dataset went live.",
     impact: [
-      "Engineering practices supported 40% better team delivery and 60% fewer production bugs.",
-      "Reduced query latency by 40% via Z-Ordering, Bin-packing, and partition pruning.",
-      "Cut data quality incidents to under 10 per month.",
-      "Built reliable feature and reporting datasets supporting downstream ML models.",
+      "Pipeline failures fell by 90%. Architecture reviews and shared engineering standards helped cut production bugs by 60%.",
     ],
-    tags: ["Databricks", "Delta Lake", "Kafka", "Spark Streaming", "Great Expectations"],
+    tags: [
+      "Databricks",
+      "Delta Lake",
+      "Kafka",
+      "Spark Streaming",
+      "Great Expectations",
+    ],
   },
   {
     company: "Everest",
     role: "Data Engineer",
-    dates: "February 2020 - August 2022",
+    dates: "Feb 2020 to Aug 2022",
     location: "Chennai, India",
     summary:
-      "Lakehouse migration and performance engineering: moving legacy ETL onto Databricks Medallion and making pipelines easier to operate.",
+      "I built datasets that helped product teams understand when more than 50,000 users activated, returned and converted.",
     architecture:
-      "Idempotent PySpark pipelines on Databricks Medallion architecture ingesting 10GB daily from Postgres OLTP, Google Analytics, MongoDB, and external APIs.",
-    influence:
-      "Tuned Spark jobs through DAG analysis, broadcast joins for dimension lookups, and shuffle-partition optimisation.",
+      "I standardised how the product and marketing teams measured exposure, conversion and retention in A/B tests.",
     impact: [
-      "Migrated legacy ETL to a Databricks Lakehouse Medallion architecture.",
-      "Ingested 10GB daily across 5+ source systems.",
-      "Reduced compute costs by $10,000 annually through Spark optimisation.",
+      "Analysis time fell from weeks to days. The work contributed to a 25% increase in conversion rate.",
     ],
     tags: ["Databricks", "PySpark", "Medallion", "Spark Optimisation"],
   },
   {
     company: "Orkash Services",
     role: "Data Analyst",
-    dates: "August 2018 - January 2020",
+    dates: "Aug 2018 to Jan 2020",
     location: "Delhi, India",
     summary:
-      "Pipeline orchestration and dimensional modelling foundation work using Airflow, cron, SQL, and Kimball-style modelling.",
+      "I designed reporting models for pipelines that processed over 100 GB a day. Reports took 60% less time to generate.",
     architecture:
-      "Kimball star-schema models over 100GB daily data volumes with scalable pipelines orchestrated via Airflow and cron jobs.",
-    influence:
-      "Built the modelling foundation that made daily reporting faster and more usable for analysts.",
-    impact: [
-      "Managed 100GB daily data volumes with reliable orchestration.",
-      "Improved query response time by 20% through optimised dimensional models.",
-    ],
+      "I organised the reporting tables into Kimball star schemas and scheduled recurring jobs with Airflow and cron.",
+    impact: [],
     tags: ["Kimball", "Star Schema", "Airflow", "SQL"],
   },
 ];
@@ -185,7 +170,12 @@ export const personalSystems: PersonalSystem[] = [
       "Shows live ingestion, recovery paths, local scoring, and product thinking.",
       "Needs deployment/GitHub proof before it becomes a flagship public case study.",
     ],
-    tags: ["Live Ingestion", "Failure Recovery", "Scoring", "Geospatial Analysis"],
+    tags: [
+      "Live Ingestion",
+      "Failure Recovery",
+      "Scoring",
+      "Geospatial Analysis",
+    ],
   },
   {
     name: "AI Analytics Systems Lab",

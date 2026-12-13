@@ -12,10 +12,10 @@ export default function AboutPage() {
         friends agree on a pub and see what a pint costs before they get there.
       </p>
       <p>
-        I used to spend my days figuring out how to get sales, finance and
-        operations teams to agree on the same numbers. Now I’m interested in
-        what happens when you put an AI agent in front of that data. Can it
-        explain where an answer came from?
+        At Pets Choice, I work on a different kind of question. When someone in
+        sales asks how much margin an account makes, can an AI agent give them
+        the same number as finance? I build the data models and tests behind
+        those answers.
       </p>
       <section className="role">
         <h2>On my desk</h2>
@@ -43,10 +43,11 @@ export default function AboutPage() {
         </a>
       </section>
       <section className="role">
-        <h2>At Cardiff</h2>
+        <h2>Education</h2>
         <p>
-          I studied Data Science and Analytics at Cardiff University, where I
-          completed my MSc and served as a student academic representative.
+          I studied Computer Science at Anna University in Chennai. I later
+          completed an MSc in Data Science and Analytics at Cardiff University
+          and served as a student academic representative.
         </p>
         <Link href="/projects#university-projects">
           Early projects <Arrow />

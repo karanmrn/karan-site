@@ -1,7 +1,7 @@
 export const featured = [
   {
     name: "PubMaxx",
-    category: "London · Web app",
+    category: "UK · Web app",
     summary: "Find a pub, compare pint prices and plan a night with friends.",
     detail:
       "Where should we go tonight? I built PubMaxx to help friends answer that question together. Pub Pal helps you choose a pub, then you can share a crawl with the group.",
@@ -23,7 +23,7 @@ export const featured = [
     category: "Open source · AI agents",
     summary: "A collection of skills I use to work with coding agents.",
     detail:
-      "I use several coding agents across different Macs. I brought the instructions I reuse into one place, alongside skills from other developers. The core includes hill-climb for iterative improvements.",
+      "I wrote five skills for kstack. Some run coding agents in parallel and compare their answers. Others help clean up old Git worktrees. The collection also includes skills from other developers.",
     url: "https://github.com/karanmrn/kstack",
     action: "View on GitHub",
   },
