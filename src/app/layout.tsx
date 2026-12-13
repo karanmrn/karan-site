@@ -10,6 +10,7 @@ import "./portfolio.css";
 import "./night.css";
 import "./world.css";
 import "./voyage.css";
+import "./walk.css";
 import { Universe } from "@/components/world/World";
 import { ReturnToRiver } from "@/components/world/Passage";
 import { River } from "@/components/River";

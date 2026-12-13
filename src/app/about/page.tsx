@@ -43,6 +43,20 @@ export default function AboutPage() {
         </a>
       </section>
       <section className="role">
+        <h2>Outside work</h2>
+        <p>
+          I love Formula 1. I met Lewis Hamilton in 2023 and{" "}
+          <a href="https://x.com/karansznx/status/1716540745442558021">
+            announced it in all caps
+          </a>
+          .
+        </p>
+        <p>
+          I’m also a big fan of Sam Altman, Elon Musk and Jensen Huang. You’ll
+          find their names on the prints in <Link href="/os">my studio</Link>.
+        </p>
+      </section>
+      <section className="role">
         <h2>Education</h2>
         <p>
           I studied Computer Science at Anna University in Chennai. I later

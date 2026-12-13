@@ -1,11 +1,11 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useWorld } from "@/components/world/World";
 import { Lab } from "./lab";
 import { Network, ArchiveMap, Fingerprint } from "./maps";
-import { Desk } from "./desk";
+import { Walk } from "@/components/world/Walk";
 
 const apps = [
   ["desk", "Studio", "M3 4h18v13H3zM8 21h8M12 17v4"],
@@ -33,7 +33,7 @@ type Launch = (app: string) => void;
 export function Desktop() {
   const params = useSearchParams();
   const app = apps.find((a) => a[0] === params.get("app")) || apps[0];
-  const { ask, wire, scan, visit } = useWorld();
+  const { visit } = useWorld();
   const [pos, set] = useState({ x: 0, y: 0 });
   const drag = useRef<{ x: number; y: number } | null>(null);
   function launch(id: string) {
@@ -41,117 +41,89 @@ export function Desktop() {
     set({ x: 0, y: 0 });
     visit(apps.find((item) => item[0] === id)?.[1] || "Studio");
   }
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      if (
-        e.key === "Escape" &&
-        !document.querySelector("dialog[open]") &&
-        app[0] !== "desk"
-      )
-        window.history.replaceState(null, "", "/os");
-    }
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, [app]);
+  if (app[0] === "desk") return <Walk room="os" />;
   return (
-    <main className="frame world os" id="main-content">
-      <div className="os-top">
-        <h1>
-          Karan OS<span>.</span>
-        </h1>
-        <span className="micro">Mac Studio / London</span>
-        <button
-          className="chip"
-          aria-pressed={wire}
-          onClick={() => scan(!wire)}
-        >
-          X-ray · X
-        </button>
-      </div>
-      <nav className="dock" aria-label="Karan OS apps">
-        {apps.map(([id, name, icon]) => (
-          <button
-            key={id}
-            aria-pressed={id === app[0]}
-            onClick={() => launch(id)}
-          >
-            <svg
-              width="22"
-              height="22"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-              strokeLinecap="round"
-            >
-              <path d={icon} />
-            </svg>
-            {name}
-          </button>
-        ))}
-      </nav>
-      {app[0] === "desk" ? (
-        <Desk launch={launch} ask={ask} />
-      ) : (
-        <section
-          className="window"
-          key={app[0]}
-          style={
-            {
-              "--dx": pos.x + "px",
-              "--dy": pos.y + "px",
-            } as React.CSSProperties
-          }
-        >
-          <div
-            className="window-title"
-            onPointerDown={(e) => {
-              if ((e.target as HTMLElement).closest("button")) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              drag.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
-            }}
-            onPointerMove={(e) => {
-              if (!drag.current) return;
-              set({
-                x: Math.max(-90, Math.min(90, e.clientX - drag.current.x)),
-                y: Math.max(-95, Math.min(90, e.clientY - drag.current.y)),
-              });
-            }}
-            onLostPointerCapture={() => (drag.current = null)}
-          >
-            <button onClick={() => launch("desk")} aria-label="Close window">
-              ×
-            </button>
+    <Walk room="os">
+      <details className="switch" key={app[0] + "-menu"}>
+        <summary>Apps</summary>
+        <nav className="dock" aria-label="Karan OS apps">
+          {apps.map(([id, name, icon]) => (
             <button
-              onClick={() => set({ x: 0, y: 0 })}
-              aria-label="Centre window"
+              key={id}
+              aria-pressed={id === app[0]}
+              onClick={() => launch(id)}
             >
-              ◇
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                fill="none"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              >
+                <path d={icon} />
+              </svg>
+              {name}
             </button>
-            <span>{app[1]}</span>
-            <small>K / OS</small>
-          </div>
-          <div className="inside">
-            {app[0] === "lab" ? (
-              <Lab />
-            ) : app[0] === "map" ? (
-              <ArchiveMap />
-            ) : app[0] === "graph" ? (
-              <Network />
-            ) : app[0] === "print" ? (
-              <Fingerprint />
-            ) : app[0] === "replay" ? (
-              <Replay />
-            ) : app[0] === "museum" ? (
-              <Museum />
-            ) : (
-              <Terminal launch={launch} />
-            )}
-          </div>
-        </section>
-      )}
-    </main>
+          ))}
+        </nav>
+      </details>
+      <section
+        className="window"
+        key={app[0]}
+        style={
+          {
+            "--dx": pos.x + "px",
+            "--dy": pos.y + "px",
+          } as React.CSSProperties
+        }
+      >
+        <div
+          className="window-title"
+          onPointerDown={(e) => {
+            if ((e.target as HTMLElement).closest("button")) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            drag.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+          }}
+          onPointerMove={(e) => {
+            if (!drag.current) return;
+            set({
+              x: Math.max(-90, Math.min(90, e.clientX - drag.current.x)),
+              y: Math.max(-95, Math.min(90, e.clientY - drag.current.y)),
+            });
+          }}
+          onLostPointerCapture={() => (drag.current = null)}
+        >
+          <button
+            onClick={() => set({ x: 0, y: 0 })}
+            aria-label="Centre window"
+          >
+            ◇
+          </button>
+          <span>{app[1]}</span>
+          <small>K / OS</small>
+        </div>
+        <div className="inside">
+          {app[0] === "lab" ? (
+            <Lab />
+          ) : app[0] === "map" ? (
+            <ArchiveMap />
+          ) : app[0] === "graph" ? (
+            <Network />
+          ) : app[0] === "print" ? (
+            <Fingerprint />
+          ) : app[0] === "replay" ? (
+            <Replay />
+          ) : app[0] === "museum" ? (
+            <Museum />
+          ) : (
+            <Terminal launch={launch} />
+          )}
+        </div>
+      </section>
+    </Walk>
   );
 }
 function Terminal({ launch }: { launch: Launch }) {

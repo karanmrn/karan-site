@@ -1,3 +1,5 @@
+import { sample } from "./flight";
+import { smooth } from "./voyage";
 import type { flight } from "./voyage";
 import { buildCity, wheel, spacing } from "./city";
 import { leaves } from "./bridge";
@@ -224,7 +226,9 @@ export function createRenderer(el: HTMLCanvasElement) {
         "weather",
         "xray",
         "level",
-        "rangeZ",
+        "eye",
+        "angles",
+        "pilot",
         "rush",
       ].map((key) => [key, gl.getUniformLocation(p, key)]),
     );
@@ -265,14 +269,14 @@ export function createRenderer(el: HTMLCanvasElement) {
         );
         gl.renderbufferStorage(
           gl.RENDERBUFFER,
-          gl.DEPTH_COMPONENT16,
+          gl.DEPTH_COMPONENT24,
           width,
           height,
         );
       }
       const aspect = width / height;
       const phase = Math.sin(scene * Math.PI) ** 2;
-      let scale =
+      const scale =
         (mobile
           ? Math.min(0.025, aspect * 0.054) + full * 0.011
           : Math.min(0.047, aspect * 0.035) + full * 0.006) *
@@ -284,42 +288,26 @@ export function createRenderer(el: HTMLCanvasElement) {
         0.016 * scroll +
         (mobile ? 0.064 : 0.039) * full;
       let centre = (mobile ? 0.52 : 0.743) + (mobile ? -0.02 : -0.243) * full;
-      let x =
+      const x =
         scene * spacing + pan * 0.88 + Math.sin(time * 0.15 + seed) * 0.22;
-      let orbit = pan * 0.104 + 0.036 * Math.sin(time * 0.14 + seed);
-      let range = 35;
-      if (camera) {
-        const { enter, travel, stop, intro } = camera;
-        const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-        const yaw = [0, -0.35, 0.32, 0.32, -0.36][stop];
-        const focus = [4, 1.8, 7.35, 5.77, 7.37][stop];
-        const front = [0, 3, 0.49, 0.56, 1.18][stop];
-        range = mix(35 + travel * 6, [35, 5.4, 4.9, 10, 5.2][stop], enter);
-        orbit = mix(
-          orbit + 0.21 * Math.sin(scene * Math.PI * 2) * travel,
-          yaw,
-          enter,
-        );
-        scale =
-          (mix(
-            scale,
-            Math.min(0.055, aspect * 0.069) * (1 - 0.28 * travel),
-            intro,
-          ) *
-            35) /
-          range;
-        x = mix(
-          x + Math.sin(scene * Math.PI * 2) * 0.81,
-          scene * spacing,
-          enter,
-        );
-        centre = mix(centre, 0.5, intro);
-        horizon = mix(horizon, 0.215 + travel * 0.14, intro);
-        horizon = mix(
-          horizon,
-          0.5 - (focus * scale) / (1 - front / range),
-          enter,
-        );
+      const orbit = pan * 0.104 + 0.036 * Math.sin(time * 0.14 + seed);
+      const pose = camera ? sample(camera.position) : null;
+      let horizonWater = horizon;
+      let fly = 0;
+      if (camera && pose) {
+        fly =
+          smooth(0, 0.145, camera.position) *
+          (1 - smooth(4.17, 4.35, camera.position));
+        const ease = (a: number, b: number) => a + (b - a) * fly;
+        pose.f = ease(scale * 35, pose.f * (mobile ? 0.732 : 1));
+        pose.x += x - scene * spacing - (x - scene * spacing) * fly;
+        pose.yaw += (1 - fly) * -orbit + fly * pan * 0.04;
+        pose.pitch -= fly * tilt * 0.043;
+        centre = ease(centre, 0.5);
+        horizon = ease(horizon, 0.5);
+        horizonWater =
+          horizon - pose.f * (Math.tan(pose.pitch) + pose.height / 55);
+        horizonWater = Math.min(0.91, Math.max(0.04, horizonWater));
       }
       const motion = movingLights(scene, time, effects[0]);
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
@@ -332,7 +320,14 @@ export function createRenderer(el: HTMLCanvasElement) {
       gl.uniform4f(w.view, x, horizon, scale, centre);
       gl.uniform2f(w.resolution, width, height);
       gl.uniform1f(w.orbit, orbit);
-      gl.uniform1f(w.rangeZ, range);
+      gl.uniform4f(
+        w.eye,
+        pose?.x ?? 0,
+        pose?.height ?? 0,
+        pose?.z ?? 0,
+        pose?.f ?? 0,
+      );
+      gl.uniform3f(w.angles, pose?.yaw ?? 0, pose?.pitch ?? 0, pose?.bank ?? 0);
       gl.uniform1f(w.time, time);
       gl.uniform1f(w.level, floor);
       gl.uniform3f(w.illumination, effects[1], effects[2], effects[4]);
@@ -367,15 +362,21 @@ export function createRenderer(el: HTMLCanvasElement) {
       gl.disableVertexAttribArray(2);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.useProgram(screen);
-      gl.uniform4f(s.view, x, horizon, scale, centre);
+      gl.uniform4f(s.view, pose?.x ?? x, horizonWater, scale, centre);
+      gl.uniform1f(s.pilot, fly);
+      gl.uniform3f(s.angles, pose?.yaw ?? 0, pose?.pitch ?? 0, pose?.bank ?? 0);
       gl.uniform2f(s.resolution, width, height);
       gl.uniform3f(
         s.sky,
         centre +
           (mobile ? 0.008 : 0.002) +
           0.099 * Math.sin(scene * 1.26) -
+          (pose?.yaw ?? 0) * 0.28 -
           pan * 0.01,
-        (mobile ? 0.43 : 0.763) + tilt * 0.016 + (mobile ? 0.19 : 0.08) * full,
+        (mobile ? 0.43 + fly * 0.32 : 0.763) -
+          (pose?.pitch ?? 0) * 0.5 +
+          tilt * 0.016 +
+          (mobile ? 0.19 : 0.08) * full,
         mobile ? 0.038 : 0.082,
       );
       const hour = sky === 0 ? Number(clock.format(new Date()).slice(0, 2)) : 0;

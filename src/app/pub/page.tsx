@@ -1,10 +1,16 @@
 import { Suspense } from "react";
 import { Taps } from "./taps";
-import { Arms } from "./arms";
+
 export const metadata = { title: "The PubMaxx Arms" };
 export default function Page() {
   return (
-    <Suspense fallback={<Arms tap={0} />}>
+    <Suspense
+      fallback={
+        <main id="main-content">
+          <h1>The PubMaxx Arms</h1>
+        </main>
+      }
+    >
       <Taps />
     </Suspense>
   );

@@ -15,11 +15,12 @@ export function flight(position: number) {
   const approach = smooth(0.675, 0.917, t);
   const enter = Math.max(exit, approach) * (1 - smooth(4.13, 4.35, position));
   const intro = smooth(0, 0.28, p) * (1 - smooth(4.22, 4.35, position));
-  return { scene: segment + move, stop, travel, enter, intro };
+  return { scene: segment + move, stop, travel, enter, intro, position };
 }
 
 export function bindVoyage(root: HTMLElement) {
   const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-scene]"));
+  const rooms = panels.map((el) => el.querySelector<HTMLElement>(".walkspace"));
   const stops = Array.from(
     root.querySelectorAll<HTMLAnchorElement>(".river-line a"),
   );
@@ -66,6 +67,20 @@ export function bindVoyage(root: HTMLElement) {
     );
     panels.forEach((panel, i) => {
       const d = progress - i;
+      const room = rooms[i];
+      if (room) {
+        const value = paused
+          ? Number(atRest === i)
+          : smooth(-0.255, -0.015, d) * (1 - smooth(0.09, 0.25, d));
+        if (value === 0 && panel.style.visibility === "hidden") return;
+        panel.inert = value < 0.88;
+        panel.style.visibility = value === 0 ? "hidden" : "visible";
+        panel.style.opacity = String(smooth(0.02, 0.4, value));
+        room.dataset.entry = String(value);
+        room.style.setProperty("--inside", String(smooth(0.71, 0.99, value)));
+        room.dispatchEvent(new Event("crossing"));
+        return;
+      }
       const amount = paused
         ? Number(i === atRest && progress < 4.35)
         : i === 0

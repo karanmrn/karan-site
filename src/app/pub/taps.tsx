@@ -1,8 +1,16 @@
 "use client";
+import { Walk } from "@/components/world/Walk";
+
 import { useSearchParams } from "next/navigation";
 import { Arms } from "./arms";
 
 export function Taps() {
-  const tap = Number(useSearchParams().get("tap"));
-  return <Arms tap={tap} key={tap} />;
+  const params = useSearchParams();
+  if (!params.has("tap")) return <Walk room="pub" />;
+  const tap = Number(params.get("tap"));
+  return (
+    <Walk room="pub">
+      <Arms tap={tap} key={tap} />
+    </Walk>
+  );
 }

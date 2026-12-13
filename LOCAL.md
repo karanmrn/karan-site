@@ -18,15 +18,21 @@ Scroll down the [home page](http://127.0.0.1:3480/) to raise Tower Bridge. Follo
 
 The [newspaper](http://127.0.0.1:3480/#to-x) includes public X posts and replies. I sorted a selection of X search results by the likes shown on 13 December 2026. X search can omit posts. The embedded originals may show newer counts. Open Off duty to see January and June 2020 side by side.
 
-The animation uses native page scrolling. The flight function in `src/lib/london/voyage.ts` sets the camera position. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/components/world/Press.tsx`. The X player loads when the reader approaches Westminster. It needs a network connection.
+The animation uses native page scrolling. The camera follows the path in `src/lib/london/flight.ts`. The rooms, objects and walking controls live in `src/lib/rooms`. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/components/world/Press.tsx`. The X player loads when the reader approaches Westminster. It needs a network connection.
 
 To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal.
+
+## Walk inside
+
+Drag to look around. Tap a clear spot on the floor to walk there. The camera routes around the furniture. W A S D move, the left and right arrows turn, E selects the object ahead and R resets the view. On a phone, use a horizontal drag to turn and a vertical swipe to follow the river. In a standalone room you can hold a finger down to walk forward.
+
+Select Room guide to open activities using text links. This also works without WebGL. Close an activity with Escape or the close button. Select Menu to reach the other pages, contact links, Evie and city settings.
 
 ## Explore
 
 - Open [Seasons](http://127.0.0.1:3480/seasons). Swipe the sleeves or press the arrow keys. Each season has a soundtrack. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
-- Open [Karan OS](http://127.0.0.1:3480/os). Choose a monitor or an app in the dock. Underground searches the public repository snapshot. Failures links to evidence for each setback. Replay reconstructs a fix. The terminal is a simulation. Type `night` for a hidden link.
-- In [After Hours](http://127.0.0.1:3480/after-hours), select Spotify player. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
+- Open [Karan OS](http://127.0.0.1:3480/os). Choose a monitor or open Room guide. Turn left to see prints for Sam Altman, Elon Musk and Jensen Huang. Underground searches the public repository snapshot. Failures links to evidence for each setback. Replay reconstructs a fix. The terminal is a simulation. Type `night` for a hidden link.
+- In [After Hours](http://127.0.0.1:3480/after-hours), select the turntable on the left, then Spotify player. The car opens the racing strategy game. The helmet on the right links to Karan’s post about meeting Lewis Hamilton. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
 - Try the £12 challenge in [The PubMaxx Arms](http://127.0.0.1:3480/pub). The game uses sample listings from 13 December 2026.
 - Press X to switch to wireframe. Press ? to open Evie. Open City settings to change the sky or clear the visit history saved in this browser.
 

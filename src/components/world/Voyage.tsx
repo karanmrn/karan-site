@@ -1,10 +1,7 @@
 "use client";
-import { Passage as Link, usePassage } from "./Passage";
-import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
+import { Walk } from "./Walk";
+import { useEffect, type ReactNode, type CSSProperties } from "react";
 
-import { Interior } from "@/app/pub/arms";
-import { Desk } from "@/app/os/desk";
-import { Deck } from "@/app/after-hours/radio";
 import { Press } from "./Press";
 import { useWorld } from "./World";
 
@@ -26,9 +23,8 @@ const dots = [
 ];
 
 export function Voyage({ children }: { children: ReactNode }) {
-  const travel = usePassage();
-  const { ask, radio, paused, visit } = useWorld();
-  const [spin, start] = useState(true);
+  const { paused, visit } = useWorld();
+
   useEffect(() => {
     // Browser Back can restore the fragment before Next mounts the stops.
     // Resolve it again when the scroll track is ready, including reduced motion.
@@ -41,6 +37,50 @@ export function Voyage({ children }: { children: ReactNode }) {
     });
     return () => cancelAnimationFrame(frame);
   }, []);
+  useEffect(() => {
+    const start = document.querySelector<HTMLAnchorElement>(".fly");
+    if (!start) return;
+    let id = 0;
+    const abort = () => {
+      cancelAnimationFrame(id);
+      id = 0;
+    };
+    function depart(e: MouseEvent) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      abort();
+      const from = scrollY,
+        to = document.getElementById("to-pub")!.offsetTop;
+      if (paused) {
+        window.scrollTo({ top: to, behavior: "instant" });
+        window.history.replaceState(null, "", "#to-pub");
+        return;
+      }
+      const when = performance.now();
+      function frame(now: number) {
+        const t = Math.min(1, (now - when) / 5300);
+        const distance = t * t * (3 - 2 * t) * 0.4 + t * 0.6;
+        window.scrollTo({
+          top: from + (to - from) * distance,
+          behavior: "instant",
+        });
+        if (t < 1) id = requestAnimationFrame(frame);
+        else window.history.replaceState(null, "", "#to-pub");
+      }
+      id = requestAnimationFrame(frame);
+    }
+    const options = new AbortController();
+    for (const name of ["wheel", "touchstart", "pointerdown", "keydown"])
+      window.addEventListener(name, abort, {
+        passive: true,
+        signal: options.signal,
+      });
+    start.addEventListener("click", depart, { signal: options.signal });
+    return () => {
+      abort();
+      options.abort();
+    };
+  }, [paused]);
   return (
     <div id="voyage">
       {line.map(([slug], i) => (
@@ -54,71 +94,17 @@ export function Voyage({ children }: { children: ReactNode }) {
       <div className="onboard">
         {children}
         <div className="passing" aria-hidden="true" />
-        <section className="stop local" data-scene="1" id="stop-pub" inert>
-          <div className="stories">
-            <span className="byline">The PubMaxx Arms</span>
-            <h2>
-              Whose <em>round?</em>
-            </h2>
-            <p>
-              Three pints and something alcohol-free. You’ve got £12 and 30
-              seconds to find them in Hackney.
-            </p>
-            <div className="ways">
-              <Link href="/pub" className="primary-link">
-                Enter the pub ↗
-              </Link>
-              <Link href="/pub?tap=2">Take the challenge →</Link>
-            </div>
-          </div>
-          <div className="prop pub-prop">
-            <Interior choose={(i) => travel("/pub?tap=" + i)} />
-          </div>
-        </section>
-        <section className="stop office" data-scene="2" id="stop-os" inert>
-          <div className="stories">
-            <span className="byline">The Shard　/　Karan OS</span>
-            <h2>
-              At my <em>desk.</em>
-            </h2>
-            <p>
-              A test passed on one Mac and failed on the other. The clue was in
-              the parent process.
-            </p>
-            <div className="ways">
-              <Link href="/os" className="primary-link">
-                Open Karan OS ↗
-              </Link>
-              <Link href="/os?app=replay">Replay the fix →</Link>
-            </div>
-          </div>
-          <div className="prop studio-prop">
-            <Desk ask={ask} launch={(id) => travel("/os?app=" + id)} />
-          </div>
-        </section>
-        <section
-          className="stop listening"
-          data-scene="3"
-          id="stop-after-hours"
-          inert
-        >
-          <div className="stories">
-            <span className="byline">London Eye　/　After Hours</span>
-            <h2>
-              One more <em>track.</em>
-            </h2>
-            <p>LondonMaxxing is my playlist for the long way home.</p>
-            <div className="ways">
-              <Link href="/after-hours" className="primary-link">
-                After Hours ↗
-              </Link>
-              <button onClick={() => radio(0)}>Open Spotify ♫</button>
-            </div>
-          </div>
-          <div className="prop vinyl-prop">
-            <Deck label="LondonMaxxing" spin={spin} start={start} />
-          </div>
-        </section>
+        {(["pub", "os", "after-hours"] as const).map((slug, i) => (
+          <section
+            className="stop spatial"
+            id={"stop-" + slug}
+            data-scene={i + 1}
+            key={slug}
+            inert
+          >
+            <Walk room={slug} tour />
+          </section>
+        ))}
         <section className="stop news" data-scene="4" id="stop-x" inert>
           <Press />
         </section>
@@ -155,6 +141,7 @@ export function Voyage({ children }: { children: ReactNode }) {
                 }
                 onClick={(e) => {
                   e.preventDefault();
+                  window.history.replaceState(null, "", "#to-" + id);
                   visit(label);
                   document.getElementById("to-" + id)?.scrollIntoView({
                     behavior: paused ? "instant" : "smooth",

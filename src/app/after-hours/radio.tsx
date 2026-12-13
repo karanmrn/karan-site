@@ -1,4 +1,5 @@
 "use client";
+import { Walk } from "@/components/world/Walk";
 import { random } from "@/lib/london/geometry";
 import Link from "next/link";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
@@ -27,14 +28,13 @@ const colours = ["#f9a874", "#8ddaac", "#dda7ff", "#fac95e", "#9bbdff"];
 
 export function After() {
   const params = useSearchParams();
+  if (!params.has("mode")) return <Walk room="after-hours" />;
   const current =
     modes.find((m) => m[0] === params.get("mode"))?.[0] || "radio";
   return (
-    <main className="world frame after" id="main-content">
-      <div className="record-head">
-        <h1>
-          After Hours<span>.</span>
-        </h1>
+    <Walk room="after-hours">
+      <details className="switch" key={current}>
+        <summary>After Hours</summary>{" "}
         <nav className="options" aria-label="After Hours">
           {modes.map(([id, label]) => (
             <Link
@@ -48,7 +48,7 @@ export function After() {
             </Link>
           ))}
         </nav>
-      </div>
+      </details>
       {current === "radio" ? (
         <Radio />
       ) : current === "flat" ? (
@@ -62,7 +62,7 @@ export function After() {
       ) : (
         <Midnight />
       )}
-    </main>
+    </Walk>
   );
 }
 function Radio() {

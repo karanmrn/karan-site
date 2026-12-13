@@ -1,4 +1,4 @@
-import { quays } from "./quays";
+import { quays, streets } from "./quays";
 import { City, type Vec } from "./geometry";
 import { bridge } from "./bridge";
 
@@ -328,6 +328,7 @@ export function buildCity() {
   shard(g);
   clock(g);
   quays(g, spacing);
+  streets(g);
   g.move(spacing * 3, 0, 0, -0.32);
   for (const x of [-1.53, 1.53])
     g.beam([x, 0, 1.6], [0, 5.77, 0.7], 0.19, steel);

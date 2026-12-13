@@ -5,7 +5,8 @@ layout(location=2) in float size;
 uniform vec4 view; // world centre, horizon, scale, vanishing point
 uniform vec2 resolution;
 uniform float orbit;
-uniform float rangeZ;
+uniform vec4 eye;
+uniform vec3 angles;
 uniform float turn;
 uniform float lift;
 uniform vec3 illumination;
@@ -35,14 +36,20 @@ void main(){
    p.xy=v+vec2(138.,5.77);
    p.z=z-.332*v.x;
  }
- p.x-=view.x;
- p.xz=mat2(cos(orbit),sin(orbit),-sin(orbit),cos(orbit))*p.xz;
- float d=1.-p.z/rangeZ;
- vec2 projected=p.xy*vec2(resolution.y/resolution.x,1.)*view.z;
- gl_Position=vec4(projected*2.+(view.wy*2.-1.)*d,.965*d-.065,d);
- gl_PointSize=max(2.,resolution.y*view.z*size/d);
- float haze=smoothstep(0.,86.,-p.z);
- colour=mix(pigment,vec3(.20,.29,.475),haze*.75);
+ vec3 cam=eye.w>0.?eye.xyz:vec3(view.x,0.,0.);
+ p-=cam;
+ float yaw=eye.w>0.?-angles.x:orbit;
+ p.xz=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*p.xz;
+ if(eye.w==0.)p.z-=35.;
+ p.yz=mat2(cos(angles.y),-sin(angles.y),sin(angles.y),cos(angles.y))*p.yz;
+ p.xy=mat2(cos(angles.z),sin(angles.z),-sin(angles.z),cos(angles.z))*p.xy;
+ float focal=eye.w>0.?eye.w:35.*view.z;
+ float d=-p.z;
+ vec2 projected=p.xy*vec2(resolution.y/resolution.x,1.)*focal;
+ gl_Position=vec4(projected*2.+(view.wy*2.-1.)*d,1.0006*d-.17,d);
+ gl_PointSize=clamp(resolution.y*focal*size/max(.1,d),2.,resolution.y*.56);
+ float haze=max(smoothstep(0.,86.,-pos.z),smoothstep(45.,118.,d)*.87);
+  colour=mix(pigment,vec3(.20,.29,.475),haze*.75);
  if(abs(pos.x-46.)<7.&&pos.z>-6.&&pigment.r>.65){
   colour=mix(colour,pigment.bgr*vec3(1.52,1.1,1.24),illumination.x);
  }
@@ -93,6 +100,8 @@ uniform vec4 view;
 uniform vec3 sky;
 uniform float weather;
 uniform float rush;
+uniform float pilot;
+uniform vec3 angles;
 uniform float xray;
 out vec4 frag;
 float field(vec2 p){return texture(noiseMap,p).r;}
@@ -142,7 +151,7 @@ vec3 air(vec2 p){
  return mix(colour,colour*vec3(.24,.73,.76),xray);
 }
 void main(){
- float depth=view.y-uv.y;
+ float depth=view.y-uv.y+(uv.x-.5)*resolution.x/resolution.y*tan(angles.z);
  vec2 p=uv;
  float ripple=0.;
  if(depth>0.){
@@ -166,6 +175,15 @@ void main(){
    float shimmer=.61+ripple*.51;
    col=vec3(.012,.037,.081)+col*shimmer*vec3(.96,1.,1.09);
    col+=vec3(.045,.072,.109)*max(ripple,0.);
+ }
+ if(pilot>0. && depth>0.){
+   vec4 foreground=texture(city,uv);
+   vec2 current=vec2((uv.x-.5)*resolution.x/resolution.y,depth);
+   float grain=field(current*vec2(.7,13.)+vec2(view.x*.05+time*.022,time*.045));
+   vec3 tide=vec3(.024,.064,.129)+vec3(.147,.213,.289)*grain*grain;
+   float chop=smoothstep(.055,.32,depth)*pilot;
+   col=mix(col,tide,chop*.74);
+   col=mix(col,foreground.rgb,foreground.a*pilot);
  }
  if(weather==4.){
   vec2 rain=vec2(uv.x+uv.y*.22,uv.y)*vec2(260.,21.);

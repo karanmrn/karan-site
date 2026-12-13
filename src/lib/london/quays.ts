@@ -72,3 +72,53 @@ export function quays(g: City, spacing: number) {
     }
   }
 }
+
+// Streets become visible below the camera as it banks over the waterfront.
+export function streets(g: City) {
+  const edge = 0xffc891;
+  g.move(92, 0, -54);
+  g.block(0, -0.37, 0, 410, 0.51, 91, 0x182439);
+  g.block(0, 0.14, 46.22, 410, 0.18, 1.9, 0x303044);
+  for (let i = -175; i <= 175; i += 2) {
+    g.block(i, 0.153, 43.56, 0.92, 0.018, 0.054, 0xc3a681);
+    if (i % 3 === 0)
+      g.block(i, 0.156, 43.07, 0.65, 0.31, 0.25, i % 4 ? 0x283359 : 0x892728);
+  }
+  g.move(92, 0, 47, Math.PI);
+  g.block(0, -0.22, 0, 410, 0.94, 11, 0x172035);
+  for (let i = -180; i < 180; i += 4) {
+    const h = 2.4 + g.rand() * 7;
+    g.block(i, 0.7, 0, 3.85, h, 3.8, 0x1c2a48);
+    for (let j = 1; j < h; j += 0.66)
+      g.panel(i, j, 1.92, 3, 0.09, g.rand() > 0.6 ? edge : 0x345073);
+    g.lamp(i, 0.97, 5.44, edge, 0.96);
+  }
+  g.move(0, 0, 0);
+  g.block(98, -0.19, -4.88, 168, 0.52, 8.35, 0x283140);
+  g.block(98, 0.33, -0.97, 168, 0.036, 0.21, 0x88766a);
+  for (let j = 15; j < 181; j += 2.5) {
+    g.block(j, 0.37, -0.85, 0.06, 1.63, 0.06, 0x222633);
+    g.lamp(j, 2.01, -0.85, edge, 1.27);
+    g.block(j, 1.89, -0.85, 0.112, 0.204, 0.11, 0xffce7d);
+  }
+  for (const x of [46, 92, 138, 184]) {
+    g.block(x, -0.13, 0, 14, 0.47, 6.28, 0x27283b);
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 4; j++) {
+        const a = x + side * (8.45 + j * 1.47),
+          h = 1.15 + g.rand() * 1.55;
+        g.block(a, 0.32, -3.76, 1.46, h, 2.2, 0x282838);
+        g.block(a, h + 0.32, -3.76, 1.51, 0.66, 2.32, 0x1f2d48, 0.48);
+        for (let k = 0; k < 3; k++)
+          g.panel(
+            a + (k - 1) * 0.41,
+            h - 0.36,
+            -2.64,
+            0.27,
+            0.44,
+            g.rand() > 0.35 ? 0xffbc6b : 0x43618c,
+          );
+      }
+    }
+  }
+}

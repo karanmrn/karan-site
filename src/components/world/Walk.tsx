@@ -1,0 +1,342 @@
+"use client";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useWorld } from "./World";
+import { usePassage, Passage } from "./Passage";
+import { paintPrint } from "@/lib/rooms/prints";
+import type { Room } from "@/lib/rooms/kit";
+import type { buildRoom } from "@/lib/rooms/walk";
+
+const places = {
+  pub: {
+    title: "The PubMaxx Arms",
+    hint: "Try a brass tap",
+    items: [
+      ["What’s on tap?", "/pub?tap=0"],
+      ["Budget", "/pub?tap=1"],
+      ["£12 challenge", "/pub?tap=2"],
+      ["How I built it", "/pub?tap=3"],
+      ["Receipt", "/pub?tap=4"],
+      ["Jukebox", "spotify"],
+      ["Last orders", "/after-hours"],
+    ],
+  },
+  os: {
+    title: "Karan OS",
+    hint: "Pick a monitor",
+    items: [
+      ["Agent lab", "/os?app=lab"],
+      ["Terminal", "/os?app=terminal"],
+      ["Fingerprint", "/os?app=print"],
+      ["Underground", "/os?app=map"],
+      ["Replay", "/os?app=replay"],
+      ["Thinking room", "/os?app=graph"],
+      ["Failures", "/os?app=museum"],
+      ["Ask Evie", "evie"],
+      ["Studio prints", "fan0"],
+    ],
+  },
+  "after-hours": {
+    title: "After Hours",
+    hint: "Select the car for the pit wall",
+    items: [
+      ["Pit wall", "/after-hours?mode=garage"],
+      ["Lewis Hamilton", "lewis"],
+      ["Karan Radio", "/after-hours?mode=radio"],
+      ["Free throws", "/after-hours?mode=court"],
+      ["Postcard", "/after-hours?mode=postcard"],
+      ["Apartment", "/after-hours?mode=flat"],
+      ["Midnight", "/after-hours?mode=midnight"],
+    ],
+  },
+};
+const fans = [
+  ["Sam Altman", "sama"],
+  ["Elon Musk", "elonmusk"],
+  ["Jensen Huang", "nvidia"],
+];
+function StudioArt({ index }: { index: number }) {
+  const surface = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = surface.current!;
+    paintPrint(canvas.getContext("2d")!, index, canvas.height);
+  }, [index]);
+  return (
+    <canvas
+      aria-hidden="true"
+      ref={surface}
+      width="960"
+      height="1100"
+      className="studio-print"
+    />
+  );
+}
+type Engine = ReturnType<typeof buildRoom>;
+export function Walk({
+  room,
+  tour = false,
+  children,
+}: {
+  room: Room;
+  tour?: boolean;
+  children?: ReactNode;
+}) {
+  const { ask, radio, paused, wire, visit } = useWorld();
+  const travel = usePassage();
+  const canvas = useRef<HTMLCanvasElement>(null),
+    tip = useRef<HTMLSpanElement>(null),
+    engine = useRef<Engine | null>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const [note, show] = useState(""),
+    [status, set] = useState("loading");
+  const view = places[room];
+  const activeTask = !!children;
+  const entry = useRef(tour ? 0 : 1);
+  const dispatch = useRef<(key: string) => void>(() => {});
+  const draw = useRef(() => {});
+  function action(key: string) {
+    panel.current?.close();
+    if (key === "spotify") radio(0);
+    else if (key === "evie") ask();
+    else if (key === "exit") {
+      if (tour)
+        document
+          .getElementById(
+            "to-" +
+              (room === "pub" ? "os" : room === "os" ? "after-hours" : "x"),
+          )
+          ?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
+      else travel("/#to-" + room);
+    } else if (key === "reset") engine.current?.reset();
+    else if (key.startsWith("/")) {
+      visit(view.title);
+      travel(key);
+    } else {
+      show(key);
+      panel.current?.showModal();
+    }
+  }
+  useEffect(() => {
+    dispatch.current = action;
+    draw.current = () =>
+      engine.current?.update(entry.current, paused || activeTask, wire);
+    draw.current();
+  });
+  useEffect(() => {
+    const el = canvas.current!,
+      host = el.parentElement!;
+    let disposed = false,
+      started = false;
+    function fail() {
+      if (!disposed) set("offline");
+    }
+    async function load() {
+      if (started) return;
+      started = true;
+      try {
+        const mod = await import("@/lib/rooms/walk");
+        if (disposed) return;
+        engine.current = mod.buildRoom(
+          el,
+          room,
+          tour,
+          tip.current!,
+          (key) => dispatch.current(key),
+          fail,
+        );
+        set("ready");
+        draw.current();
+      } catch (error) {
+        console.warn("This room needs WebGL 2.", error);
+        fail();
+      }
+    }
+    const update = () => {
+      entry.current = tour ? Number(host.dataset.entry || 0) : 1;
+      if (entry.current > 0) void load();
+      draw.current();
+    };
+    host.addEventListener("crossing", update);
+    update();
+    const marker = document.getElementById("to-" + room);
+    const observe = new IntersectionObserver(
+      ([v]) => {
+        if (v.isIntersecting) {
+          void load();
+          observe.disconnect();
+        }
+      },
+      { rootMargin: "105% 0px" },
+    );
+    if (tour && marker) observe.observe(marker);
+    return () => {
+      disposed = true;
+      host.removeEventListener("crossing", update);
+      observe.disconnect();
+      engine.current?.dispose();
+      engine.current = null;
+      window.dispatchEvent(new Event("voyage"));
+    };
+  }, [room, tour]);
+  useEffect(() => {
+    if (!activeTask) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]"))
+        window.history.replaceState(null, "", "/" + room);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [activeTask, room]);
+  const Head = tour ? "h2" : "h1";
+  const Title = tour ? "section" : "main";
+  return (
+    <Title
+      className="walkspace"
+      data-task={activeTask}
+      data-ready={status === "ready"}
+      data-room-id={room}
+      data-tour-stop={tour}
+      id={tour ? undefined : "main-content"}
+    >
+      <canvas
+        className="walk"
+        inert={activeTask}
+        aria-label={
+          view.title +
+          " interactive 3D room. Drag to look. Tap the floor or use WASD to move."
+        }
+        tabIndex={0}
+        ref={canvas}
+      />
+      <span className="hover-note" ref={tip} hidden />
+      <div className="space-caption">
+        <Head>
+          {tour ? (
+            <Passage href={"/" + room}>
+              {view.title} <span>↗</span>
+            </Passage>
+          ) : (
+            view.title
+          )}
+        </Head>
+        <p>
+          {status === "offline"
+            ? "3D unavailable. Use the room guide."
+            : status === "loading"
+              ? "Opening the door…"
+              : view.hint + " · Drag to look around"}
+        </p>
+      </div>
+      {!activeTask && (
+        <button
+          className="room-help"
+          aria-label="Room guide"
+          onClick={() => action("guide")}
+        >
+          Room guide <span>＋</span>
+        </button>
+      )}
+      {activeTask && (
+        <div
+          className="activity"
+          onClick={(e) => {
+            if (e.currentTarget === e.target)
+              window.history.replaceState(null, "", "/" + room);
+          }}
+        >
+          <div
+            className={
+              "world activity-inner " +
+              (room === "pub" ? "arms" : room === "os" ? "os" : "after")
+            }
+          >
+            <button
+              className="leave-task"
+              onClick={() => window.history.replaceState(null, "", "/" + room)}
+              aria-label="Close activity"
+            >
+              ×
+            </button>
+            {children}
+          </div>
+        </div>
+      )}
+      <dialog
+        className="room-sheet"
+        ref={panel}
+        onClick={(e) => {
+          if (e.target === panel.current) panel.current.close();
+        }}
+      >
+        <div>
+          <form method="dialog">
+            <button aria-label="Close guide">×</button>
+          </form>
+          {note === "lewis" ? (
+            <>
+              <small>44　/　FORMULA 1</small>
+              <h2>Lewis Hamilton</h2>
+              <p>
+                I met Lewis Hamilton in October 2023. My post that day started
+                with “I FINALLY MET LEWIS HAMILTON!!”
+              </p>
+              <a
+                href="https://x.com/karansznx/status/1716540745442558021"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Read my post ↗
+              </a>
+              <button onClick={() => action("/after-hours?mode=garage")}>
+                Try the pit wall →
+              </button>
+            </>
+          ) : note.startsWith("fan") ? (
+            <>
+              <small>STUDIO PRINTS　/　0{Number(note.slice(3)) + 1}</small>
+              <h2>{fans[Number(note.slice(3))][0]}</h2>
+              <StudioArt index={Number(note.slice(3))} />
+              <button
+                className="next-print"
+                onClick={() => show("fan" + ((Number(note.slice(3)) + 1) % 3))}
+              >
+                Next print →
+              </button>
+              <a
+                href={"https://x.com/" + fans[Number(note.slice(3))][1]}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {note === "fan2"
+                  ? "NVIDIA on X"
+                  : "@" + fans[Number(note.slice(3))][1]}{" "}
+                ↗
+              </a>
+            </>
+          ) : (
+            <>
+              <small>ROOM GUIDE</small>
+              <h2>{view.title}</h2>
+              {status !== "offline" && (
+                <p>
+                  Drag to look around. Tap the floor to walk or use W A S D.
+                  Select an object to use it. Press E to use the object straight
+                  ahead. Press R to reset your view.
+                </p>
+              )}
+              <div className="room-index">
+                {view.items.map(([label, key]) => (
+                  <button key={key} onClick={() => action(key)}>
+                    {label} ↗
+                  </button>
+                ))}
+              </div>
+              {status !== "offline" && (
+                <button onClick={() => action("reset")}>Reset view</button>
+              )}
+            </>
+          )}
+        </div>
+      </dialog>
+    </Title>
+  );
+}

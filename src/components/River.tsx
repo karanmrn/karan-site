@@ -109,6 +109,11 @@ export function River() {
   const [ready, show] = useState(false);
   const [tour, expand] = useState(false);
 
+  useEffect(() => {
+    const open = () => expand(true);
+    window.addEventListener("tour-open", open);
+    return () => window.removeEventListener("tour-open", open);
+  }, []);
   const [lower, scrolled] = useState(false);
   const [stop, arrive] = useState(0);
   const [choice, select] = useState<{ key: string; index: number } | null>(
@@ -182,6 +187,13 @@ export function River() {
         lastPaused = !state.playing;
       }
       if (!engine) return;
+      if (
+        !state.expanded &&
+        document.querySelector(
+          'main.walkspace[data-painted="true"], .spatial:not([inert]) .walkspace[data-painted="true"]',
+        )
+      )
+        return;
       if (state.playing && now - last < delay) {
         wake();
         return;
@@ -224,7 +236,7 @@ export function River() {
         effects[i] = ease(effects[i], state.effects[i]);
       const lift =
         camera && state.trip < 0.5
-          ? Math.sin(Math.min(1, state.trip * 2) * Math.PI) ** 2
+          ? 0.5 * Math.sin(Math.min(1, state.trip * 2) * Math.PI) ** 2
           : 0;
       engine.render(
         scene,

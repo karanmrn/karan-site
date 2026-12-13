@@ -18,7 +18,7 @@ export function usePassage() {
     );
     if (stop && location.pathname === "/" && destination.pathname !== "/") {
       const hash = "#to-" + stop.id.slice(5);
-      if (location.hash !== hash) window.history.replaceState(null, "", hash);
+      window.history.replaceState(null, "", hash);
     }
     if (
       !document.startViewTransition ||
