@@ -21,6 +21,9 @@ const maxPixels = 8 * 1024 * 1024; // 32 MiB of RGBA pixels
 let pixels = 0;
 export class SetDesign {
   scene = new T.Scene();
+  climate = { value: new T.Vector4() };
+  lightTime = { value: new T.Vector4() };
+  write?: (text: string) => void;
   hits: Hit[] = [];
   blocks: Bounds[] = [];
   animate: ((time: number, entry: number) => void)[] = [];

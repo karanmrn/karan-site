@@ -64,3 +64,11 @@ The browser requests `/api/weather` after the first paint and refreshes about ev
 [Open-Meteo](https://open-meteo.com/en/docs) supplies modelled current conditions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The artwork interprets these values. The local preview uses the free non-commercial API. Check the [usage terms](https://open-meteo.com/en/terms) before commercial use.
 
 Run `node tests/weather.mjs` and `node tests/seasons.mjs` against the local preview for weather fallback, manual presets, scrubbing, rapid reversal and reduced motion.
+
+## The rooms and their sound
+
+The existing flight link starts the tour with sound. Scrolling alone stays silent. Press M to toggle sound, or move the volume slider in Menu > City settings. Thames FM uses the same mix. Sound starts off on each page load. The browser fetches the three original synthesised loops only after opt-in. The Web Audio mix pans with the camera, fades through doors and lowers its volume during speech and Spotify sessions. A hidden tab suspends playback. Run `node scripts/ambience.mjs` with FFmpeg installed to regenerate the loops.
+
+The MacBook displays the latest public push or opened pull request returned by the unauthenticated GitHub activity feed for karanmrn. It refreshes every ten minutes. After Hours uses the [Jolpica schedule](https://github.com/jolpica/jolpica-f1/blob/main/docs/endpoints/races.md) from the first practice date through race day in London time. The displays stay clear when data is unavailable. The race game still uses its own simulated weather.
+
+The existing home link offers to resume the last saved room, page or river stop. The browser stores an allowlisted destination locally. Choose Clear my trail in City settings to remove it. Run `node tests/immersion.mjs` to check the interactions, output levels and stereo movement.

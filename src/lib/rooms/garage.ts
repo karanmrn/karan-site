@@ -1,3 +1,4 @@
+import { display } from "./interior";
 import * as T from "three";
 import { SetDesign, brass } from "./kit";
 const half = Math.PI / 2;
@@ -184,8 +185,14 @@ function racer(s: SetDesign) {
   s.block(-0.08, 0, 5.18, 2.263);
 }
 export function garage(s: SetDesign) {
+  display(s, 3.225, -4.39, 4.36, 0.415);
   const neon = 0xff3150;
-  s.point(2.8, 2.3, -1.8, 0xff1039, 10, 6);
+  const pit = new T.PointLight(0xff1039, 10, 6, 1.65);
+  pit.position.set(2.8, 2.3, -1.8);
+  s.scene.add(pit);
+  s.animate.push((t) => {
+    pit.intensity = s.lightTime.value.z > 0 ? 15 + 1.7 * Math.sin(t * 2.3) : 10;
+  });
   s.point(-2.26, 2.9, -0.55, 0x925eff, 8, 6);
   s.box(0, 0.009, -1, 7.54, 0.014, 4.89, 0x171428, s.gloss);
   for (const side of [-1, 1]) {

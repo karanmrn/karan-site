@@ -4,6 +4,7 @@ import { pub } from "./pub";
 import { studio } from "./studio";
 import { garage } from "./garage";
 import { shell } from "./shell";
+import type { Interior } from "./interior";
 import { smooth } from "../london/voyage";
 
 const clamp = T.MathUtils.clamp;
@@ -66,6 +67,13 @@ export function buildRoom(
   tip: HTMLElement,
   onAction: (id: string) => void,
   fail: () => void,
+  listen: (
+    room: Room,
+    entry: number,
+    x: number,
+    z: number,
+    yaw: number,
+  ) => void,
 ) {
   const set = new SetDesign(room);
   const engine = new T.WebGLRenderer({
@@ -91,6 +99,10 @@ export function buildRoom(
   const pointer = new T.Vector2();
   const floor = new T.Plane(new T.Vector3(0, 1, 0), 0);
   const clock = performance.now();
+  let sleeping: number | undefined,
+    sun = 0,
+    wet = false,
+    race = false;
   let last = 0,
     time = 0,
     frame = 0,
@@ -172,9 +184,13 @@ export function buildRoom(
   function draw(now: number) {
     frame = 0;
     if (!active || document.hidden) return;
-    const dt = Math.min(0.052, Math.max(0, (now - last) / 1000));
+    // A long idle interval advances the light, never the first walking step.
+    const elapsed = Math.max(0, (now - last) / 1000);
+    const dt = Math.min(0.052, elapsed);
+    clearTimeout(sleeping);
+    sleeping = undefined;
     last = now;
-    if (!paused) time += dt;
+    if (!paused) time += Math.min(0.16, elapsed);
     // The river controls the full doorway walk. Direct links start inside,
     // close enough for the screen under the pointer to work on frame one.
     if (!tour)
@@ -218,6 +234,14 @@ export function buildRoom(
       6.86 + (walker.z - 6.86) * dolly,
     );
     camera.rotation.set(pitch + base * dolly, yaw * dolly, 0);
+    const light = set.lightTime.value;
+    light.x = time;
+    light.z =
+      room === "after-hours"
+        ? Number(race)
+        : sun * (0.84 + 0.16 * Math.sin(time * 0.23));
+    light.w = 0.53 * Math.sin(time * 0.145);
+    listen(room, entry, camera.position.x, camera.position.z, yaw);
     set.animate.forEach((fn) => fn(time, entry));
     engine.render(set.scene, camera);
     // The doorway animation moves the camera independently of the walker.
@@ -243,6 +267,10 @@ export function buildRoom(
           (!paused && room === "after-hours")))
     )
       wake();
+    else if (live && !paused && (wet || sun > 0)) {
+      // Idle weather updates yield immediately to walking or a crossing.
+      sleeping = window.setTimeout(wake, wet ? 38 : 115);
+    }
   }
   function wake() {
     if (active && !frame) frame = requestAnimationFrame(draw);
@@ -444,10 +472,21 @@ export function buildRoom(
       amount: number,
       freeze: boolean,
       xray: boolean,
-      daylight: boolean,
+      interior: Interior,
       now?: number,
     ) {
-      fill.intensity = daylight ? night * 1.55 : night;
+      const { day, air, news } = interior;
+      wet = air.rain > 0.01 || air.snow > 0.01;
+      race = room === "after-hours" && !!news;
+      sun =
+        day && room !== "after-hours"
+          ? (1 - air.cloud * 0.84) * (1 - air.fog)
+          : 0;
+      set.write?.(news);
+      set.climate.value.set(air.cloud, air.rain, air.fog, air.snow);
+      set.lightTime.value.y = Number(day && room !== "after-hours");
+      fill.intensity = night * (day ? 1.38 + 0.24 * sun : 1);
+      if (active && amount <= 0) listen(room, 0, 0, 3, 0);
       if (amount <= 0 && active) reset();
       active = amount > 0;
       paused = freeze;
@@ -466,6 +505,7 @@ export function buildRoom(
       } else wake();
     },
     dispose() {
+      clearTimeout(sleeping);
       control.abort();
       ro.disconnect();
       cancelAnimationFrame(frame);

@@ -14,6 +14,9 @@ import { routes } from "@/data/chapters";
 import { useDaylight, setMode } from "./theme";
 import { useWeather } from "./useWeather";
 import type { LondonWeather } from "@/lib/london/weather";
+import { useSound } from "./useSound";
+import { atmosphere } from "@/lib/london/weather";
+import { remember, forget } from "./trail";
 import { Evie } from "./Evie";
 
 export const skies = [
@@ -24,6 +27,7 @@ export const skies = [
   "Rain",
 ];
 type UserWorld = {
+  sound: ReturnType<typeof useSound>;
   daylight: boolean;
   track: number;
   radio: (i: number) => void;
@@ -99,6 +103,28 @@ export function Universe({ children }: { children: ReactNode }) {
     [track, select] = useState(-1),
     [mini, minimise] = useState(false),
     [paused, pause] = useState(false);
+  const sound = useSound(path, atmosphere(conditions, sky).rain, track >= 0);
+  useEffect(() => {
+    remember(path);
+  }, [path]);
+  useEffect(() => {
+    function mute(e: KeyboardEvent) {
+      if (
+        e.key.toLowerCase() !== "m" ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.repeat ||
+        (e.target as Element)?.closest?.(
+          "textarea,input,select,[contenteditable]",
+        )
+      )
+        return;
+      sound.setVolume(sound.volume ? 0 : 0.39);
+    }
+    window.addEventListener("keydown", mute);
+    return () => window.removeEventListener("keydown", mute);
+  }, [sound]);
   const settings = useRef<HTMLDialogElement>(null),
     guide = useRef<HTMLDialogElement>(null);
   function ask() {
@@ -178,6 +204,7 @@ export function Universe({ children }: { children: ReactNode }) {
     <World.Provider
       value={{
         daylight,
+        sound,
         conditions,
         sky,
         weather,
@@ -210,6 +237,25 @@ export function Universe({ children }: { children: ReactNode }) {
           </form>
           <small className="eyebrow">Your London</small>
           <h2>Where to?</h2>
+          <label className="sound-level">
+            <span>
+              Spatial sound ·{" "}
+              {sound.error
+                ? "Unavailable"
+                : sound.volume
+                  ? Math.round(sound.volume * 100) + "%"
+                  : "Off"}{" "}
+              <kbd>M</kbd>
+            </span>
+            <input
+              aria-label="Spatial sound volume"
+              type="range"
+              min="0"
+              max="100"
+              value={Math.round(sound.volume * 100)}
+              onChange={(e) => sound.setVolume(+e.target.value / 100)}
+            />
+          </label>
           <div className="options settings">
             <button className="chip" onClick={() => setMode("system")}>
               Use device theme
@@ -274,6 +320,7 @@ export function Universe({ children }: { children: ReactNode }) {
           <button
             className="copy"
             onClick={() => {
+              forget();
               save([]);
               weather(0);
               scan(false);

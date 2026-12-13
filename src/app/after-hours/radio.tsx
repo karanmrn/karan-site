@@ -1,8 +1,8 @@
 "use client";
 import { Walk } from "@/components/world/Walk";
-import { random } from "@/lib/london/geometry";
+
 import Link from "next/link";
-import { useState, useRef, useEffect, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { music, spotifyProfile } from "@/data/music";
 import { chapters } from "@/data/chapters";
@@ -43,7 +43,7 @@ export function After() {
   );
 }
 function Radio() {
-  const { track, radio } = useWorld();
+  const { track, radio, sound } = useWorld();
   const [channel, tune] = useState(
     Math.max(
       0,
@@ -52,69 +52,11 @@ function Radio() {
   );
   const [song, pick] = useState(track < 0 ? 1 : track);
   const [spin, start] = useState(true);
-  const [air, sound] = useState(false),
-    [error, report] = useState("");
-  const audio = useRef<AudioContext | null>(null);
-  function stop() {
-    void audio.current?.close();
-    audio.current = null;
-    sound(false);
-  }
-  useEffect(
-    () => () => {
-      void audio.current?.close();
-    },
-    [],
-  );
   function ambience() {
-    if (audio.current) {
-      stop();
-      return;
-    }
-    try {
-      const ctx = new AudioContext();
-      audio.current = ctx;
-      const noise = random(84);
-      const wave = ctx.createBuffer(2, ctx.sampleRate * 8, ctx.sampleRate);
-      for (let c = 0; c < 2; c++) {
-        const data = wave.getChannelData(c);
-        let last = 0;
-        for (let i = 0; i < data.length; i++) {
-          last = last * 0.954 + (noise() - 0.5) * 0.065;
-          data[i] =
-            last *
-              (0.29 + 0.13 * Math.sin((8 * Math.PI * i) / data.length + c)) +
-            (noise() - 0.5) * 0.026;
-        }
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = wave;
-      src.loop = true;
-      src.connect(ctx.destination);
-      src.start();
-      for (const hz of [110, 164.81, 220.25, 277.18]) {
-        const osc = ctx.createOscillator(),
-          gain = ctx.createGain(),
-          pulse = ctx.createOscillator(),
-          depth = ctx.createGain();
-        osc.frequency.value = hz;
-        gain.gain.value = 0.016;
-        pulse.frequency.value = 0.04 + hz * 0.00023;
-        depth.gain.value = 0.013;
-        pulse.connect(depth).connect(gain.gain);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start();
-        pulse.start();
-      }
-      void ctx.resume();
-      sound(true);
-    } catch {
-      report("Audio is unavailable in this browser.");
-    }
+    sound.setVolume(sound.volume ? 0 : 0.39);
   }
   const current = music[song];
   function switchTo(i: number) {
-    stop();
     if (i > 1) radio(-1);
     speechSynthesisSafe();
     tune(i);
@@ -234,11 +176,15 @@ function Radio() {
           </>
         ) : (
           <>
-            <p>Rain on the Thames, mixed in your browser.</p>
+            <p>Hear the city change as you move between rooms.</p>
             <button className="primary-link" onClick={ambience}>
-              {air ? "Stop ambience" : "Listen to the Thames"}
+              {sound.volume ? "Stop ambience" : "Listen to the Thames"}
             </button>
-            <small>{error}</small>
+            <small>
+              {sound.error
+                ? "Sound unavailable"
+                : "M to mute · Adjust volume in City settings"}
+            </small>
           </>
         )}
       </div>

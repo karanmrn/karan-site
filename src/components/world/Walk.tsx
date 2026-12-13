@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { atmosphere } from "@/lib/london/weather";
+import { useRoomNews } from "./useRoomNews";
 import { useWorld } from "./World";
 import { usePassage, Passage } from "./Passage";
 import { paintPrint } from "@/lib/rooms/prints";
@@ -62,7 +64,19 @@ export function Walk({
   tour?: boolean;
   children?: ReactNode;
 }) {
-  const { ask, radio, daylight, paused, wire, visit } = useWorld();
+  const {
+    ask,
+    radio,
+    daylight,
+    paused,
+    wire,
+    visit,
+    sky,
+    conditions,
+    sound: { listen },
+  } = useWorld();
+  const news = useRoomNews(room);
+  const interior = { air: atmosphere(conditions, sky), day: daylight, news };
   const travel = usePassage();
   const canvas = useRef<HTMLCanvasElement>(null),
     tip = useRef<HTMLSpanElement>(null),
@@ -131,7 +145,7 @@ export function Walk({
         entry.current,
         paused || activeTask,
         wire,
-        daylight,
+        interior,
         now,
       );
     draw.current();
@@ -158,6 +172,7 @@ export function Walk({
           tip.current!,
           (key) => dispatch.current(key),
           fail,
+          listen,
         );
         set("ready");
         draw.current();
@@ -213,7 +228,7 @@ export function Walk({
       engine.current = null;
       window.dispatchEvent(new Event("voyage"));
     };
-  }, [room, tour]);
+  }, [room, tour, listen]);
   useEffect(() => {
     if (!activeTask) return;
     const key = (e: KeyboardEvent) => {
@@ -231,6 +246,7 @@ export function Walk({
       data-task={activeTask}
       data-ready={status === "ready"}
       data-room-id={room}
+      data-race={room === "after-hours" && !!news}
       data-tour-stop={tour}
       id={tour ? undefined : "main-content"}
     >
@@ -272,6 +288,11 @@ export function Walk({
                 ? "Opening the door…"
                 : view.hint + " · Drag to look around"}
         </p>
+        {news && (
+          <small className="room-news">
+            {room === "os" ? "GitHub" : "Race weekend"} · {news}
+          </small>
+        )}
       </div>
       {!activeTask && room !== "pub" && (
         <button

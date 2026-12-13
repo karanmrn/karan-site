@@ -1,5 +1,6 @@
 import { paintPrint, prints } from "./prints";
 import { SetDesign, dark } from "./kit";
+import { display } from "./interior";
 import { pot } from "./shell";
 const half = Math.PI / 2;
 export function studio(s: SetDesign) {
@@ -62,6 +63,7 @@ export function studio(s: SetDesign) {
     c.roundRect(417, -19, 126, 40, 9);
     c.fill();
   });
+  display(s, 2.0, z + 0.074, 2.76, 0.22);
   s.ball(0, 2.784, z + 0.074, 0.025, 0.025, 0.016, 0x4a6983, s.gloss);
   s.box(0, 1.14, -1.89, 2.395, 0.026, 0.88, 0x0f1421);
   for (let row = 0; row < 6; row++) {

@@ -509,3 +509,25 @@ body:has(main.walkspace[data-task="true"]) #portfolio .river-return {
 #portfolio .activity-inner .pub-panel .switch summary {
   outline-offset: 4px;
 }
+#portfolio .room-news {
+  display: block;
+  color: #dbe7eb;
+  font: clamp(10px, 1vw, 13px)/1.5 var(--mono);
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+  max-width: 78vw;
+  text-shadow: 0 1px 5px #000;
+}
+#portfolio .walkspace[data-race="true"] .room-news {
+  color: #ffcec6;
+}
+#portfolio .walkspace[data-race="true"] .space-caption h1::before {
+  content: "";
+  display: inline-block;
+  width: 0.44em;
+  height: 0.32em;
+  background: repeating-conic-gradient(#fff 0 25%, #16151d 25% 50%) 0 0/0.15em
+    0.15em;
+  margin-right: 0.16em;
+  transform: skew(-12deg);
+}

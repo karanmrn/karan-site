@@ -1,7 +1,16 @@
 "use client";
 import { Walk } from "./Walk";
-import { useEffect, type ReactNode, type CSSProperties } from "react";
+import {
+  useEffectEvent,
+  useState,
+  useEffect,
+  type ReactNode,
+  type CSSProperties,
+} from "react";
 
+import { previous, remember } from "./trail";
+import { usePassage } from "./Passage";
+import { Arrow } from "../Contact";
 import { Source } from "../Source";
 import { useWorld } from "./World";
 
@@ -22,8 +31,71 @@ const dots = [
   [328, 29],
 ];
 
+export function FlightLink() {
+  const { sound } = useWorld();
+  const [last, setLast] = useState<ReturnType<typeof previous>>(null);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setLast(previous()));
+    const clear = () => setLast(null);
+    window.addEventListener("clear-trail", clear);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("clear-trail", clear);
+    };
+  }, []);
+  return (
+    <a className="fly" href={last?.href ?? "#to-pub"}>
+      <span>{last ? "Resume " + last.name : "Fly through London"}</span>
+      <Arrow down />
+      <small>
+        {sound.error
+          ? "Sound unavailable"
+          : sound.volume
+            ? "M to mute"
+            : "With sound"}
+      </small>
+    </a>
+  );
+}
 export function Voyage({ children }: { children: ReactNode }) {
-  const { paused, visit } = useWorld();
+  const {
+    paused,
+    visit,
+    sound: { setVolume, volume },
+  } = useWorld();
+  const travel = usePassage();
+  const begin = useEffectEvent((href: string) => {
+    if (!volume) setVolume(0.39);
+    if (href.startsWith("/")) travel(href);
+  });
+  useEffect(() => {
+    let timer: number;
+    let cleared = false;
+    function save() {
+      if (cleared) return;
+      const id = document.querySelector("#voyage .stop:not([inert])")?.id;
+      if (id) remember("#to-" + id.slice(5));
+    }
+    const settle = () => {
+      cleared = false;
+      clearTimeout(timer);
+      timer = window.setTimeout(save, 500);
+    };
+    const clear = () => {
+      cleared = true;
+      clearTimeout(timer);
+    };
+    settle();
+    window.addEventListener("clear-trail", clear);
+    window.addEventListener("scroll", settle, { passive: true });
+    window.addEventListener("pagehide", save);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("clear-trail", clear);
+      window.removeEventListener("scroll", settle);
+      window.removeEventListener("pagehide", save);
+    };
+  }, []);
 
   useEffect(() => {
     // Browser Back can restore the fragment before Next mounts the stops.
@@ -41,7 +113,9 @@ export function Voyage({ children }: { children: ReactNode }) {
     const start = document.querySelector<HTMLAnchorElement>(".fly");
     if (!start) return;
     let id = 0;
-    const abort = () => {
+    const abort = (event?: Event) => {
+      if (event instanceof KeyboardEvent && event.key.toLowerCase() === "m")
+        return;
       cancelAnimationFrame(id);
       id = 0;
     };
@@ -49,11 +123,14 @@ export function Voyage({ children }: { children: ReactNode }) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       abort();
+      const href = (e.currentTarget as HTMLAnchorElement).getAttribute("href")!;
+      begin(href);
+      if (href.startsWith("/")) return;
       const from = scrollY,
-        to = document.getElementById("to-pub")!.offsetTop;
-      if (paused) {
+        to = document.getElementById(href.slice(1))!.offsetTop;
+      if (paused || href !== "#to-pub") {
         window.scrollTo({ top: to, behavior: "instant" });
-        window.history.replaceState(null, "", "#to-pub");
+        window.history.replaceState(null, "", href);
         return;
       }
       const when = performance.now();

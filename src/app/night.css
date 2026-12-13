@@ -874,3 +874,41 @@ dialog::backdrop {
     padding-left: 5px;
   }
 }
+#portfolio .fly small {
+  font: 10px var(--mono);
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+#portfolio .fly {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.world-menu .sound-level {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.sound-level input {
+  min-width: 60px;
+  width: 37%;
+  height: 32px;
+  accent-color: var(--mint);
+}
+.sound-level kbd {
+  font: 11px var(--mono);
+  border: 1px solid var(--hair);
+  padding: 2px 4px;
+}
+@media (max-width: 380px) {
+  #portfolio .fly {
+    font-size: 14px;
+    gap: 6px;
+  }
+  #portfolio .fly small {
+    font-size: 9px;
+  }
+}

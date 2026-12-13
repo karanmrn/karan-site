@@ -1,4 +1,4 @@
-import { Voyage } from "@/components/world/Voyage";
+import { Voyage, FlightLink } from "@/components/world/Voyage";
 
 import { LocalTime } from "@/components/LocalTime";
 
@@ -30,9 +30,7 @@ export default function Home() {
             </p>
             <p>I’m mapping what a pint costs across London.</p>
             <div className="hero-links">
-              <a className="fly" href="#to-pub">
-                Fly through London <Arrow down />
-              </a>
+              <FlightLink />
             </div>
           </div>
         </section>

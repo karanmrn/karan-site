@@ -94,7 +94,10 @@ html[data-theme="light"] {
     background: linear-gradient(#fff8ebe3, #fff8ebad 40%, #fff8ebfc 83%);
   }
   & body:has(#voyage) #portfolio .masthead,
-  & body:has(.river[data-home="false"]) #portfolio .masthead {
+  &
+    body:has(.river[data-home="false"]):not(:has(main.walkspace))
+    #portfolio
+    .masthead {
     background: linear-gradient(#fffaf1ad, transparent);
   }
   & body:has(#voyage) #portfolio .masthead:before {

@@ -1,43 +1,10 @@
 import * as T from "three";
+import { glazing, pubWindows, sunlight } from "./interior";
 import { SetDesign, dark, brass } from "./kit";
 const half = Math.PI / 2;
 
-function cityWindow(s: SetDesign, w: number) {
-  const n = s.room === "after-hours";
-  s.wall(0, 2.14, -0.03, w, 4.25, (c, W, H) => {
-    const grad = c.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, "#080e26");
-    grad.addColorStop(0.54, n ? "#97517e" : "#365497");
-    grad.addColorStop(0.75, n ? "#ec6459" : "#f09672");
-    grad.addColorStop(1, "#192543");
-    c.fillStyle = grad;
-    c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 260; i++) {
-      c.fillStyle = "rgba(255,255,234," + s.rand() + ")";
-      c.fillRect(W * s.rand(), H * s.rand(), 1.8, 1.8);
-    }
-    c.fillStyle = "#fff1c7";
-    c.shadowColor = "#ffca8d";
-    c.shadowBlur = 28;
-    c.beginPath();
-    c.arc(W * 0.68, H * 0.29, Math.min(W, H) * 0.077, 0, 7);
-    c.fill();
-    c.shadowBlur = 0;
-    for (let i = 0; i < 3; i++)
-      for (let j = 0; j < W;) {
-        const a = 8 + s.rand() * 36,
-          b = H * (0.5 + 0.13 * i - 0.19 * s.rand());
-        c.fillStyle = ["#333b64", "#18253e", "#081322"][i];
-        c.fillRect(j, b, a, H);
-        for (let k = j + 3; k < j + a - 2; k += 5)
-          for (let y = b + 3; y < H; y += 7)
-            if (s.rand() < 0.29) {
-              c.fillStyle = s.rand() < 0.6 ? "#cab193" : "#709dd1";
-              c.fillRect(k, y, 2.7, 2);
-            }
-        j += a;
-      }
-  });
+function cityWindow(s: SetDesign, w: number, pane: T.ShaderMaterial) {
+  s.make(s.slab, 0, 2.14, -0.03, w, 4.25, 1, pane);
   for (let i = 0; i <= 6; i++)
     s.box(w * (i / 6 - 0.5), 2.15, 0.04, 0.066, 4.3, 0.14, dark);
   for (const y of [0.18, 1, 3.63, 4.15])
@@ -74,6 +41,9 @@ export function shell(s: SetDesign) {
   const pub = s.room === "pub",
     os = s.room === "os",
     accent = pub ? 0xffaf55 : os ? 0x7edfff : 0xff3067;
+  const pane = glazing(s);
+  if (pub) pubWindows(s, pane);
+  if (os || pub) sunlight(s);
   const wood = pub ? 0x522416 : os ? 0x463533 : 0x292436;
   s.scene.background = new T.Color(0x070c1c);
   s.scene.fog = new T.FogExp2(pub ? 0x25100b : os ? 0x111935 : 0x220f24, 0.036);
@@ -122,7 +92,7 @@ export function shell(s: SetDesign) {
       [0, half, -half, Math.PI][i],
       () => {
         const w = i === 0 || i === 3 ? 12 : 10;
-        if ((i === 0 && !pub) || (i === 2 && os)) cityWindow(s, w);
+        if ((i === 0 && !pub) || (i === 2 && os)) cityWindow(s, w, pane);
         else {
           const col = pub ? 0x174335 : os ? 0x192434 : 0x311d33;
           if (i === 3) {
