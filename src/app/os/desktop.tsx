@@ -131,16 +131,16 @@ function Terminal({ launch }: { launch: Launch }) {
           }
           const links: Record<string, string> = {
             projects: "/projects",
-            night: "/after-hours?mode=midnight",
-            pubmaxx: "/pub",
+            night: "/after-hours?mode=garage",
+            pubmaxxing: "/pub",
             evie: "/projects",
             kstack: "/projects",
             spotify: "/after-hours?mode=radio",
             firstmate: "https://github.com/kunchenguid/firstmate/pull/8217",
           };
           const output: Record<string, string> = {
-            whoami: "Karan Manoharan · Senior AI Engineer / PubMaxx founder",
-            ls: "PubMaxx   Evie   kstack   Firstmate   Spotify",
+            whoami: "Karan Manoharan · Senior AI Engineer / Pubmaxxing founder",
+            ls: "Pubmaxxing   Evie   kstack   Firstmate   Spotify",
             help: "lab  map  graph  print  desk  projects  ls  whoami  firstmate  night  clear",
           };
           if (Object.hasOwn(links, cmd)) open(links[cmd]);

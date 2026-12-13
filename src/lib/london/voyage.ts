@@ -39,6 +39,13 @@ export function routeMotion() {
   };
 }
 
+// Reserve space for the project lists in front of the Eye and Big Ben.
+export function workView(progress: number) {
+  return (
+    smooth(2.72, 2.94, progress) * (1 - smooth(3.09, 3.29, progress)) +
+    smooth(3.73, 3.93, progress) * (1 - smooth(4.12, 4.33, progress))
+  );
+}
 export function flight(position: number) {
   const p = Math.min(4, Math.max(0, position));
   const segment = Math.floor(p);
@@ -77,7 +84,7 @@ export function bindVoyage(root: HTMLElement) {
       });
       heading.textContent = [
         "Tower Bridge",
-        "The PubMaxx Arms",
+        "Pubmaxxing",
         "The Shard",
         "London Eye",
         "Westminster",
@@ -91,9 +98,16 @@ export function bindVoyage(root: HTMLElement) {
             smooth(0.36, 0.64, progress % 1) *
             (1 - smooth(0.695, 0.77, progress % 1)),
     );
+    const reading = workView(progress);
+    river.style.setProperty(
+      "--reading",
+      String(paused ? Number(atRest >= 3) : reading),
+    );
     river.style.setProperty(
       "--arrival",
-      String(paused ? Number(atRest !== 0) * 0.82 : enter),
+      String(
+        (paused ? Number(atRest !== 0) * 0.82 : enter) * (1 - reading * 0.94),
+      ),
     );
     river.style.setProperty("--travel-fade", String(paused ? 0 : intro));
     hint.style.visibility = progress > 0.23 ? "hidden" : "visible";

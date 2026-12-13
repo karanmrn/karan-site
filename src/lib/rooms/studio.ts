@@ -1,4 +1,3 @@
-import { featured, projectLink } from "@/data/featured";
 import { paintPrint, prints } from "./prints";
 import { SetDesign, dark } from "./kit";
 import { pot } from "./shell";
@@ -10,236 +9,147 @@ export function studio(s: SetDesign) {
   s.point(2, 1.5, -2.3, 0x954aff, 5, 5);
   s.point(-3, 2, 2.64, 0xffac68, 5, 4.6);
   s.shadow(0, -1.64, 9.2, 3.9);
-  s.box(0, 0.94, -1.86, 5.91, 0.129, 1.64, 0xa06b40, s.wood);
-  s.box(0, 0.865, -1.12, 5.65, 0.023, 0.032, teal, s.light);
+  s.box(0, 0.94, -1.61, 5.91, 0.129, 2.14, 0xa06b40, s.wood);
+  s.box(0, 0.865, -0.585, 5.65, 0.023, 0.032, teal, s.light);
   s.box(0, 1.011, -1.69, 3.13, 0.016, 1.04, 0x152232);
-  s.block(0, -1.86, 5.91, 1.64);
-  for (const v of [-1, 1]) {
-    s.box(2.62 * v, 0.44, -1.86, 0.37, 0.92, 1.38, dark);
-    s.box(2.62 * v, 0.44, -1.14, 0.03, 0.85, 0.014, teal, s.light);
-    s.box(2.62 * v, 0.025, -1.86, 0.52, 0.05, 1.51, dark);
-    s.cylinder(2.5 * v, 1.3, -2, 0.158, 0.58, dark);
-    s.ring(2.5 * v, 1.58, -2, 0.144, 0.015, 0x5fffe3, s.light, half);
-    s.hit("LondonMaxxing", "spotify", 2.5 * v, 1.3, -2, 0.44, 0.68, 0.46);
+  s.block(0, -1.61, 5.91, 2.14);
+  for (const x of [-2.54, 2.54]) {
+    for (const z of [-2.42, -0.79])
+      s.box(x, 0.444, z, 0.13, 0.888, 0.14, 0x192636, s.gloss);
+    s.box(x, 0.058, -1.61, 0.16, 0.095, 1.83, 0x192636, s.gloss);
   }
-  for (const i of [-1, 0, 1]) {
-    const listTop = 255,
-      rowHeight = 142;
-    const wide = i === 0 ? 1.87 : 1.31,
-      height = i === 0 ? 1.14 : 1;
-    s.at(i * 1.58, 0, i === 0 ? -2.19 : -1.93, -i * 0.36, () => {
-      s.box(0, 1.21, 0, 0.13, 0.43, 0.128, silver, s.gloss);
-      s.box(0, 1.027, 0, 0.5, 0.044, 0.41, silver, s.gloss);
-      s.box(0, 1.925, 0, wide + 0.05, height + 0.05, 0.075, 0x040611);
-      s.wall(0, 1.925, 0.04, wide, height, (c, w, h) => {
-        const grad = c.createLinearGradient(0, 0, w, h);
-        grad.addColorStop(0, "#080c20");
-        grad.addColorStop(0.44, i ? "#121e35" : "#202257");
-        grad.addColorStop(1, i ? "#25345a" : "#8663ff");
-        c.fillStyle = grad;
-        c.fillRect(0, 0, w, h);
-        c.fillStyle = "#a5f4ff";
-        c.font = "29px monospace";
-        c.fillText(
-          ["01    /    TERMINAL", "02    /    KARAN OS", "03    /    WORK"][
-            i + 1
-          ],
-          52,
-          70,
-        );
-        if (i === -1) {
-          c.font = "52px monospace";
-          [
-            "$ cd karanszn",
-            "$ ls",
-            "  pubmaxx",
-            "  firstmate",
-            "  kstack",
-            "$ _",
-          ].forEach((v, k) => {
-            c.fillStyle = k < 2 || k === 5 ? "#65ffc0" : "#edffe8";
-            c.fillText(v, 58, 183 + k * 83);
-          });
-        } else if (i === 1) {
-          c.fillStyle = "#fff6e4";
-          c.font = "italic 124px Georgia";
-          c.fillText("Projects", 49, 201);
-          c.font = "72px Arial";
-          featured.forEach(({ name }, j) => {
-            const y = listTop + 30 + j * rowHeight;
-            c.fillStyle = "#ffffff30";
-            c.fillRect(54, y - 30, w - 110, 2);
-            c.fillStyle = ["#ff5a5f", "#b79eff", "#7bf6ce"][j];
-            c.beginPath();
-            c.arc(95, y + 39, 22, 0, Math.PI * 2);
-            c.fill();
-            c.fillStyle = "#fff8ea";
-            c.fillText(name, 159, y + 64);
-            c.fillText("↗", w - 130, y + 64);
-          });
-        } else {
-          const sky = c.createLinearGradient(0, 0, 0, h);
-          sky.addColorStop(0, "#132348");
-          sky.addColorStop(0.54, "#3e4587");
-          sky.addColorStop(0.98, "#ffa965");
-          c.fillStyle = sky;
-          c.fillRect(0, 0, w, h);
-          c.fillStyle = "#ffe7be";
-          c.beginPath();
-          c.arc(802, 178, 87, 0, Math.PI * 2);
-          c.fill();
-          for (let n = 0; n < 10; n++) {
-            const y = 290 + n * 27;
-            c.beginPath();
-            c.moveTo(0, y);
-            c.bezierCurveTo(225, y - 148, 434, y + 226, 960, y - 108);
-            c.lineTo(960, h);
-            c.lineTo(0, h);
-            c.closePath();
-            c.fillStyle = [
-              "#ce92a0",
-              "#ae6a94",
-              "#825d92",
-              "#674982",
-              "#3c386a",
-              "#312c5c",
-              "#282853",
-              "#1f244d",
-              "#191f42",
-              "#121e37",
-            ][n];
-            c.fill();
-          }
-          c.fillStyle = "#fff6e4";
-          c.font = "italic 136px Georgia";
-          c.fillText("Karan OS", 58, 219, 615);
-          c.fillStyle = "#09132aee";
-          c.beginPath();
-          c.roundRect(55, 393, 845, 121, 56);
-          c.fill();
-          c.strokeStyle = "#aeefdf";
-          c.lineWidth = 6;
-          c.beginPath();
-          c.arc(126, 448, 23, 0, Math.PI * 2);
-          c.moveTo(143, 465);
-          c.lineTo(165, 487);
-          c.stroke();
-          c.font = "46px Arial";
-          c.fillStyle = "#fff8e9";
-          c.fillText("Search Karan OS", 208, 470);
-          c.font = "45px monospace";
-          c.fillText("↗", 794, 469);
-        }
-      });
-      if (i === 1) {
-        // Map the painted rows into the monitor’s local coordinates.
-        const pixel = wide / 960;
-        const top = 1.925 + height / 2;
-        const header = listTop * pixel;
-        s.hit(
-          "All projects",
-          "/projects",
-          0,
-          top - header / 2,
-          0.04,
-          wide,
-          header,
-          0.006,
-        );
-        featured.forEach(({ name }, j) => {
-          const rowTop = header + j * rowHeight * pixel;
-          const size =
-            j === featured.length - 1 ? height - rowTop : rowHeight * pixel;
-          s.hit(
-            name,
-            projectLink(name),
-            0,
-            top - rowTop - size / 2,
-            0.04,
-            wide,
-            size,
-            0.006,
-          );
-        });
-      } else {
-        s.hit(
-          i === 0 ? "Search Karan OS" : "Terminal",
-          i === 0 ? "guide" : "/os?app=terminal",
-          0,
-          1.925,
-          0.04,
-          wide,
-          height,
-        );
-      }
-    });
-  }
-  s.hit("Search Karan OS", "guide", 0, 1.05, -1.419, 1.22, 0.18, 0.46);
-  s.box(0, 1.044, -1.419, 1.15, 0.048, 0.36, silver, s.gloss);
-  for (let i = -7; i <= 7; i++)
-    for (let k = 0; k < 5; k++)
-      s.box(
-        i * 0.074,
-        1.075,
-        -1.286 - k * 0.065,
-        0.063,
-        0.016,
-        0.056,
-        i === -7 && k === 4 ? 0xffae21 : dark,
-      );
-  s.ball(0.83, 1.076, -1.41, 0.145, 0.12, 0.25, silver);
-  s.cylinder(-1.12, 1.142, -1.403, 0.103, 0.257, 0xece2ca);
-  s.cylinder(-1.12, 1.273, -1.403, 0.089, 0.007, 0x371a10);
-  s.ring(-1.226, 1.153, -1.403, 0.058, 0.018, 0xe6d7c0);
-  s.sign(
-    -1.12,
-    1.151,
-    -1.295,
-    0.098,
-    0.097,
-    "K",
-    "#ebdecd",
-    "#101727",
-    "bold Arial",
-  );
-  for (let i = 0; i < 12; i++)
-    s.box(-1.97 + i * 0.021, 1.131, -1.124, 0.01, 0.062, 0.01, dark);
-  for (let i = 0; i < 3; i++)
-    s.box(
-      1.354,
-      1.04 + i * 0.047,
-      -1.445,
-      0.398,
-      0.045,
-      0.285,
-      [0x151928, 0x764c29, 0x222326][i],
-      s.plain,
-      0,
-      i * 0.081,
+  // Open aluminium laptop. The display, keyboard and trackpad share a hinge.
+  const z = -2.45;
+  s.box(0, 1.078, -1.59, 2.88, 0.106, 1.82, silver, s.gloss);
+  s.box(0, 1.12, -1.59, 2.855, 0.03, 1.8, 0x677285, s.gloss);
+  s.box(0, 1.924, z, 2.88, 1.801, 0.069, silver, s.gloss);
+  s.box(0, 1.924, z + 0.043, 2.863, 1.79, 0.046, 0x050609);
+  s.wall(0, 1.928, z + 0.069, 2.773, 1.672, (c, w, h) => {
+    const bg = c.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#142746");
+    bg.addColorStop(0.52, "#62528b");
+    bg.addColorStop(1, "#e99896");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#ffdda5";
+    c.beginPath();
+    c.arc(790, 159, 89, 0, Math.PI * 2);
+    c.fill();
+    ["#cd8291", "#864e84", "#523d71", "#352e58", "#172341", "#101831"].forEach(
+      (color, i) => {
+        c.fillStyle = color;
+        c.beginPath();
+        c.moveTo(0, 240 + i * 34);
+        c.bezierCurveTo(312, 110 + i * 63, 548, 493 + i * 16, w, 195 + i * 41);
+        c.lineTo(w, h);
+        c.lineTo(0, h);
+        c.fill();
+      },
     );
-  s.sign(
-    1.354,
-    1.16,
-    -1.45,
-    0.339,
-    0.187,
-    "Notes",
-    "#172230",
-    "#dec3a1",
-    "italic Georgia",
-    -half,
+    c.fillStyle = "#fdf0de";
+    c.font = "italic 137px Georgia";
+    c.fillText("Karan OS", 48, 188, 625);
+    c.font = "31px monospace";
+    c.fillText("LOCAL MODELS", 53, 360);
+    c.font = "bold 51px Arial";
+    c.fillText("Qwen 4", 53, 441);
+    c.font = "39px Arial";
+    c.fillText("Qwen 3.8    /    Gemma 4", 53, 511);
+    c.font = "58px Arial";
+    c.fillText("↗", 841, 482);
+    c.fillStyle = "#050609";
+    c.beginPath();
+    c.roundRect(417, -19, 126, 40, 9);
+    c.fill();
+  });
+  s.ball(0, 2.784, z + 0.074, 0.025, 0.025, 0.016, 0x4a6983, s.gloss);
+  s.box(0, 1.14, -1.89, 2.395, 0.026, 0.88, 0x0f1421);
+  for (let row = 0; row < 6; row++) {
+    for (let j = 0; j < 15; j++) {
+      if (row === 5 && j > 3 && j < 11) continue;
+      s.box(
+        (j - 7) * 0.158,
+        1.164,
+        -2.25 + row * 0.145,
+        0.146,
+        0.03,
+        0.127,
+        0x202331,
+      );
+    }
+  }
+  s.box(0, 1.165, -1.525, 1.083, 0.03, 0.127, 0x202331);
+  for (const side of [-1, 1])
+    for (let i = 0; i < 24; i++)
+      s.box(
+        side * 1.304,
+        1.14,
+        -2.28 + i * 0.034,
+        0.129,
+        0.006,
+        0.012,
+        0x34394a,
+      );
+  s.box(0, 1.139, -1.078, 1.08, 0.009, 0.606, 0x414954);
+  s.box(0, 1.145, -1.078, 1.064, 0.009, 0.59, 0x717d90, s.gloss);
+  s.hit("Local models", "models", 0, 1.936, z + 0.07, 2.92, 1.824, 0.13);
+  s.hit("Local models", "models", 0, 1.163, -1.548, 2.86, 0.115, 1.75);
+  // Four compact DGX Spark units, with the perforated gold fronts facing the room.
+  for (let i = 0; i < 4; i++) {
+    const x = 2.066,
+      y = 1.153 + i * 0.316;
+    s.box(x, y, -1.86, 0.889, 0.267, 0.921, 0xbb9757, s.gloss);
+    s.box(x, y, -1.386, 0.848, 0.225, 0.028, 0x392c23);
+    s.wall(x, y, -1.368, 0.821, 0.199, (c, w, h) => {
+      c.fillStyle = "#3d2e21";
+      c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#d2b474";
+      c.lineWidth = 6;
+      for (let k = -h; k < w + h; k += 24) {
+        c.beginPath();
+        c.moveTo(k, 0);
+        c.lineTo(k + h, h);
+        c.moveTo(k, 0);
+        c.lineTo(k - h, h);
+        c.stroke();
+      }
+      c.fillStyle = "#1e1714";
+      c.fillRect(54, 60, 314, 95);
+      c.fillStyle = "#f8e0a2";
+      c.font = "bold 48px Arial";
+      c.fillText("DGX Spark", 74, 123);
+    });
+    s.ball(x + 0.351, y, -1.351, 0.03, 0.03, 0.016, teal, s.light);
+    s.box(x, y - 0.146, -1.866, 0.756, 0.035, 0.803, 0x10131e);
+  }
+  s.hit(
+    "4 × NVIDIA DGX Spark",
+    "models",
+    2.066,
+    1.626,
+    -1.84,
+    0.91,
+    1.266,
+    0.955,
   );
-  s.hit("Writing", "/writing", 1.354, 1.16, -1.45, 0.434, 0.246, 0.302);
-
-  s.box(-1.85, 1.109, -1.33, 0.46, 0.202, 0.4, silver, s.gloss);
-  s.ball(-1.69, 1.108, -1.127, 0.016, 0.016, 0.016, teal, s.light);
-  s.hit("Agent lab", "/os?app=lab", -1.85, 1.16, -1.3, 0.56, 0.35, 0.41);
-  s.ball(1.94, 1.28, -1.34, 0.42, 0.42, 0.42, 0x827fff, s.light);
-  s.halo(1.94, 1.29, -1.08, 0x73cbff, 1.06, 0.82);
-  s.hit("Ask Evie", "evie", 1.94, 1.28, -1.34, 0.62, 0.61, 0.61);
+  s.cylinder(-1.94, 1.246, -1.46, 0.191, 0.443, 0xfff1da);
+  s.cylinder(-1.94, 1.468, -1.46, 0.173, 0.008, 0x31170d);
+  s.ring(-2.132, 1.251, -1.459, 0.101, 0.033, 0xfff1da);
+  s.sign(
+    -1.94,
+    1.24,
+    -1.267,
+    0.203,
+    0.207,
+    "K",
+    "#fcf4e8",
+    "#180c09",
+    "italic Georgia",
+  );
+  s.at(-2.37, 1.005, -2.1, 0, () => pot(s, 0, 0, 0.74));
   // Three physical prints in the studio. The typography is original.
   s.at(-5.86, 0, 0.22, half, () => {
-    prints.forEach(([a, b], i) => {
+    prints.forEach((_, i) => {
       const x = (i - 1) * 2.08;
       s.box(x, 2.29, 0, 1.91, 2.51, 0.12, 0x050918);
       s.wall(
@@ -254,7 +164,6 @@ export function studio(s: SetDesign) {
         0,
         false,
       );
-      s.hit(a + " " + b, "fan" + i, x, 2.29, 0.13, 1.94, 2.54);
     });
   });
   for (let i = 0; i < 2; i++)
@@ -287,48 +196,6 @@ export function studio(s: SetDesign) {
       );
       s.block(0, 0, 1.3, 1.17);
     });
-  s.at(0, 0, 4.84, Math.PI, () => {
-    for (const side of [-1, 1]) {
-      const x = side * 3.6;
-      s.box(x, 1.99, 0, 3.04, 1.93, 0.13, dark);
-      s.wall(x, 1.99, 0.075, 2.96, 1.84, (c, w, h) => {
-        c.fillStyle = "#0a1823";
-        c.fillRect(0, 0, w, h);
-        c.fillStyle = "#fef3d6";
-        c.font = "italic 86px Georgia";
-        c.fillText(
-          side > 0 ? "Thinking room" : "GitHub Underground",
-          35,
-          115,
-          883,
-        );
-        for (let j = 0; j < 5; j++) {
-          const col = ["#ff967a", "#4bb6ff", "#cb72ff", "#eeff38", "#41df9c"][
-            j
-          ];
-          c.strokeStyle = col;
-          c.fillStyle = col;
-          c.lineWidth = 8;
-          c.beginPath();
-          for (let i = 0; i < 7; i++) {
-            const y = 221 + s.rand() * 280;
-            c.lineTo(i * 135 + 62, y);
-            c.fillRect(i * 135 + 53, y - 8, 16, 16);
-          }
-          c.stroke();
-        }
-      });
-      s.hit(
-        side > 0 ? "Thinking room" : "GitHub Underground",
-        side > 0 ? "/os?app=graph" : "/os?app=map",
-        x,
-        1.99,
-        0.17,
-        3,
-        2,
-      );
-    }
-  });
   pot(s, -4.78, -3.08, 1.59);
   pot(s, 4.84, 3.64, 1.55);
   s.at(4.98, 0, 1.68, -half, () => {

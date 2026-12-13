@@ -54,8 +54,8 @@ export const chapters = [
     track: 6,
     story:
       "After working on product data in Chennai, I moved to Wales for my MSc. At Cardiff University I studied data science and analytics and represented other students.",
-    link: "/projects#university-projects",
-    action: "See the early work",
+    link: "/resume",
+    action: "See my education",
     alternate:
       "Imagine I stayed in research. My next study would ask when people trust a model more than the evidence behind it.",
   },
@@ -90,7 +90,7 @@ export const chapters = [
       "Imagine I never picked up an AI tool. I’d still be trying to make two teams agree on how to measure the same thing.",
   },
   {
-    name: "PubMaxx",
+    name: "Pubmaxxing",
     year: "2026 – present",
     subtitle: "How much for a round?",
     tint: "#ffb33e",
@@ -98,11 +98,11 @@ export const chapters = [
     location: 1,
     track: 0,
     story:
-      "I built PubMaxx so we could check pint prices before picking a pub. Now I can plan a whole crawl and drop the route in the group chat.",
+      "I built Pubmaxxing so we could check pint prices before picking a pub. Now I can plan a whole crawl and drop the route in the group chat.",
     link: "/pub",
-    action: "Step into the pub",
+    action: "See Pubmaxxing",
     alternate:
-      "Imagine I ran the PubMaxx Arms. Every price would have a date, every table would have a map, and the jukebox would play LondonMaxxing.",
+      "Imagine I ran my own pub. Every price would have a date, every table would have a map, and the jukebox would play LondonMaxxing.",
   },
   {
     name: "Side B",
@@ -122,7 +122,7 @@ export const chapters = [
 ] as const;
 export const stops = [
   "Tower Bridge",
-  "PubMaxx Arms",
+  "Pubmaxxing",
   "The Shard",
   "London Eye",
   "Big Ben",
@@ -150,12 +150,12 @@ export const routes = [
     name: "Find a pint",
     path: "/pub",
     scene: 1,
-    words: "Try the four-friend budget challenge.",
+    words: "Visit Pubmaxxing.",
   },
   {
     name: "Go off duty",
     path: "/after-hours",
     scene: 3,
-    words: "Records, games and the midnight room.",
+    words: "My Spotify picks and an F1 pit strategy game.",
   },
 ];

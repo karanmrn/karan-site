@@ -1,5 +1,5 @@
 import { sample } from "./flight";
-import { smooth } from "./voyage";
+import { smooth, workView } from "./voyage";
 import type { flight } from "./voyage";
 import { buildCity, wheel, spacing } from "./city";
 import { leaves } from "./bridge";
@@ -303,8 +303,20 @@ export function createRenderer(el: HTMLCanvasElement) {
         pose.x += x - scene * spacing - (x - scene * spacing) * fly;
         pose.yaw += (1 - fly) * -orbit + fly * pan * 0.04;
         pose.pitch -= fly * tilt * 0.043;
+        const portrait =
+          mobile && aspect < 0.85 ? workView(camera.position) : 0;
+        // Centre the landmark above the list on narrow screens.
+        if (portrait) {
+          const wheel = camera.position < 3.5;
+          pose.x = ease(
+            pose.x,
+            pose.x + portrait * ((wheel ? 138 : 184) - pose.x),
+          );
+          pose.yaw *= 1 - portrait;
+          pose.f *= 1 - 0.24 * portrait;
+        }
         centre = ease(centre, 0.5);
-        horizon = ease(horizon, 0.5);
+        horizon = ease(horizon, 0.5 + 0.21 * portrait);
         horizonWater =
           horizon - pose.f * (Math.tan(pose.pitch) + pose.height / 55);
         horizonWater = Math.min(0.91, Math.max(0.04, horizonWater));

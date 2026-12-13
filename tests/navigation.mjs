@@ -68,12 +68,18 @@ try {
       hasTouch: small,
     });
     studio.setDefaultTimeout(7000);
-    for (const [i, name] of ["PubMaxx", "Evie", "kstack"].entries()) {
-      await studio.goto(base + "/os", { waitUntil: "domcontentloaded" });
-      await studio.waitForSelector(".walkspace[data-painted=true]");
-      // The right monitor must work as soon as it appears.
-      if (small) await studio.touchscreen.tap(316, 348 + 15 * i);
-      else await studio.mouse.click(930, 297 + 31 * i);
+    await studio.goto(base + "/os");
+    await studio.waitForSelector(".walkspace[data-painted=true]");
+    if (small) await studio.touchscreen.tap(195, 368);
+    else await studio.mouse.click(720, 360);
+    await studio.getByRole("heading", { name: "Local models" }).waitFor();
+    await studio.keyboard.press("Escape");
+    for (const name of ["Evie", "kstack"]) {
+      await studio.goto(base + "/os");
+      await studio.getByRole("button", { name: "Search Karan OS" }).click();
+      const field = studio.getByRole("combobox");
+      await field.fill(name);
+      await field.press("Enter");
       const sheet = studio.getByRole("dialog", { name, exact: true });
       await sheet.waitFor();
       assert.equal(studio.url(), base + "/projects#" + name.toLowerCase());
@@ -81,7 +87,7 @@ try {
       await sheet.waitFor({ state: "hidden" });
       await studio.waitForURL(base + "/projects");
     }
-    console.log("PASS Right monitor at", width);
+    console.log("PASS Laptop and project search at", width);
     await studio.close();
   }
 } finally {

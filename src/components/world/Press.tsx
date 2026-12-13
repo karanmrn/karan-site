@@ -1,32 +1,28 @@
 "use client";
 import { useEffect, useState } from "react";
 import { editions, pagesOf } from "@/data/press";
-import Link from "next/link";
 
 const account = "https://x.com/karansznx";
-export function Press({ archive = false }: { archive?: boolean }) {
+export function Press() {
   const [issue, set] = useState(0),
     [page, flip] = useState(0);
-  const [show, load] = useState(archive);
+
   const items = pagesOf(issue);
   const pages = items.length;
   const pair = issue === 3 && page === 0;
-  const [id, caption, likes, date] = items[page];
+  const [id, , , date] = items[page];
   function choose(index: number, n: number) {
     set(index);
     flip(n);
-    load(true);
-    if (archive) {
-      window.history.replaceState(null, "", "#" + (index + 1) + "-" + (n + 1));
-      if (matchMedia("(max-width:820px)").matches) {
-        const paper = document.querySelector(".press-room .cutting");
-        if (paper && paper.getBoundingClientRect().top < 0)
-          paper.scrollIntoView({ block: "center" });
-      }
+
+    window.history.replaceState(null, "", "#" + (index + 1) + "-" + (n + 1));
+    if (matchMedia("(max-width:820px)").matches) {
+      const paper = document.querySelector(".press-room .cutting");
+      if (paper && paper.getBoundingClientRect().top < 0)
+        paper.scrollIntoView({ block: "center" });
     }
   }
   useEffect(() => {
-    if (!archive) return;
     function restore() {
       const [index, n] = location.hash
         .slice(1)
@@ -43,9 +39,8 @@ export function Press({ archive = false }: { archive?: boolean }) {
       cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", restore);
     };
-  }, [archive]);
+  }, []);
   useEffect(() => {
-    if (!archive) return;
     function arrows(e: KeyboardEvent) {
       if (
         document.querySelector("dialog[open]") ||
@@ -67,36 +62,13 @@ export function Press({ archive = false }: { archive?: boolean }) {
   });
   const original = account + "/status/" + id;
 
-  useEffect(() => {
-    const trigger = document.getElementById("to-x");
-    if (!trigger) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          load(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "125% 0px" },
-    );
-    observer.observe(trigger);
-    return () => observer.disconnect();
-  }, []);
   return (
     <>
       <div className="stories">
         <a className="byline" href={account} rel="noreferrer" target="_blank">
           @karansznx ↗
         </a>
-        {archive ? (
-          <h1>X</h1>
-        ) : (
-          <h2>
-            <Link href="/x">
-              In the <em>replies.</em>
-            </Link>
-          </h2>
-        )}
+        <h1>X</h1>
         <div className="issues">
           {editions.map(({ name }, n) => (
             <button
@@ -108,54 +80,19 @@ export function Press({ archive = false }: { archive?: boolean }) {
             </button>
           ))}
         </div>
-        {archive ? (
-          <div className="paper-list">
-            {items.map(([pid, text, count, when], i) => (
-              <button
-                key={pid}
-                aria-pressed={page === i}
-                onClick={() => choose(issue, i)}
-              >
-                <span>
-                  {issue === 3 && i === 0 ? "2020 in two posts" : text}
-                </span>
-                <small>
-                  {issue === 3 && i === 0 ? "January & June" : when}
-                </small>
-                <b>{issue === 3 && i === 0 ? "↗" : "♡ " + count}</b>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <>
-            {" "}
-            <div aria-live="polite" className="snippet">
-              <p>{pair ? "January and June, five months apart." : caption}</p>
-              {!pair && (
-                <a target="_blank" rel="noreferrer" href={original}>
-                  {date}　♡ {likes}　View on X ↗
-                </a>
-              )}
-            </div>
-            <div className="flip">
-              <button
-                aria-label="Previous post"
-                onClick={() => flip((page + pages - 1) % pages)}
-              >
-                ←
-              </button>
-              <span>
-                {page + 1} / {pages}
-              </span>
-              <button
-                aria-label="Next post"
-                onClick={() => flip((page + 1) % pages)}
-              >
-                →
-              </button>
-            </div>
-          </>
-        )}
+        <div className="paper-list">
+          {items.map(([pid, text, count, when], i) => (
+            <button
+              key={pid}
+              aria-pressed={page === i}
+              onClick={() => choose(issue, i)}
+            >
+              <span>{issue === 3 && i === 0 ? "2020 in two posts" : text}</span>
+              <small>{issue === 3 && i === 0 ? "January & June" : when}</small>
+              <b>{issue === 3 && i === 0 ? "↗" : "♡ " + count}</b>
+            </button>
+          ))}
+        </div>
         <small>Selected posts · Likes on 13 Dec 2026</small>
       </div>
       <div className="cutting">
@@ -180,7 +117,7 @@ export function Press({ archive = false }: { archive?: boolean }) {
                 </a>
               ))}
             </div>
-          ) : show ? (
+          ) : (
             <div className="paper-window">
               <iframe
                 key={id}
@@ -191,10 +128,6 @@ export function Press({ archive = false }: { archive?: boolean }) {
                 }
               />
             </div>
-          ) : (
-            <a className="paper-link" href={original}>
-              @karansznx
-            </a>
           )}
           <a
             className="paper-link"

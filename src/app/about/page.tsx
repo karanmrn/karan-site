@@ -19,8 +19,16 @@ export default function AboutPage() {
       <section className="role">
         <h2>On my desk</h2>
         <p>
-          I built <a href="https://pubmaxxing.com">PubMaxx</a> for the point in
-          a group chat when everyone wants a pint and nobody’s picked a pub.
+          I built{" "}
+          <a
+            href="https://pubmaxxing.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pubmaxxing
+          </a>{" "}
+          for the point in a group chat when everyone wants a pint and nobody’s
+          picked a pub.
         </p>
         <p>
           I run coding agents across several Macs. Each one reads the same three
@@ -66,8 +74,8 @@ export default function AboutPage() {
           completed an MSc in Data Science and Analytics at Cardiff University
           and served as a student academic representative.
         </p>
-        <Link href="/projects#university-projects">
-          Early projects <Arrow />
+        <Link href="/projects">
+          Projects <Arrow />
         </Link>
         <Link href="/resume">
           Work experience <Arrow />
@@ -79,8 +87,8 @@ export default function AboutPage() {
           Ask me about Formula 1 race strategy, spacing on a basketball court or
           where to get a pint in London.
         </p>
-        <Link href="/after-hours?mode=flat">
-          Visit my virtual flat <Arrow />
+        <Link href="/after-hours">
+          After Hours <Arrow />
         </Link>
         <Contact className="primary-link">
           Get in touch <Arrow />

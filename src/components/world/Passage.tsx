@@ -44,17 +44,15 @@ export function ReturnToRiver() {
   const path = usePathname();
   if (path === "/") return null;
   const stop =
-    path === "/after-hours" || path === "/os" || path === "/pub"
-      ? path.slice(1)
-      : path.startsWith("/projects")
-        ? "pub"
-        : path === "/about" || path === "/x"
-          ? "x"
-          : path === "/resume"
-            ? "os"
-            : path.startsWith("/writing")
-              ? "after-hours"
-              : "bridge";
+    path === "/pub"
+      ? "pub"
+      : path === "/os" || path === "/resume"
+        ? "os"
+        : path.startsWith("/projects") || path.startsWith("/writing")
+          ? "projects"
+          : path === "/after-hours" || path === "/x" || path === "/about"
+            ? "contributions"
+            : "bridge";
   return (
     <Passage className="river-return" href={"/#to-" + stop}>
       ← Back to the Thames

@@ -6,7 +6,7 @@ export const metadata = {
 export default function Page() {
   return (
     <main className="frame press-room" id="main-content">
-      <Press archive />
+      <Press />
     </main>
   );
 }

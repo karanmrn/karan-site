@@ -57,7 +57,7 @@ export function Evie({ close }: { close: () => void }) {
       </p>
       <div className="options">
         {[
-          "What is PubMaxx?",
+          "What is Pubmaxxing?",
           "How does Karan use agents?",
           "Show me his career",
           "What does he listen to?",
@@ -102,7 +102,7 @@ export function Evie({ close }: { close: () => void }) {
         >
           {history.includes("pub")
             ? "Next stop · Karan OS"
-            : "Try the PubMaxx challenge"}{" "}
+            : "Visit Pubmaxxing"}{" "}
           ↗
         </Link>
       )}

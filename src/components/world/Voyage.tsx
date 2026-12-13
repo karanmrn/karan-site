@@ -2,15 +2,15 @@
 import { Walk } from "./Walk";
 import { useEffect, type ReactNode, type CSSProperties } from "react";
 
-import { Press } from "./Press";
+import { Source } from "../Source";
 import { useWorld } from "./World";
 
 const line = [
   ["bridge", "Tower Bridge"],
-  ["pub", "PubMaxx"],
+  ["pub", "Pubmaxxing"],
   ["os", "Karan OS"],
-  ["after-hours", "After Hours"],
-  ["x", "On X"],
+  ["projects", "Open source"],
+  ["contributions", "Contributions"],
 ];
 const route =
   "M8 29H42 Q47 29 51 24L61 14Q65 10 71 10H111Q117 10 122 15L135 28Q140 33 147 33H187Q192 33 198 27L211 14Q215 10 221 10H265Q271 10 276 15L286 25Q290 29 298 29H328";
@@ -91,10 +91,20 @@ export function Voyage({ children }: { children: ReactNode }) {
           style={{ top: "calc(var(--leg) * " + i + ")" }}
         />
       ))}
+      <span
+        className="mooring"
+        id="to-after-hours"
+        style={{ top: "calc(var(--leg)*3)" }}
+      />
+      <span
+        className="mooring"
+        id="to-x"
+        style={{ top: "calc(var(--leg)*4)" }}
+      />
       <div className="onboard">
         {children}
         <div className="passing" aria-hidden="true" />
-        {(["pub", "os", "after-hours"] as const).map((slug, i) => (
+        {(["pub", "os"] as const).map((slug, i) => (
           <section
             className="stop spatial"
             id={"stop-" + slug}
@@ -105,8 +115,21 @@ export function Voyage({ children }: { children: ReactNode }) {
             <Walk room={slug} tour />
           </section>
         ))}
-        <section className="stop news" data-scene="4" id="stop-x" inert>
-          <Press />
+        <section
+          className="stop source-stop"
+          data-scene="3"
+          id="stop-projects"
+          inert
+        >
+          <Source />
+        </section>
+        <section
+          className="stop source-stop"
+          data-scene="4"
+          id="stop-contributions"
+          inert
+        >
+          <Source merged />
         </section>
         <nav aria-label="Along the Thames" className="line-map">
           <div className="river-line">

@@ -156,7 +156,7 @@ export function ArchiveMap() {
 const topics = [
   [
     "First principles",
-    "Where can four people get a drink? Start with what each person can spend. That question led to a budget glass in PubMaxx.",
+    "Where can four people get a drink? Start with what each person can spend. That question led to a budget glass in Pubmaxxing.",
     "/pub",
   ],
   [

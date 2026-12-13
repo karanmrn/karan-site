@@ -40,7 +40,7 @@ export function Desk({
               <br />
               <br />
               ~/projects
-              <br />├ pubmaxx
+              <br />├ pubmaxxing
               <br />├ evie
               <br />└ kstack
             </span>

@@ -8,7 +8,7 @@ import { Arrow, remember } from "./Contact";
 export function Artwork({ name }: { name: string }) {
   return (
     <span aria-hidden="true" className={"art " + name}>
-      {name === "PubMaxx" ? (
+      {name === "Pubmaxxing" ? (
         <span className="crossing" />
       ) : name === "Evie" ? (
         <span className="evie-light">
@@ -27,9 +27,26 @@ export function Artwork({ name }: { name: string }) {
 export function Showcase() {
   return (
     <div className="gallery">
-      {featured.map((item) => (
-        <Project key={item.name} item={item} />
-      ))}
+      {featured.map((item) =>
+        item.name === "Pubmaxxing" ? (
+          <article key={item.name}>
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="project"
+            >
+              <Artwork name={item.name} />
+              <span className="project-name">
+                {item.name} <Arrow />
+              </span>
+              <span>{item.summary}</span>
+            </a>
+          </article>
+        ) : (
+          <Project key={item.name} item={item} />
+        ),
+      )}
     </div>
   );
 }
@@ -110,11 +127,8 @@ function Project({ item }: { item: (typeof featured)[number] }) {
                 Ask Evie
               </button>
             ) : (
-              <Link
-                className="outline-link"
-                href={item.name === "PubMaxx" ? "/pub" : "/os?app=lab"}
-              >
-                {item.name === "PubMaxx" ? "Enter the pub" : "Open the lab"}
+              <Link className="outline-link" href={"/os?app=lab"}>
+                Open the lab
               </Link>
             )}
           </div>

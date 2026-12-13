@@ -1,9 +1,9 @@
 export const facts = [
   [
     "pub|beer|london|pint|drink|founder|startup|prices|crawl",
-    "PubMaxx Arms",
+    "Pubmaxxing",
     "/pub",
-    "Karan founded PubMaxx in 2026. Friends can compare recorded prices, choose pubs, ask Pub Pal and share a route. The product uses Next.js, TypeScript, Supabase and PostgreSQL.",
+    "Karan founded Pubmaxxing in 2026. Friends can compare recorded prices, choose pubs, ask Pub Pal and share a route. The product uses Next.js, TypeScript, Supabase and PostgreSQL.",
   ],
   [
     "career|job|hire|work|team|experience|pets|tenacium|snowflake|data|business",
@@ -33,7 +33,7 @@ export const facts = [
     "song|listen|music|spotify|after hours|f1|basket|hobb",
     "After Hours",
     "/after-hours",
-    "Karan’s LondonMaxxing playlist is on Spotify. He also likes Formula 1 strategy and basketball. Try the two games in After Hours.",
+    "Karan’s LondonMaxxing playlist is on Spotify. He also likes Formula 1 strategy and basketball. Try the F1 pit strategy game in After Hours.",
   ],
   [
     "contact|email|reach|twitter",
@@ -51,13 +51,13 @@ export const facts = [
     "github|repo|code|projects",
     "Project archive",
     "/projects",
-    "Karan’s featured projects are PubMaxx, Evie and kstack. His archive links to public repositories, including forks labelled separately.",
+    "Karan’s featured projects are Pubmaxxing, Evie and kstack. The site separates his own repositories from his contributions to other projects.",
   ],
   [
     "karan|about|who|name|story|build",
     "Meet Karan",
     "/about",
-    "Karan Manoharan is a Senior AI Engineer in London and the founder of PubMaxx. He builds tools for coding agents and data platforms.",
+    "Karan Manoharan is a Senior AI Engineer in London and the founder of Pubmaxxing. He builds tools for coding agents and data platforms.",
   ],
 ] as const;
 export function answer(q: string) {

@@ -1,12 +1,12 @@
 export const featured = [
   {
-    name: "PubMaxx",
+    name: "Pubmaxxing",
     category: "UK · Web app",
     summary: "A map of UK pubs and what they charge for a pint.",
     detail:
       "I built it for the group chat. Check the price of a round, pick a few pubs and send everyone the route.",
     url: "https://pubmaxxing.com",
-    action: "Try PubMaxx",
+    action: "Try Pubmaxxing",
   },
   {
     name: "Evie",

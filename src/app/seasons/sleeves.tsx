@@ -35,7 +35,10 @@ export function Seasons() {
             const old = Number(saved);
             const idx = Number.isInteger(old)
               ? old + Number(old >= 2)
-              : chapters.findIndex((item) => item.name === saved);
+              : chapters.findIndex(
+                  (item) =>
+                    item.name === (saved === "PubMaxx" ? "Pubmaxxing" : saved),
+                );
             if (chapters[idx]) set(idx);
           }
         } catch {}

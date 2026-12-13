@@ -16,7 +16,15 @@ export default function Experience() {
       <h1>Experience</h1>
       <p className={styles.intro}>
         I build AI tools for the sales and finance teams at Pets Choice. I also
-        run <a href="https://pubmaxxing.com">PubMaxx</a>.
+        run{" "}
+        <a
+          href="https://pubmaxxing.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Pubmaxxing
+        </a>
+        .
       </p>
       <div className="options">
         <Contact className="primary-link">
@@ -82,7 +90,7 @@ export default function Experience() {
             <span>United Kingdom</span>
           </div>
           <div>
-            <h3>PubMaxx</h3>
+            <h3>Pubmaxxing</h3>
             <p className={styles.title}>Founder and Engineer</p>
             <p>
               I built a mobile site for comparing pint prices, finding events
@@ -94,8 +102,12 @@ export default function Experience() {
               where each price came from, so a pub listing and a recorded price
               stay separate.
             </p>
-            <a href="https://pubmaxxing.com">
-              Explore PubMaxx <Arrow />
+            <a
+              href="https://pubmaxxing.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Explore Pubmaxxing <Arrow />
             </a>
           </div>
         </article>

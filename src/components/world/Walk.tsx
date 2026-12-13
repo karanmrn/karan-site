@@ -12,21 +12,13 @@ const Finder = dynamic(() => import("./Finder").then((m) => m.Finder), {
 });
 const places = {
   pub: {
-    title: "The PubMaxx Arms",
-    hint: "Try a brass tap",
-    items: [
-      ["What’s on tap?", "/pub?tap=0"],
-      ["Budget", "/pub?tap=1"],
-      ["£12 challenge", "/pub?tap=2"],
-      ["How I built it", "/pub?tap=3"],
-      ["Receipt", "/pub?tap=4"],
-      ["Jukebox", "spotify"],
-      ["Last orders", "/after-hours"],
-    ],
+    title: "Pubmaxxing",
+    hint: "Open pubmaxxing.com in a new tab",
+    items: [],
   },
   os: {
     title: "Karan OS",
-    hint: "Pick a screen",
+    hint: "MacBook Pro · Qwen 4 · 4 × NVIDIA DGX Spark",
     items: [],
   },
   "after-hours": {
@@ -36,10 +28,6 @@ const places = {
       ["Pit wall", "/after-hours?mode=garage"],
       ["Lewis Hamilton", "lewis"],
       ["Favourite songs", "/after-hours?mode=radio"],
-      ["Free throws", "/after-hours?mode=court"],
-      ["Postcard", "/after-hours?mode=postcard"],
-      ["Apartment", "/after-hours?mode=flat"],
-      ["Midnight", "/after-hours?mode=midnight"],
     ],
   },
 };
@@ -89,7 +77,9 @@ export function Walk({
   const draw = useRef(() => {});
   function action(key: string) {
     panel.current?.close();
-    if (key.startsWith("song:")) radio(Number(key.slice(5)));
+    if (key === "pubmaxxing")
+      window.open("https://pubmaxxing.com", "_blank", "noopener,noreferrer");
+    else if (key.startsWith("song:")) radio(Number(key.slice(5)));
     else if (key === "spotify") radio(0);
     else if (key === "evie") ask();
     else if (key === "exit") {
@@ -97,10 +87,14 @@ export function Walk({
         document
           .getElementById(
             "to-" +
-              (room === "pub" ? "os" : room === "os" ? "after-hours" : "x"),
+              (room === "pub"
+                ? "os"
+                : room === "os"
+                  ? "projects"
+                  : "contributions"),
           )
           ?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
-      else travel("/#to-" + room);
+      else travel("/#to-" + (room === "after-hours" ? "contributions" : room));
     } else if (key === "reset") engine.current?.reset();
     else if (key.startsWith("/")) {
       visit(view.title);
@@ -244,7 +238,15 @@ export function Walk({
       <span className="hover-note" ref={tip} hidden />
       <div className="space-caption">
         <Head>
-          {tour ? (
+          {room === "pub" ? (
+            <a
+              href="https://pubmaxxing.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {view.title} <span>↗</span>
+            </a>
+          ) : tour ? (
             <Passage href={"/" + room}>
               {view.title} <span>↗</span>
             </Passage>
@@ -253,16 +255,16 @@ export function Walk({
           )}
         </Head>
         <p>
-          {status === "offline"
-            ? room === "os"
-              ? "3D unavailable. Open Search to browse apps."
-              : "3D unavailable. Use the room guide."
-            : status === "loading"
-              ? "Opening the door…"
-              : view.hint + " · Drag to look around"}
+          {room === "pub" || room === "os"
+            ? view.hint
+            : status === "offline"
+              ? "3D unavailable. Use the room guide."
+              : status === "loading"
+                ? "Opening the door…"
+                : view.hint + " · Drag to look around"}
         </p>
       </div>
-      {!activeTask && (
+      {!activeTask && room !== "pub" && (
         <button
           className="room-help"
           aria-label={room === "os" ? "Search Karan OS" : "Room guide"}
@@ -310,7 +312,11 @@ export function Walk({
           (room === "os" && note === "guide" ? " finder-shell" : "")
         }
         aria-label={
-          room === "os" && note === "guide" ? "Karan OS search" : view.title
+          room === "os" && note === "guide"
+            ? "Karan OS search"
+            : note === "models"
+              ? "Local models"
+              : view.title
         }
         ref={panel}
         onClose={(e) => {
@@ -324,7 +330,18 @@ export function Walk({
           <form method="dialog">
             <button aria-label="Close guide">×</button>
           </form>
-          {note === "guide" && room === "os" ? (
+          {note === "models" ? (
+            <div className="models">
+              <small>MacBook Pro　/　4 × NVIDIA DGX Spark</small>
+              <h2>Local models</h2>
+              <p>What I’ve got in LM Studio on my Mac.</p>
+              {["Qwen 4 · 35B A3B", "Qwen 3.8 · 27B", "Gemma 4 · E4B"].map(
+                (model) => (
+                  <div key={model}>{model}</div>
+                ),
+              )}
+            </div>
+          ) : note === "guide" && room === "os" ? (
             <Finder run={action} />
           ) : note === "lewis" ? (
             <>

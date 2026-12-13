@@ -104,9 +104,7 @@ export function buildRoom(
     targetPitch = 0,
     stride = 0;
   const startZ = () =>
-    room === "after-hours" && canvas.clientWidth < canvas.clientHeight
-      ? 4.42
-      : 3.42;
+    room !== "pub" && canvas.clientWidth < canvas.clientHeight ? 4.42 : 3.42;
   const walker = { x: 0, z: startZ() };
   let path: Point[] = [];
   let drag: {

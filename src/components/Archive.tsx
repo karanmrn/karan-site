@@ -21,8 +21,9 @@ const notes: Record<string, string> = {
   "karan-herdr-shortcut-setup":
     "My terminal layout, shortcuts and coding agent settings.",
   WorldKnowledge: "A linked collection of notes on AI, maths and computing.",
-  "fleet-deck": "I built this dashboard to track token usage and costs across seven sources.",
-  "pubmaxx-webmcp": "A PubMaxx night planner for the WebMCP Challenge.",
+  "fleet-deck":
+    "I built this dashboard to track token usage and costs across seven sources.",
+  "pubmaxx-webmcp": "A Pubmaxxing night planner for the WebMCP Challenge.",
   "no-mistakes": "A project I’ve contributed to for reviewing code changes.",
   "grok-ship": "My fork of a workflow for Grok Bot.",
 };

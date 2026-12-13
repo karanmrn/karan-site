@@ -7,14 +7,10 @@ import { useSearchParams } from "next/navigation";
 import { music, spotifyProfile } from "@/data/music";
 import { chapters } from "@/data/chapters";
 import { useWorld, Narrate } from "@/components/world/World";
-import { Race, Court, Midnight, Postcard } from "./play";
+import { Race } from "./play";
 const modes = [
   ["radio", "Karan Radio"],
-  ["flat", "Apartment"],
   ["garage", "Pit wall"],
-  ["court", "Free throws"],
-  ["postcard", "Postcard"],
-  ["midnight", "00:00"],
 ];
 const stations = ["Favourites", "LondonMaxxing", "Transmission", "Thames FM"];
 const lists = [music.slice(1).map((_, i) => i + 1), [0], [], []];
@@ -42,19 +38,7 @@ export function After() {
           ))}
         </nav>
       </details>
-      {current === "radio" ? (
-        <Radio />
-      ) : current === "flat" ? (
-        <Flat />
-      ) : current === "garage" ? (
-        <Race />
-      ) : current === "court" ? (
-        <Court />
-      ) : current === "postcard" ? (
-        <Postcard />
-      ) : (
-        <Midnight />
-      )}
+      {current === "garage" ? <Race /> : <Radio />}
     </Walk>
   );
 }
@@ -257,53 +241,6 @@ function Radio() {
             <small>{error}</small>
           </>
         )}
-      </div>
-    </section>
-  );
-}
-
-function Flat() {
-  const { radio, ask } = useWorld();
-  return (
-    <section className="flat">
-      <div className="story">
-        <small className="micro">An imagined London flat</small>
-        <h2>Come on in.</h2>
-        <p>Pick something in the room.</p>
-      </div>
-      <div className="wall">
-        <Link className="art-print" href="/seasons">
-          <span>CHENNAI</span>
-          <b>◒</b>
-          <small>SEASONS / 01</small>
-        </Link>
-        <div className="window-pane">
-          <i />
-          <i />
-        </div>
-        <Link
-          className="hoop"
-          href="/after-hours?mode=court"
-          aria-label="Play basketball"
-        >
-          <span />
-        </Link>
-        <div className="flat-desk">
-          <Link className="flat-screen" href="/os">
-            Karan OS ↗
-          </Link>
-          <button aria-label="Ask Evie in the flat" onClick={ask}>
-            <i className="orb" />
-          </button>
-          <button
-            className="lp"
-            aria-label="Listen to LondonMaxxing"
-            onClick={() => radio(0)}
-          />
-        </div>
-        <Link href="/after-hours?mode=garage" className="racecar">
-          01　Pit wall →
-        </Link>
       </div>
     </section>
   );

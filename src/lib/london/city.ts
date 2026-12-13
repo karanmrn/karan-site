@@ -5,7 +5,7 @@ import { bridge } from "./bridge";
 export const spacing = 46;
 export const landmarks = [
   "Tower Bridge",
-  "The PubMaxx Arms",
+  "Pubmaxxing",
   "The Shard",
   "London Eye",
   "Big Ben",
@@ -50,6 +50,9 @@ function skyline(g: City) {
 
 // Each letter is drawn on the fascia in the same local coordinates as the windows.
 const letters: Record<string, string[]> = {
+  I: ["11111", "00100", "00100", "00100", "00100", "00100", "11111"],
+  N: ["10001", "11001", "11001", "10101", "10011", "10011", "10001"],
+  G: ["01111", "10000", "10000", "10111", "10001", "10001", "01110"],
   P: ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
   U: ["10001", "10001", "10001", "10001", "10001", "10001", "01110"],
   B: ["11110", "10001", "10001", "11110", "10001", "10001", "11110"],
@@ -117,14 +120,14 @@ function pub(g: City) {
     g.block(x, 0.56, 2.88, 1.66, i === 0 ? 0.17 : 0.69, 0.25, trim);
     g.block(x - 0.87, 0.55, 2.92, 0.17, 2.16, 0.26, 0x437467);
   }
-  g.block(0, 2.72, 2.91, 9.64, 0.94, 0.28, 0x0b2224);
+  g.block(0, 2.72, 2.91, 9.64, 0.94, 0.28, 0x702d43);
   for (const y of [2.72, 3.62]) g.panel(0, y, 3.08, 9.64, 0.05, amber);
-  [..."PUBMAXX"].forEach((c, i) =>
+  [..."PUBMAXXING"].forEach((c, i) =>
     letters[c].forEach((row, j) =>
       [...row].forEach((bit, k) => {
         if (bit === "1")
           g.panel(
-            (i - 3) * 0.72 + (k - 2) * 0.097,
+            (i - 4.5) * 0.606 + (k - 2) * 0.097,
             3.42 - j * 0.092,
             3.1,
             0.099,
@@ -134,7 +137,7 @@ function pub(g: City) {
       }),
     ),
   );
-  for (const x of [-4.45, -3.13, 3.13, 4.45]) {
+  for (const x of [-4.45, -3.46, 3.46, 4.45]) {
     g.block(x, 2.94, 3.23, 0.22, 0.47, 0.2, ivory);
     g.lamp(x, 3.14, 3.38, amber, 1.73);
   }

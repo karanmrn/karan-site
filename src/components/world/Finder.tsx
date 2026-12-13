@@ -31,6 +31,19 @@ const actions: Entry[] = [
       "My pub map, a voice assistant for Mac and the tools I use to write code.",
   },
   {
+    label: "Local models",
+    kind: "Desk",
+    action: "models",
+    detail: "Qwen 4, Qwen 3.8 and Gemma 4 in LM Studio.",
+    hint: "MacBook Pro NVIDIA DGX Spark hardware",
+  },
+  {
+    label: "Contributions",
+    kind: "GitHub",
+    action: "/projects#contributions",
+    detail: "My merged pull requests in Firstmate and no-mistakes.",
+  },
+  {
     label: "Agent lab",
     kind: "App",
     action: "/os?app=lab",
@@ -80,7 +93,7 @@ const actions: Entry[] = [
     kind: "Guide",
     action: "evie",
     hint: "question assistant",
-    detail: "Ask about my career, projects or how I built PubMaxx.",
+    detail: "Ask about my career, projects or how I built Pubmaxxing.",
   },
 ];
 const other: Entry[] = [
@@ -88,7 +101,7 @@ const other: Entry[] = [
     label: item.name,
     kind: "Project",
     detail: item.summary,
-    action: projectLink(item.name),
+    action: item.name === "Pubmaxxing" ? item.url : projectLink(item.name),
   })),
   {
     label: "Experience",
@@ -146,20 +159,6 @@ const other: Entry[] = [
     detail: "Choose when to switch tyres during a wet race.",
   },
   {
-    label: "Free throws",
-    kind: "Game",
-    action: "/after-hours?mode=court",
-    hint: "game basketball",
-    detail: "Line up a shot and try for a streak.",
-  },
-  {
-    label: "£12 challenge",
-    kind: "Game",
-    action: "/pub?tap=2",
-    hint: "game pubmaxx beer hackney",
-    detail: "Find a round for four in Hackney.",
-  },
-  {
     label: "Writing",
     kind: "Index",
     action: "/writing",
@@ -185,7 +184,7 @@ const other: Entry[] = [
 const entries = [...actions, ...other];
 function find(text: string) {
   const q = text.toLowerCase().trim();
-  if (!q) return actions;
+  if (!q) return actions.slice(0, 3);
   return entries
     .map((row) => {
       const name = row.label.toLowerCase();

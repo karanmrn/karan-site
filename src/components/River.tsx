@@ -23,9 +23,8 @@ const tourLinks = [
   },
   {
     href: "/pub",
-    label: "Enter the pub",
-    description:
-      "My imaginary local, named after the app I built for finding real pubs.",
+    label: "Pubmaxxing",
+    description: "I built a map of UK pubs and pint prices.",
   },
   {
     href: "/resume",
@@ -329,6 +328,7 @@ export function River() {
           el.parentElement?.style.removeProperty("--arrival");
           el.parentElement?.style.removeProperty("--travel-fade");
           el.parentElement?.style.removeProperty("--shore");
+          el.parentElement?.style.removeProperty("--reading");
         }
         if (trail) trackSize.unobserve(trail);
         trail = route;
@@ -417,7 +417,7 @@ export function River() {
   }, [tour, target]);
   function step(direction: number) {
     if (path === "/" && !tour && !lower && (scrollY > 5 || playing)) {
-      const id = ["bridge", "pub", "os", "after-hours", "x"][
+      const id = ["bridge", "pub", "os", "projects", "contributions"][
         (stop + direction + 5) % 5
       ];
       document
