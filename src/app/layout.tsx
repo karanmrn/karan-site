@@ -12,6 +12,7 @@ import "./world.css";
 import "./voyage.css";
 import "./walk.css";
 import "./personal.css";
+import "./theme.css";
 import { Universe } from "@/components/world/World";
 import { ReturnToRiver } from "@/components/world/Passage";
 import { River } from "@/components/River";
@@ -65,9 +66,24 @@ export default function RootLayout({
   return (
     <html
       lang="en-GB"
+      suppressHydrationWarning
       data-scroll-behavior="smooth"
       className={`${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable}`}
     >
+      <head>
+        {/* Resolve the palette before the first paint, including on cold loads. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(()=>{
+          let m;
+          try { m=localStorage.getItem("szn:theme") } catch {}
+          const d=document.documentElement.dataset;
+          d.mode=m==="light"||m==="dark"?m:"system";
+          d.theme=d.mode==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):d.mode;
+        })()`,
+          }}
+        />
+      </head>
       <body>
         <Universe>
           <River />

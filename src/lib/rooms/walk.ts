@@ -78,7 +78,8 @@ export function buildRoom(
   engine.shadowMap.type = T.PCFSoftShadowMap;
   engine.shadowMap.autoUpdate = false;
   engine.shadowMap.needsUpdate = true;
-  shell(set);
+  const fill = shell(set),
+    night = fill.intensity;
   if (room === "pub") pub(set);
   else if (room === "os") studio(set);
   else garage(set);
@@ -219,9 +220,14 @@ export function buildRoom(
     camera.rotation.set(pitch + base * dolly, yaw * dolly, 0);
     set.animate.forEach((fn) => fn(time, entry));
     engine.render(set.scene, camera);
-    canvas.dataset.position = [walker.x, walker.z, yaw, pitch]
-      .map((v) => v.toFixed(2))
-      .join(",");
+    // The doorway animation moves the camera independently of the walker.
+    if (!visible || live) {
+      const position = [walker.x, walker.z, yaw, pitch]
+        .map((v) => v.toFixed(2))
+        .join(",");
+      if (canvas.dataset.position !== position)
+        canvas.dataset.position = position;
+    }
     if (!visible) {
       visible = true;
       canvas.parentElement!.dataset.painted = "true";
@@ -434,7 +440,14 @@ export function buildRoom(
   }
   return {
     reset,
-    update(amount: number, freeze: boolean, xray: boolean, now?: number) {
+    update(
+      amount: number,
+      freeze: boolean,
+      xray: boolean,
+      daylight: boolean,
+      now?: number,
+    ) {
+      fill.intensity = daylight ? night * 1.55 : night;
       if (amount <= 0 && active) reset();
       active = amount > 0;
       paused = freeze;

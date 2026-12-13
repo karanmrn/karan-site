@@ -89,7 +89,15 @@ function Control({
 export function River() {
   const path = usePathname();
   const node = useRef<HTMLCanvasElement>(null);
-  const { sky, wire, scene: override, paused, pause, visit } = useWorld();
+  const {
+    daylight,
+    sky,
+    wire,
+    scene: override,
+    paused,
+    pause,
+    visit,
+  } = useWorld();
   const playing = !paused;
   const setPlaying = (value: boolean) => pause(!value);
   const room = ["/os", "/after-hours", "/seasons", "/pub", "/x"].includes(path);
@@ -105,7 +113,8 @@ export function River() {
       window.removeEventListener("hashchange", floorFromHash);
     };
   }, [path]);
-  const [ready, show] = useState(false);
+  // Leave the still image unloaded until WebGL actually fails.
+  const [ready, show] = useState<boolean>();
   const [tour, expand] = useState(false);
 
   useEffect(() => {
@@ -132,6 +141,7 @@ export function River() {
   const [active, setActive] = useState([0, 0, 0, 0, 0]);
   const request = useRef({
     effects: active,
+    daylight,
     sky,
     wire,
     floor,
@@ -161,6 +171,8 @@ export function River() {
       scroll = 0,
       last = 0,
       delay = 0;
+    let route = flight(0);
+    let sun = Number(document.documentElement.dataset.theme === "light");
     let trail: HTMLElement | null = null;
     let paint: ReturnType<typeof bindVoyage> | undefined;
     const advance = routeMotion();
@@ -191,17 +203,16 @@ export function River() {
       // Otherwise the last wheel tick can strand the camera in a doorway.
       if (state.trip !== destination) wake();
       if (trail && (state.trip !== lastTrip || lastPaused !== !state.playing)) {
+        route = flight(Math.max(0, state.trip));
         const stop =
           !state.playing || !engine
             ? Math.min(4, Math.round(state.trip))
-            : flight(state.trip).stop;
+            : route.stop;
         if (stop !== previousStop) {
           previousStop = stop;
           arrive(stop);
         }
-        covered =
-          paint?.(Math.max(0, state.trip), !state.playing || !engine, now) ??
-          false;
+        covered = paint?.(route, !state.playing || !engine, now) ?? false;
         delay = 0;
         lastTrip = state.trip;
         lastPaused = !state.playing;
@@ -212,8 +223,11 @@ export function River() {
         (covered ||
           (!trail &&
             document.querySelector('main.walkspace[data-painted="true"]')))
-      )
+      ) {
+        // A theme change indoors should already be complete on exit.
+        sun = Number(state.daylight);
         return;
+      }
       if (state.playing && now - last < delay) {
         wake();
         return;
@@ -222,7 +236,7 @@ export function River() {
       last = now;
       if (state.playing) time += dt / 1000;
       // Ease between destinations. A paused or reduced-motion scene cuts directly.
-      const amount = state.playing ? 1 - Math.exp(-dt * 0.0047) : 1;
+      const amount = state.playing ? 1 - Math.exp(-dt * 0.011) : 1;
       let moving = false;
       function ease(value: number, to: number) {
         if (Math.abs(value - to) < 0.0008) return to;
@@ -235,13 +249,13 @@ export function River() {
         progress = 0;
       }
       progress = state.playing
-        ? Math.min(1, progress + dt / (360 + Math.abs(waypoint - from) * 65))
+        ? Math.min(1, progress + dt / (260 + Math.abs(waypoint - from) * 42))
         : 1;
       scene = from + (waypoint - from) * progress ** 2 * (3 - 2 * progress);
       moving = progress < 1;
       const riding =
         state.trip > 0 && state.trip < 4.35 && !state.expanded && state.playing;
-      const camera = riding ? flight(state.trip) : undefined;
+      const camera = riding ? route : undefined;
       if (camera) {
         scene = camera.scene;
         from = scene;
@@ -249,6 +263,7 @@ export function River() {
         waypoint = camera.scene;
         moving = state.trip !== destination;
       }
+      sun = ease(sun, Number(state.daylight));
       pan = ease(pan, state.pan);
       tilt = ease(tilt, state.tilt);
       zoom = ease(zoom, Number(state.expanded));
@@ -272,6 +287,7 @@ export function River() {
         state.sky,
         state.wire,
         state.floor,
+        sun,
         camera,
       );
       delay = moving || state.trip !== destination ? 0 : 31;
@@ -405,6 +421,7 @@ export function River() {
     const state = request.current;
     state.floor = path === "/resume" ? floor : 0;
     state.effects = active;
+    state.daylight = daylight;
     state.sky = sky;
     state.wire = wire;
     state.playing = playing;
@@ -413,7 +430,7 @@ export function River() {
     window.dispatchEvent(new Event("voyage"));
     state.wake();
     document.getElementById("portfolio")!.inert = tour;
-  }, [active, playing, tour, target, sky, wire, floor, path]);
+  }, [active, playing, tour, target, daylight, sky, wire, floor, path]);
   useEffect(() => {
     const state = request.current;
     state.pan = 0;
@@ -456,7 +473,7 @@ export function River() {
       data-ride={path === "/" && stop > 0 && !lower && !tour}
       data-place={station}
       data-live={ready}
-      aria-label="London after dark"
+      aria-label={daylight ? "London by day" : "London after dark"}
       onKeyDown={(e) => {
         if (e.key === "Escape") expand(false);
         if (e.key === "ArrowRight") step(1);
@@ -500,7 +517,7 @@ export function River() {
       {tour && (
         <>
           <div className="tour-label">
-            London after dark{" "}
+            {daylight ? "London by day" : "London after dark"}
             <span>
               {ready ? "Drag to look around" : "Use the arrows to explore"}
             </span>

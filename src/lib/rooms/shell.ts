@@ -77,13 +77,12 @@ export function shell(s: SetDesign) {
   const wood = pub ? 0x522416 : os ? 0x463533 : 0x292436;
   s.scene.background = new T.Color(0x070c1c);
   s.scene.fog = new T.FogExp2(pub ? 0x25100b : os ? 0x111935 : 0x220f24, 0.036);
-  s.scene.add(
-    new T.HemisphereLight(
-      pub ? 0xffe0bd : 0xe4eaff,
-      0x9688b2,
-      pub ? 1.24 : 1.42,
-    ),
+  const fill = new T.HemisphereLight(
+    pub ? 0xffe0bd : 0xe4eaff,
+    0x9688b2,
+    pub ? 1.42 : 1.62,
   );
+  s.scene.add(fill);
   const spot = new T.SpotLight(
     pub ? 0xffc582 : os ? 0xffdfc3 : 0xffe3e5,
     46,
@@ -202,6 +201,7 @@ export function shell(s: SetDesign) {
         (1 - Math.max(0, (entry - 0.82) / 0.18));
     });
   }
+  return fill;
 }
 export function lamp(
   s: SetDesign,

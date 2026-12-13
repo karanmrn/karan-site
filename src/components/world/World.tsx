@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { music, spotifyProfile } from "@/data/music";
 import { routes } from "@/data/chapters";
+import { useDaylight, setMode } from "./theme";
 import { Evie } from "./Evie";
 
 export const skies = [
@@ -21,6 +22,7 @@ export const skies = [
   "Rain",
 ];
 type UserWorld = {
+  daylight: boolean;
   track: number;
   radio: (i: number) => void;
   sky: number;
@@ -85,6 +87,7 @@ export function Narrate({ text }: { text: string }) {
 }
 export function Universe({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const daylight = useDaylight();
   const [sky, weather] = useState(1),
     [wire, scan] = useState(false),
     [scene, go] = useState<number | null>(null);
@@ -166,6 +169,7 @@ export function Universe({ children }: { children: ReactNode }) {
   return (
     <World.Provider
       value={{
+        daylight,
         sky,
         weather,
         wire,
@@ -198,6 +202,9 @@ export function Universe({ children }: { children: ReactNode }) {
           <small className="eyebrow">Your London</small>
           <h2>Where to?</h2>
           <div className="options settings">
+            <button className="chip" onClick={() => setMode("system")}>
+              Use device theme
+            </button>
             {skies.map((s, i) => (
               <button
                 className="chip"
@@ -205,7 +212,7 @@ export function Universe({ children }: { children: ReactNode }) {
                 aria-pressed={sky === i}
                 onClick={() => weather(i)}
               >
-                {s}
+                {i === 1 && daylight ? "Daylight" : s}
               </button>
             ))}
             <button

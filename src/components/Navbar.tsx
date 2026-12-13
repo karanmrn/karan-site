@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { Contact } from "./Contact";
 import { useWorld } from "./world/World";
 
+import { setMode } from "./world/theme";
 const links = [
   ["Seasons", "/seasons"],
   ["Karan OS", "/os"],
@@ -16,7 +17,7 @@ const links = [
 export function Navbar() {
   const path = usePathname(),
     index = useRef<HTMLDialogElement>(null);
-  const { menu } = useWorld();
+  const { menu, daylight } = useWorld();
   const close = () => index.current?.close();
   return (
     <header className="masthead">
@@ -42,6 +43,32 @@ export function Navbar() {
           karanszn
         </Link>
 
+        <button
+          className="theme-toggle"
+          aria-label={daylight ? "Switch to dark mode" : "Switch to light mode"}
+          onClick={() => setMode(daylight ? "dark" : "light")}
+        >
+          <svg
+            width="21"
+            height="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <g className="sun">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.45 1.45m11.1 11.1L19 19M5 19l1.45-1.45m11.1-11.1L19 5" />
+            </g>
+            <path
+              className="moon"
+              d="M20.8 14.2A9.2 9.2 0 0 1 9.8 3.2a9 9 0 1 0 11 11Z"
+            />
+          </svg>
+        </button>
         <button
           className="open-index"
           onClick={() => index.current?.showModal()}

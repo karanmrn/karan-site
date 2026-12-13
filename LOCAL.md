@@ -49,6 +49,8 @@ Voice controls depend on browser support. Dictation can use the browser vendor's
 
 ## Rendering and caching
 
-The route uses native scrolling. The camera smooths isolated wheel movements over 128 ms and small trackpad movements over 46 ms. Reduced motion follows the native position immediately.
+The route uses native scrolling. The camera smooths isolated wheel movements over 108 ms and small trackpad movements over 36 ms. Reduced motion follows the native position immediately.
+
+The site follows the device theme by default. Use the sun or moon beside Menu to save a preference in this browser. Select Menu, City settings, then Use device theme to follow the device again. The city uses a matching still image only if WebGL fails.
 
 The browser caches files under `/images` for one day. Rename a changed image and update its references if visitors need the change immediately. The room artwork cache holds up to 32 MiB of RGBA pixels in the current tab and clears on reload. The London renderer uploads vehicle geometry once per WebGL context. Big Ben updates its hands once a minute when in view.

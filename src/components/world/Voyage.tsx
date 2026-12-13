@@ -58,7 +58,7 @@ export function Voyage({ children }: { children: ReactNode }) {
       }
       const when = performance.now();
       function frame(now: number) {
-        const t = Math.min(1, (now - when) / 2100);
+        const t = Math.min(1, (now - when) / 1720);
         const distance = t * t * (3 - 2 * t) * 0.4 + t * 0.6;
         window.scrollTo({
           top: from + (to - from) * distance,

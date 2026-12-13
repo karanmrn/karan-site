@@ -62,7 +62,7 @@ export function Walk({
   tour?: boolean;
   children?: ReactNode;
 }) {
-  const { ask, radio, paused, wire, visit } = useWorld();
+  const { ask, radio, daylight, paused, wire, visit } = useWorld();
   const travel = usePassage();
   const canvas = useRef<HTMLCanvasElement>(null),
     tip = useRef<HTMLSpanElement>(null),
@@ -127,7 +127,13 @@ export function Walk({
   useEffect(() => {
     dispatch.current = action;
     draw.current = (now) =>
-      engine.current?.update(entry.current, paused || activeTask, wire, now);
+      engine.current?.update(
+        entry.current,
+        paused || activeTask,
+        wire,
+        daylight,
+        now,
+      );
     draw.current();
   });
   useEffect(() => {

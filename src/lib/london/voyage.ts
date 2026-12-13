@@ -33,7 +33,7 @@ export function routeMotion() {
       missed &&
       goal === target &&
       pending.length === 1 &&
-      pending[0].duration >= 120
+      pending[0].duration >= 100
     )
       pending[0].start += missed;
     if (goal !== target) {
@@ -46,7 +46,7 @@ export function routeMotion() {
       const size = Math.abs(delta);
       const stream = now - lastInput < 48;
       const duration =
-        size > 0.35 ? 154 : touch ? 48 : size < 0.032 ? 46 : stream ? 72 : 128;
+        size > 0.35 ? 125 : touch || size < 0.032 ? 36 : stream ? 50 : 108;
       pending.push({ delta, start: now - 10, duration });
       lastInput = now;
       goal = target;
@@ -98,9 +98,9 @@ export function bindVoyage(root: HTMLElement) {
   const map = root.querySelector<HTMLElement>(".line-map")!;
   const lastEntry = rooms.map(() => -1);
   let previous = -1;
-  return (progress: number, paused: boolean, now: number) => {
+  return (route: ReturnType<typeof flight>, paused: boolean, now: number) => {
     let covered = false;
-    const { stop, travel, enter, intro } = flight(progress);
+    const { position: progress, stop, travel, enter, intro } = route;
     const atRest = paused ? Math.round(Math.min(progress, 4)) : stop;
     if (atRest !== previous) {
       previous = atRest;

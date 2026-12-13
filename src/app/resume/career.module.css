@@ -8,7 +8,7 @@
   font-size: clamp(19px, 2vw, 25px);
   line-height: 1.48;
   letter-spacing: -0.025em;
-  color: #c4cace;
+  color: var(--dim);
   max-width: 58ch;
   margin-bottom: 28px;
 }
@@ -39,7 +39,7 @@
   padding-top: 5px;
 }
 .meta span:first-child {
-  color: #d7dfe2;
+  color: var(--paper);
   font:
     13px/1.5 var(--font-geist-mono),
     monospace;
@@ -51,7 +51,7 @@
   font-weight: 540;
 }
 .entry p {
-  color: #b8c1c6;
+  color: var(--dim);
   line-height: 1.6;
   font-size: 17px;
   margin-top: 13px;

@@ -258,6 +258,7 @@ export function createRenderer(el: HTMLCanvasElement) {
         "boatX",
         "bridgeOpen",
         "weather",
+        "daylight",
         "xray",
         "level",
         "eye",
@@ -284,6 +285,7 @@ export function createRenderer(el: HTMLCanvasElement) {
       sky: number,
       wire: boolean,
       floor: number,
+      daylight: number,
       camera?: ReturnType<typeof flight>,
     ) {
       if (width !== el.width || height !== el.height) {
@@ -383,6 +385,7 @@ export function createRenderer(el: HTMLCanvasElement) {
         pose?.f ?? 0,
       );
       gl.uniform3f(w.angles, pose?.yaw ?? 0, pose?.pitch ?? 0, pose?.bank ?? 0);
+      gl.uniform1f(w.daylight, daylight);
       gl.uniform1f(w.time, time);
       gl.uniform1f(w.level, floor);
       gl.uniform3f(w.illumination, effects[1], effects[2], effects[4]);
@@ -414,22 +417,26 @@ export function createRenderer(el: HTMLCanvasElement) {
       gl.uniform1f(w.turn, time * 0.035 + effects[3] * 1.45);
       rim(gl.TRIANGLES);
       spokes(gl.LINES);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.depthMask(false);
-      gl.uniform1i(w.light, 1);
-      pods(gl.POINTS);
-      gl.uniform1f(w.turn, 0);
-      gl.uniform1f(w.lift, effects[0] * 1.035);
-      rail(gl.POINTS);
-      gl.uniform1f(w.lift, 0);
-      lights(gl.POINTS);
-      if (scene < 1) glints(gl.POINTS);
-      gl.uniform1f(w.boatX, boatX);
-      cabin(gl.POINTS);
-      gl.uniform1f(w.boatX, 0);
-      gl.disable(gl.BLEND);
-      gl.depthMask(true);
+      // In full daylight the windows use their surface colour alone.
+      // Skip the additive glow pass and its overlapping point sprites.
+      if (daylight < 1) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE, gl.ONE);
+        gl.depthMask(false);
+        gl.uniform1i(w.light, 1);
+        pods(gl.POINTS);
+        gl.uniform1f(w.turn, 0);
+        gl.uniform1f(w.lift, effects[0] * 1.035);
+        rail(gl.POINTS);
+        gl.uniform1f(w.lift, 0);
+        lights(gl.POINTS);
+        if (scene < 1) glints(gl.POINTS);
+        gl.uniform1f(w.boatX, boatX);
+        cabin(gl.POINTS);
+        gl.uniform1f(w.boatX, 0);
+        gl.disable(gl.BLEND);
+        gl.depthMask(true);
+      }
       gl.disable(gl.DEPTH_TEST);
       gl.bindVertexArray(null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -458,6 +465,7 @@ export function createRenderer(el: HTMLCanvasElement) {
       );
       gl.uniform1f(s.xray, wire ? 1 : 0);
       gl.uniform1f(s.rush, camera?.travel ?? 0);
+      gl.uniform1f(s.daylight, daylight);
       gl.uniform1f(s.time, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
