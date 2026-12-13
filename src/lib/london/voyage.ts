@@ -4,11 +4,14 @@ export function smooth(a: number, b: number, v: number) {
   const u = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }
-// Native scrolling supplies a destination. A critically damped spring samples
-// that destination in units of river legs, with the same timing at 60/120 Hz.
+// Blend each native scroll delta over a finite window. Small trackpad and
+// touch samples finish quickly. A wheel notch gets a longer, softer landing.
+// The last sample always reaches the exact anchor, with no spring tail.
 export function routeMotion() {
-  let velocity = 0,
-    previousTime = 0;
+  const pending: { delta: number; start: number; duration: number }[] = [];
+  let previous = 0,
+    goal = -1,
+    lastInput = -Infinity;
   return (
     position: number,
     target: number,
@@ -16,26 +19,48 @@ export function routeMotion() {
     snap: boolean,
     touch: boolean,
   ) => {
-    const dt = Math.min(1 / 30, Math.max(0, (now - previousTime) / 1000));
-    previousTime = now;
-    const distance = target - position;
-    if (snap || Math.abs(distance) < 0.00008) {
-      velocity = 0;
+    // Bound a single frame's advance if shader compilation interrupted input.
+    // Continuous gestures still follow the live destination.
+    const missed = Math.max(0, now - previous - 20);
+    previous = now;
+    if (snap || position === target) {
+      pending.length = 0;
+      goal = target;
+      lastInput = -Infinity;
       return target;
     }
-    // Drop residual momentum as soon as the user reverses. A long flick
-    // needs faster catch-up than a single wheel notch.
-    if (velocity * distance < 0) velocity = 0;
-    const speed = (touch ? 26 : 18) + Math.min(12, Math.abs(distance) * 12);
-    const decay = Math.exp(-speed * dt);
-    const rate = velocity - speed * distance;
-    const remaining = (distance - rate * dt) * decay;
-    velocity = (velocity - speed * rate * dt) * decay;
-    if (remaining * distance <= 0) {
-      velocity = 0;
-      return target;
+    if (
+      missed &&
+      goal === target &&
+      pending.length === 1 &&
+      pending[0].duration >= 120
+    )
+      pending[0].start += missed;
+    if (goal !== target) {
+      // Discard the unfinished part of a gesture on direction changes.
+      if ((target - goal) * (goal - position) < 0) {
+        pending.length = 0;
+        goal = position;
+      }
+      const delta = target - goal;
+      const size = Math.abs(delta);
+      const stream = now - lastInput < 48;
+      const duration =
+        size > 0.35 ? 154 : touch ? 48 : size < 0.032 ? 46 : stream ? 72 : 128;
+      pending.push({ delta, start: now - 10, duration });
+      lastInput = now;
+      goal = target;
     }
-    return target - remaining;
+    let left = 0,
+      keep = 0;
+    for (const sample of pending) {
+      const elapsed = now - sample.start;
+      if (elapsed >= sample.duration) continue;
+      left += sample.delta * (1 - smooth(0, sample.duration, elapsed));
+      pending[keep++] = sample;
+    }
+    pending.length = keep;
+    return target - left;
   };
 }
 
@@ -73,7 +98,8 @@ export function bindVoyage(root: HTMLElement) {
   const map = root.querySelector<HTMLElement>(".line-map")!;
   const lastEntry = rooms.map(() => -1);
   let previous = -1;
-  return (progress: number, paused: boolean) => {
+  return (progress: number, paused: boolean, now: number) => {
+    let covered = false;
     const { stop, travel, enter, intro } = flight(progress);
     const atRest = paused ? Math.round(Math.min(progress, 4)) : stop;
     if (atRest !== previous) {
@@ -125,7 +151,9 @@ export function bindVoyage(root: HTMLElement) {
       if (room) {
         const value = paused
           ? Number(atRest === i)
-          : smooth(-0.255, -0.015, d) * (1 - smooth(0.09, 0.25, d));
+          : smooth(-0.255, -0.015, d) * (1 - smooth(0.03, 0.25, d));
+        // Once a painted room is fully opaque, stop drawing the hidden city.
+        if (value >= 0.4 && room.dataset.painted === "true") covered = true;
         if (lastEntry[i] === value) return;
         lastEntry[i] = value;
         if (panel.inert !== value < 0.88) panel.inert = value < 0.88;
@@ -133,7 +161,7 @@ export function bindVoyage(root: HTMLElement) {
         panel.style.opacity = String(smooth(0.02, 0.4, value));
         room.dataset.entry = String(value);
         room.style.setProperty("--inside", String(smooth(0.71, 0.99, value)));
-        room.dispatchEvent(new Event("crossing"));
+        room.dispatchEvent(new CustomEvent("crossing", { detail: now }));
         return;
       }
       const amount = paused
@@ -142,6 +170,8 @@ export function bindVoyage(root: HTMLElement) {
           ? 1 - smooth(0.028, 0.245, progress)
           : smooth(-0.23, -0.052, d) * (1 - smooth(0.115, 0.246, d));
       const hidden = amount < 0.002;
+      if (lastEntry[i] === amount) return;
+      lastEntry[i] = amount;
       if (hidden && panel.style.visibility === "hidden") return;
       if (panel.inert !== amount < 0.37) panel.inert = amount < 0.37;
       panel.style.visibility = hidden ? "hidden" : "visible";
@@ -157,7 +187,7 @@ export function bindVoyage(root: HTMLElement) {
           "px) rotateY(" +
           z * direct * (i === 1 ? 28 : -12) +
           "deg)";
-      panel.style.setProperty("--phase", String(paused ? 0 : z * direct));
     });
+    return covered;
   };
 }

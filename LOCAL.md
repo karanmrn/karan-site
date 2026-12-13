@@ -45,3 +45,10 @@ The WebGL scene lives in `src/lib/london`. The site uses local stills when WebGL
 Evie uses the public facts in `src/lib/answers.ts`. The optional local chat route expects LM Studio with `google/gemma-4-e4b` on 127.0.0.1 port 1234. With the model offline, Evie uses the built-in answers. The Agent lab builds local polls, lists and checklists from templates. Drafts stay in memory while you switch Karan OS apps. Reload the page to clear the draft. The lab does not run generated code.
 
 Voice controls depend on browser support. Dictation can use the browser vendor's speech service. Use the text input to avoid sending audio. The site contains no Spotify credentials. Keep the preview on localhost.
+
+
+## Rendering and caching
+
+The route uses native scrolling. The camera smooths isolated wheel movements over 128 ms and small trackpad movements over 46 ms. Reduced motion follows the native position immediately.
+
+The browser caches files under `/images` for one day. Rename a changed image and update its references if visitors need the change immediately. The room artwork cache holds up to 32 MiB of RGBA pixels in the current tab and clears on reload. The London renderer uploads vehicle geometry once per WebGL context. Big Ben updates its hands once a minute when in view.

@@ -10,6 +10,15 @@ const half = Math.PI / 2;
 export const brass = 0xcc8b44,
   dark = 0x121420,
   oak = 0x74351f;
+// Only deterministic, locally drawn room artwork is cached. Keep the canvas pixels
+// across room visits, but release each renderer’s textures on unmount.
+// Room builds always paint in the same order. A refresh clears this cache.
+const paintings = new Map<
+  string,
+  { canvas: HTMLCanvasElement; seed: number }
+>();
+const maxPixels = 8 * 1024 * 1024; // 32 MiB of RGBA pixels
+let pixels = 0;
 export class SetDesign {
   scene = new T.Scene();
   hits: Hit[] = [];
@@ -32,10 +41,31 @@ export class SetDesign {
   private blend = new T.Matrix4();
   constructor(public room: Room) {}
   art(draw: Paint, w = 768, h = 512) {
-    const canvas = document.createElement("canvas");
-    canvas.width = w;
-    canvas.height = h;
-    draw(canvas.getContext("2d")!, w, h);
+    const index = this.dust.length;
+    const source = index < 2 ? "wood-and-haze" : this.room;
+    const key = [source, index, w, h, this.rand.state()].join("/");
+    const hit = paintings.get(key);
+    const canvas = hit?.canvas ?? document.createElement("canvas");
+    if (hit) {
+      // Background art consumes the seeded random stream. Resume at exactly
+      // the same point so the rest of the furniture does not change.
+      this.rand = random(hit.seed);
+      paintings.delete(key);
+      paintings.set(key, hit);
+    } else {
+      canvas.width = w;
+      canvas.height = h;
+      draw(canvas.getContext("2d")!, w, h);
+      if (w * h <= maxPixels) {
+        while (pixels + w * h > maxPixels) {
+          const [oldest, old] = paintings.entries().next().value!;
+          pixels -= old.canvas.width * old.canvas.height;
+          paintings.delete(oldest);
+        }
+        paintings.set(key, { canvas, seed: this.rand.state() });
+        pixels += w * h;
+      }
+    }
     const tex = new T.CanvasTexture(canvas);
     tex.anisotropy = 4;
     tex.colorSpace = T.SRGBColorSpace;

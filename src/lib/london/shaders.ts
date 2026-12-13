@@ -2,6 +2,9 @@ export const worldVertex = `#version 300 es
 layout(location=0) in vec3 pos;
 layout(location=1) in vec3 pigment;
 layout(location=2) in float size;
+layout(location=3) in float motion;
+uniform float boatX;
+uniform float bridgeOpen;
 uniform vec4 view; // world centre, horizon, scale, vanishing point
 uniform vec2 resolution;
 uniform float orbit;
@@ -18,6 +21,23 @@ out float glow;
 void main(){
  bary=vec3(gl_VertexID%3==0,gl_VertexID%3==1,gl_VertexID%3==2);
  vec3 p=pos;
+ p.x+=boatX;
+ if(motion>=16.){
+   float i=motion-16.;
+   float dir=mod(i,2.)*2.-1.;
+   float speed = mod(i,3.) == 0. ? 0.79 : 1.25;
+   float x=(mod(i*7.71+time*speed,40.)-20.)*dir;
+   if(bridgeOpen>0.&&abs(x)<5.1){
+     gl_Position=vec4(2.,2.,2.,1.);
+     gl_PointSize=1.;
+     return;
+   }
+   p.xz+=vec2(cos(.39),-sin(.39))*x;
+ }else if(motion>0.){
+   float j=motion-1.;
+   p.y+=sin(time*2.5-j*.51)*.024*j/14.;
+ }
+ vec3 worldPos=p;
  if(lift!=0.){
    mat2 axis=mat2(cos(.39),sin(.39),-sin(.39),cos(.39));
    p.xz=axis*p.xz;
@@ -48,7 +68,7 @@ void main(){
  vec2 projected=p.xy*vec2(resolution.y/resolution.x,1.)*focal;
  gl_Position=vec4(projected*2.+(view.wy*2.-1.)*d,1.0006*d-.17,d);
  gl_PointSize=clamp(resolution.y*focal*size/max(.1,d),2.,resolution.y*.56);
- float haze=max(smoothstep(0.,86.,-pos.z),smoothstep(45.,118.,d)*.87);
+ float haze=max(smoothstep(0.,86.,-worldPos.z),smoothstep(45.,118.,d)*.87);
   colour=mix(pigment,vec3(.20,.29,.475),haze*.75);
  if(abs(pos.x-46.)<7.&&pos.z>-6.&&pigment.r>.65){
   colour=mix(colour,pigment.bgr*vec3(1.52,1.1,1.24),illumination.x);
@@ -60,7 +80,7 @@ void main(){
   colour=mix(colour,vec3(.25,.72,1.),illumination.z);
  }
  if(level>0. && abs(pos.x-92.)<2.25 && pos.z>-1.5 && abs(pos.y-2.14*level)<.43)colour=vec3(1.,.76,.34);
- glow=(1.-haze*.65)*(.92+.08*sin(time*2.1+pos.x*425.+pos.y*143.));
+ glow=(1.-haze*.65)*(.92+.08*sin(time*2.1+worldPos.x*425.+worldPos.y*143.));
 }`;
 export const worldFragment = `#version 300 es
 precision highp float;
@@ -77,6 +97,10 @@ void main(){
   frag=vec4((colour+vec3(.15))*intensity*glow,0.);
  }else{
     float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+    if(xray==0.){
+      frag=vec4(colour*(.96+.08*grain),1.);
+      return;
+    }
     vec3 band=smoothstep(vec3(0.),max(fwidth(bary),vec3(.0001)),bary);
     float edge=1.-min(band.x,min(band.y,band.z));
     frag=vec4(mix(colour*(.96+.08*grain),vec3(.01,.06,.095)+vec3(.16,.97,.9)*edge*.69,xray),1.);

@@ -74,7 +74,7 @@ export function Walk({
   const activeTask = !!children;
   const entry = useRef(tour ? 0 : 1);
   const dispatch = useRef<(key: string) => void>(() => {});
-  const draw = useRef(() => {});
+  const draw = useRef<(now?: number) => void>(() => {});
   function action(key: string) {
     panel.current?.close();
     if (key === "pubmaxxing")
@@ -126,8 +126,8 @@ export function Walk({
   }, [room]);
   useEffect(() => {
     dispatch.current = action;
-    draw.current = () =>
-      engine.current?.update(entry.current, paused || activeTask, wire);
+    draw.current = (now) =>
+      engine.current?.update(entry.current, paused || activeTask, wire, now);
     draw.current();
   });
   useEffect(() => {
@@ -141,6 +141,7 @@ export function Walk({
     async function load() {
       if (started) return;
       started = true;
+      window.removeEventListener("scroll", noteScroll);
       try {
         const mod = await import("@/lib/rooms/walk");
         if (disposed) return;
@@ -159,47 +160,49 @@ export function Walk({
         fail();
       }
     }
-    const update = () => {
+    const update = (event?: Event) => {
       entry.current = tour ? Number(host.dataset.entry || 0) : 1;
       if (entry.current > 0) void load();
-      draw.current();
+      draw.current(event instanceof CustomEvent ? event.detail : undefined);
     };
     host.addEventListener("crossing", update);
-    update();
-    const marker = document.getElementById("to-" + room);
-    const observe = new IntersectionObserver(
-      ([v]) => {
-        if (v.isIntersecting) {
-          void load();
-          observe.disconnect();
-        }
-      },
-      { rootMargin: "105% 0px" },
-    );
-    if (tour && marker) observe.observe(marker);
-    // The pub is the first room and pays the shared Three.js startup cost.
-    // Use idle time over the bridge instead of doing it mid-scroll. Keep the
-    // observer for deep links, fast swipes and the remaining rooms.
-    let cancelWarmup: (() => void) | undefined;
-    if (
-      tour &&
-      room === "pub" &&
-      scrollY < innerHeight &&
-      (!location.hash || location.hash === "#to-bridge")
-    ) {
-      if (typeof window.requestIdleCallback === "function") {
-        const id = window.requestIdleCallback(() => void load());
-        cancelWarmup = () => window.cancelIdleCallback(id);
-      } else {
-        const id = window.setTimeout(() => void load(), 150);
-        cancelWarmup = () => window.clearTimeout(id);
+    // Keep the first gesture free of shader setup. Warm each room after
+    // a short pause, with a deadline for long continuous swipes. Crossing
+    // the doorway always loads it immediately, including on deep links.
+    const deadline = performance.now() + (room === "pub" ? 480 : 960);
+    let lastScroll = -Infinity,
+      timer: number | undefined,
+      idle: number | undefined;
+    const noteScroll = () => {
+      lastScroll = performance.now();
+    };
+    const prepare = () => {
+      if (disposed || started) return;
+      const now = performance.now();
+      const quietIn = Math.min(deadline - now, lastScroll + 135 - now);
+      if (quietIn > 0) {
+        timer = window.setTimeout(prepare, quietIn);
+        return;
       }
+      void load();
+    };
+    const warm = () => {
+      if (disposed || started) return;
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(prepare, { timeout: 180 });
+      } else prepare();
+    };
+    update();
+    if (tour && !started) {
+      window.addEventListener("scroll", noteScroll, { passive: true });
+      timer = window.setTimeout(warm, room === "pub" ? 205 : 570);
     }
     return () => {
       disposed = true;
-      cancelWarmup?.();
+      window.removeEventListener("scroll", noteScroll);
+      window.clearTimeout(timer);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
       host.removeEventListener("crossing", update);
-      observe.disconnect();
       engine.current?.dispose();
       engine.current = null;
       window.dispatchEvent(new Event("voyage"));

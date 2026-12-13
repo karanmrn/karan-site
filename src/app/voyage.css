@@ -18,7 +18,7 @@ body:has(#voyage) .river[data-lower="true"] ~ #portfolio .masthead:before {
 }
 
 #voyage {
-  --leg: max(1540px, 240svh);
+  --leg: clamp(1140px, 150svh, 1680px);
   position: relative;
   width: 100vw;
   margin-inline: calc(50% - 50vw);

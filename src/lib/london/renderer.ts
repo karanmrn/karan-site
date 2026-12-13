@@ -11,79 +11,82 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
 });
-function movingLights(scene: number, time: number, lift: number) {
+// Build flags, vehicles and their lights once. Each vertex carries its
+// object's index so the GPU can move the full mesh without a buffer upload.
+function bridgeTraffic() {
   const g = new City();
-  if (scene < 1) {
-    g.move(0, 0, 0, -0.39);
-    for (const x of [-4.32, 4.32])
-      for (let j = 0; j < 14; j++) {
-        const y = 10.94 + (Math.sin(time * 2.5 - j * 0.51) * 0.024 * j) / 14;
-        g.panel(
-          x + j * 0.031,
-          y,
-          0.02,
-          0.033,
-          0.162,
-          j === 4 || j === 5 ? 0xffdcb3 : 0xec6048,
-        );
-      }
-    g.move(0, 0, 0, -0.39);
-    for (let i = 0; i < 15; i++) {
-      const dir = i % 2 ? 1 : -1;
-      const x =
-        (((i * 7.71 + time * (i % 3 === 0 ? 0.79 : 1.25)) % 40) - 20) * dir;
-      if (lift > 0 && Math.abs(x) < 5.1) continue;
-      if (i % 5 === 2) {
-        g.block(x, 2.33, 0.32 * dir, 0.59, 0.185, 0.22, 0x10121d);
-        g.block(x, 2.51, 0.32 * dir, 0.36, 0.13, 0.22, 0x141a26, 0.8);
-        g.panel(x, 2.52, 0.32 * dir + 0.12, 0.28, 0.075, 0xc0d2e7);
-        g.lamp(x, 2.66, 0.32 * dir, 0xff9e10, 0.22);
-      } else if (i % 5 === 0) {
-        g.block(x, 2.33, 0.32 * dir, 0.87, 0.39, 0.24, 0xd8221b);
-        for (let j = -2; j <= 2; j++)
-          for (const y of [2.4, 2.58])
-            g.panel(
-              x + j * 0.154,
-              y,
-              0.32 * dir + 0.126,
-              0.125,
-              0.087,
-              0xffda9c,
-            );
-      } else
-        g.block(
-          x,
-          2.33,
-          0.32 * dir,
-          0.48,
-          0.151,
-          0.19,
-          i % 3 ? 0x252638 : 0xb4392d,
-        );
-      g.lamp(x + dir * 0.24, 2.38, 0.36 * dir, 0xffdcac, 0.44);
-      g.lamp(x - dir * 0.24, 2.38, 0.36 * dir, 0xff3b21, 0.47);
+  const triangles: number[] = [],
+    lamps: number[] = [];
+  function tag(id: number) {
+    while (triangles.length < g.triangles.length / 6) triangles.push(id);
+    while (lamps.length < g.lamps.length / 7) lamps.push(id);
+  }
+  g.move(0, 0, 0, -0.39);
+  for (const x of [-4.32, 4.32]) {
+    for (let j = 0; j < 14; j++) {
+      g.panel(
+        x + j * 0.031,
+        10.94,
+        0.02,
+        0.033,
+        0.162,
+        j === 4 || j === 5 ? 0xffdcb3 : 0xec6048,
+      );
+      tag(j + 1);
     }
   }
-  if (scene > 3) {
-    const [h, m] = clock.format(new Date()).split(":").map(Number);
-    for (let i = 0; i < 4; i++) {
-      g.move(4 * spacing, 0, 0, 0.36 + (i * Math.PI) / 2);
-      for (const [angle, length] of [
-        [(m * Math.PI) / 30, 0.69],
-        [((h + m / 60) * Math.PI) / 6, 0.5],
-      ]) {
-        g.beam(
-          [0, 7.37, 1.16],
-          [Math.sin(angle) * length, 7.37 + Math.cos(angle) * length, 1.16],
-          0.075,
-          0x120e20,
-        );
-      }
+  for (let i = 0; i < 15; i++) {
+    const dir = i % 2 ? 1 : -1;
+    const x = 0;
+    if (i % 5 === 2) {
+      g.block(x, 2.33, 0.32 * dir, 0.59, 0.185, 0.22, 0x10121d);
+      g.block(x, 2.51, 0.32 * dir, 0.36, 0.13, 0.22, 0x141a26, 0.8);
+      g.panel(x, 2.52, 0.32 * dir + 0.12, 0.28, 0.075, 0xc0d2e7);
+      g.lamp(x, 2.66, 0.32 * dir, 0xff9e10, 0.22);
+    } else if (i % 5 === 0) {
+      g.block(x, 2.33, 0.32 * dir, 0.87, 0.39, 0.24, 0xd8221b);
+      for (let j = -2; j <= 2; j++)
+        for (const y of [2.4, 2.58])
+          g.panel(x + j * 0.154, y, 0.32 * dir + 0.126, 0.125, 0.087, 0xffda9c);
+    } else
+      g.block(
+        x,
+        2.33,
+        0.32 * dir,
+        0.48,
+        0.151,
+        0.19,
+        i % 3 ? 0x252638 : 0xb4392d,
+      );
+    g.lamp(x + dir * 0.24, 2.38, 0.36 * dir, 0xffdcac, 0.44);
+    g.lamp(x - dir * 0.24, 2.38, 0.36 * dir, 0xff3b21, 0.47);
+    tag(16 + i);
+  }
+  return { g, triangles, lamps };
+}
+
+function clockHands(h: number, m: number) {
+  const g = new City();
+  for (let i = 0; i < 4; i++) {
+    g.move(4 * spacing, 0, 0, 0.36 + (i * Math.PI) / 2);
+    for (const [angle, length] of [
+      [(m * Math.PI) / 30, 0.69],
+      [((h + m / 60) * Math.PI) / 6, 0.5],
+    ]) {
+      g.beam(
+        [0, 7.37, 1.16],
+        [Math.sin(angle) * length, 7.37 + Math.cos(angle) * length, 1.16],
+        0.075,
+        0x120e20,
+      );
     }
   }
-  // A river bus passes in front of the skyline.
-  const x = ((time * 0.62 + 14) % 36) - 18;
-  g.move(x + Math.round(scene) * spacing, 0, 5, 0.09);
+  return g.triangles;
+}
+
+function riverBus() {
+  const g = new City();
+  g.move(0, 0, 5, 0.09);
   g.block(0, 0.035, 0, 2.55, 0.18, 0.57, 0x202336);
   g.block(-0.15, 0.215, 0, 1.95, 0.18, 0.43, 0x163452);
   for (let i = -4; i <= 4; i++)
@@ -124,27 +127,46 @@ export function createRenderer(el: HTMLCanvasElement) {
   }
   const world = link(worldVertex, worldFragment),
     screen = link(screenVertex, finish);
-  const makeBatch = (data: number[], points = false) => {
+  // Vertex layouts are immutable. Bind the cached layout with each draw.
+  const makeBatch = (data: number[], points = false, motion?: number[]) => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    clean.push(() => gl.deleteVertexArray(vao));
     const buffer = gl.createBuffer();
     clean.push(() => gl.deleteBuffer(buffer));
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+    const stride = points ? 7 : 6;
+    let count = data.length / stride;
+    gl.enableVertexAttribArray(0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride * 4, 0);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride * 4, 12);
+    if (points) {
+      gl.enableVertexAttribArray(2);
+      gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
+    }
+    if (motion) {
+      const ids = gl.createBuffer();
+      clean.push(() => gl.deleteBuffer(ids));
+      gl.bindBuffer(gl.ARRAY_BUFFER, ids);
+      gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(motion), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(3);
+      gl.vertexAttribPointer(3, 1, gl.UNSIGNED_BYTE, false, 1, 0);
+    }
+    gl.bindVertexArray(null);
     return (mode: number, update?: number[]) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      if (update)
+      gl.bindVertexArray(vao);
+      if (update) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
         gl.bufferData(
           gl.ARRAY_BUFFER,
           new Float32Array(update),
-          gl.DYNAMIC_DRAW,
+          gl.STATIC_DRAW,
         );
-      const stride = points ? 7 : 6;
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, stride * 4, 0);
-      gl.vertexAttribPointer(1, 3, gl.FLOAT, false, stride * 4, 12);
-      if (points) {
-        gl.enableVertexAttribArray(2);
-        gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 28, 24);
-      } else gl.disableVertexAttribArray(2);
-      gl.drawArrays(mode, 0, (update || data).length / stride);
+        count = update.length / stride;
+      }
+      gl.drawArrays(mode, 0, count);
     };
   };
   const g = buildCity(),
@@ -160,8 +182,18 @@ export function createRenderer(el: HTMLCanvasElement) {
   const rim = makeBatch(eye.triangles),
     spokes = makeBatch(eye.lines),
     pods = makeBatch(eye.lamps, true);
-  const traffic = makeBatch([]),
-    glints = makeBatch([], true);
+  const bridge = bridgeTraffic(),
+    boat = riverBus();
+  const traffic = makeBatch(bridge.g.triangles, false, bridge.triangles);
+  const glints = makeBatch(bridge.g.lamps, true, bridge.lamps);
+  const hull = makeBatch(boat.triangles),
+    cabin = makeBatch(boat.lamps, true);
+  const hands = makeBatch([]);
+  let lastMinute = -1,
+    handMinute = -1,
+    londonHour = 0,
+    londonMinute = 0;
+
   const texture = (index: number, repeat: boolean) => {
     const t = gl.createTexture();
     clean.push(() => gl.deleteTexture(t));
@@ -223,6 +255,8 @@ export function createRenderer(el: HTMLCanvasElement) {
         "turn",
         "lift",
         "illumination",
+        "boatX",
+        "bridgeOpen",
         "weather",
         "xray",
         "level",
@@ -321,14 +355,23 @@ export function createRenderer(el: HTMLCanvasElement) {
           horizon - pose.f * (Math.tan(pose.pitch) + pose.height / 55);
         horizonWater = Math.min(0.91, Math.max(0.04, horizonWater));
       }
-      const motion = movingLights(scene, time, effects[0]);
+      const minute = Math.floor(Date.now() / 60000);
+      if (minute !== lastMinute && (scene > 3 || sky === 0)) {
+        [londonHour, londonMinute] = clock
+          .format(new Date())
+          .split(":")
+          .map(Number);
+        lastMinute = minute;
+      }
+      const boatX =
+        ((time * 0.62 + 14) % 36) - 18 + Math.round(scene) * spacing;
+
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
       gl.enable(gl.DEPTH_TEST);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.useProgram(world);
-      gl.enableVertexAttribArray(0);
-      gl.enableVertexAttribArray(1);
+
       gl.uniform4f(w.view, x, horizon, scale, centre);
       gl.uniform2f(w.resolution, width, height);
       gl.uniform1f(w.orbit, orbit);
@@ -348,7 +391,23 @@ export function createRenderer(el: HTMLCanvasElement) {
       gl.uniform1f(w.turn, 0);
       shapes(gl.TRIANGLES);
       lines(gl.LINES);
-      traffic(gl.TRIANGLES, motion.triangles);
+      if (scene < 1) {
+        gl.uniform1f(w.bridgeOpen, effects[0]);
+        traffic(gl.TRIANGLES);
+      }
+      if (scene > 3) {
+        hands(
+          gl.TRIANGLES,
+          handMinute === minute
+            ? undefined
+            : clockHands(londonHour, londonMinute),
+        );
+        handMinute = minute;
+      }
+      gl.uniform1f(w.boatX, boatX);
+      hull(gl.TRIANGLES);
+      gl.uniform1f(w.boatX, 0);
+
       gl.uniform1f(w.lift, effects[0] * 1.035);
       road(gl.TRIANGLES);
       gl.uniform1f(w.lift, 0);
@@ -365,13 +424,14 @@ export function createRenderer(el: HTMLCanvasElement) {
       rail(gl.POINTS);
       gl.uniform1f(w.lift, 0);
       lights(gl.POINTS);
-      glints(gl.POINTS, motion.lamps);
+      if (scene < 1) glints(gl.POINTS);
+      gl.uniform1f(w.boatX, boatX);
+      cabin(gl.POINTS);
+      gl.uniform1f(w.boatX, 0);
       gl.disable(gl.BLEND);
       gl.depthMask(true);
       gl.disable(gl.DEPTH_TEST);
-      gl.disableVertexAttribArray(0);
-      gl.disableVertexAttribArray(1);
-      gl.disableVertexAttribArray(2);
+      gl.bindVertexArray(null);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.useProgram(screen);
       gl.uniform4f(s.view, pose?.x ?? x, horizonWater, scale, centre);
@@ -391,7 +451,7 @@ export function createRenderer(el: HTMLCanvasElement) {
           (mobile ? 0.19 : 0.08) * full,
         mobile ? 0.038 : 0.082,
       );
-      const hour = sky === 0 ? Number(clock.format(new Date()).slice(0, 2)) : 0;
+      const hour = londonHour;
       gl.uniform1f(
         s.weather,
         sky || (hour >= 6 && hour < 15 ? 2 : hour >= 15 && hour < 20 ? 3 : 1),

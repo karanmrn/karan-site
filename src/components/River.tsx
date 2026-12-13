@@ -167,6 +167,7 @@ export function River() {
     const touch = matchMedia("(pointer: coarse)");
     let destination = -1,
       leg = 1;
+    let covered = false;
     let lastTrip = -2,
       lastPaused = false;
     let seed = Math.random() * 6.28;
@@ -198,7 +199,9 @@ export function River() {
           previousStop = stop;
           arrive(stop);
         }
-        paint?.(Math.max(0, state.trip), !state.playing || !engine);
+        covered =
+          paint?.(Math.max(0, state.trip), !state.playing || !engine, now) ??
+          false;
         delay = 0;
         lastTrip = state.trip;
         lastPaused = !state.playing;
@@ -206,9 +209,9 @@ export function River() {
       if (!engine) return;
       if (
         !state.expanded &&
-        document.querySelector(
-          'main.walkspace[data-painted="true"], .spatial:not([inert]) .walkspace[data-painted="true"]',
-        )
+        (covered ||
+          (!trail &&
+            document.querySelector('main.walkspace[data-painted="true"]')))
       )
         return;
       if (state.playing && now - last < delay) {
@@ -286,8 +289,10 @@ export function River() {
         2,
         Math.sqrt(2400000 / (w * h)),
       );
-      el.width = Math.max(1, Math.round(w * ratio));
-      el.height = Math.max(1, Math.round(h * ratio));
+      const width = Math.max(1, Math.round(w * ratio)),
+        height = Math.max(1, Math.round(h * ratio));
+      if (el.width !== width) el.width = width;
+      if (el.height !== height) el.height = height;
       update();
     }
     function initialise() {
@@ -331,6 +336,7 @@ export function River() {
           el.parentElement?.style.removeProperty("--reading");
         }
         if (trail) trackSize.unobserve(trail);
+        covered = false;
         trail = route;
         paint = route ? bindVoyage(route) : undefined;
         if (trail) trackSize.observe(trail);

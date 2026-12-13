@@ -1,10 +1,12 @@
 // Static geometry batches. All landmarks share the same waterline (y=0).
 export type Vec = [number, number, number];
 export function random(seed: number) {
-  return () => {
+  const next = () => {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
+  next.state = () => seed;
+  return next;
 }
 export class City {
   triangles: number[] = [];

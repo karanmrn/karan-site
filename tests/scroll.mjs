@@ -19,7 +19,18 @@ try {
     await page.evaluate((leg) => {
       const trace = document.querySelector(".traced");
       const capture = (window.samples = []);
+      window.times = [];
+      window.inputAt = 0;
+      addEventListener(
+        "scroll",
+        () => {
+          window.inputAt = performance.now();
+        },
+        { once: true, passive: true },
+      );
+
       function frame() {
+        window.times.push(performance.now());
         capture.push(
           Math.round((1 - Number(trace.style.strokeDashoffset)) * 4 * leg),
         );
@@ -39,6 +50,13 @@ try {
       cancelAnimationFrame(window.captureId);
       return window.samples;
     });
+    const duration = await page.evaluate(
+      (target) => window.times[window.samples.indexOf(target)] - window.inputAt,
+      y + delta,
+    );
+    // Measure the frame we reached the target, independent of test polling.
+    console.log("Scroll settle", Math.round(duration), "ms");
+    assert.ok(duration < 210, "Camera kept drifting after scrolling stopped");
     const steps = samples
       .slice(1)
       .map((s, i) => Math.sign(delta) * (s - samples[i]))

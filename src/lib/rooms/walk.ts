@@ -418,14 +418,23 @@ export function buildRoom(
   document.addEventListener("close", wake, { signal, capture: true });
   canvas.addEventListener("webglcontextlost", fail, { signal });
   resize();
-  // Compile materials as the room approaches, before the first visible frame.
-  if (tour)
-    void engine.compileAsync(set.scene, camera).catch(() => {
-      /* Normal rendering compiles on demand. */
-    });
+  // Compilation alone does not upload textures or fill the shadow map.
+  // Do that once behind closed doors, never on top of an active scene.
+  if (tour) {
+    camera.position.set(0, 1.63, walker.z);
+    void engine
+      .compileAsync(set.scene, camera)
+      .then(() => {
+        if (signal.aborted || active || visible || document.hidden) return;
+        engine.render(set.scene, camera);
+      })
+      .catch(() => {
+        /* The visible draw can still compile on demand. */
+      });
+  }
   return {
     reset,
-    update(amount: number, freeze: boolean, xray: boolean) {
+    update(amount: number, freeze: boolean, xray: boolean, now?: number) {
       if (amount <= 0 && active) reset();
       active = amount > 0;
       paused = freeze;
@@ -436,7 +445,12 @@ export function buildRoom(
         set.wood.wireframe = xray;
       }
       if (tour) entry = amount;
-      wake();
+      if (tour && active && now !== undefined) {
+        // Door and river frames share a timestamp. Scheduling a second RAF
+        // here left the doorway a full frame behind the opacity transition.
+        if (frame) cancelAnimationFrame(frame);
+        draw(now);
+      } else wake();
     },
     dispose() {
       control.abort();
