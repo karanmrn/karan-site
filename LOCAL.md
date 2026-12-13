@@ -16,23 +16,23 @@ If the preview is already running, open the link directly. For live editing, run
 
 Scroll down the [home page](http://127.0.0.1:3480/) to raise Tower Bridge. Follow the river to the pub, the Shard, the London Eye and Westminster. Use the dots to go straight to a stop. The taps, desk screens and turntable work inside the journey. Select Back to the Thames to return to the same stop.
 
-The [newspaper](http://127.0.0.1:3480/#to-x) includes public X posts and replies. I sorted a selection of X search results by the likes shown on 13 December 2026. X search can omit posts. The embedded originals may show newer counts. Open Off duty to see January and June 2020 side by side.
+The [newspaper](http://127.0.0.1:3480/#to-x) opens into a separate [X archive](http://127.0.0.1:3480/x). Select a headline to read the original post. Copy the page URL to share a specific selection. I sorted a selection of X search results by the likes shown on 13 December 2026. X search can omit posts. The embedded originals may show newer counts. Open Off duty to see January and June 2020 side by side.
 
-The animation uses native page scrolling. The camera follows the path in `src/lib/london/flight.ts`. The rooms, objects and walking controls live in `src/lib/rooms`. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/components/world/Press.tsx`. The X player loads when the reader approaches Westminster. It needs a network connection.
+The animation uses native page scrolling. The camera follows the path in `src/lib/london/flight.ts`. The rooms, objects and walking controls live in `src/lib/rooms`. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/data/press.ts`. The X player loads when the reader approaches Westminster. It needs a network connection.
 
-To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal.
+To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal. Run `node tests/studio.mjs` to check app switching and the X archive.
 
 ## Walk inside
 
 Drag to look around. Tap a clear spot on the floor to walk there. The camera routes around the furniture. W A S D move, the left and right arrows turn, E selects the object ahead and R resets the view. On a phone, use a horizontal drag to turn and a vertical swipe to follow the river. In a standalone room you can hold a finger down to walk forward.
 
-Select Room guide to open activities using text links. This also works without WebGL. Close an activity with Escape or the close button. Select Menu to reach the other pages, contact links, Evie and city settings.
+Select Room guide in the pub or After Hours. Select Search in Karan OS. This also works without WebGL. Close an activity with Escape or the close button. Select Menu to reach the six destinations, contact links and city settings.
 
 ## Explore
 
-- Open [Seasons](http://127.0.0.1:3480/seasons). Swipe the sleeves or press the arrow keys. Each season has a soundtrack. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
-- Open [Karan OS](http://127.0.0.1:3480/os). Choose a monitor or open Room guide. Turn left to see prints for Sam Altman, Elon Musk and Jensen Huang. Underground searches the public repository snapshot. Failures links to evidence for each setback. Replay reconstructs a fix. The terminal is a simulation. Type `night` for a hidden link.
-- In [After Hours](http://127.0.0.1:3480/after-hours), select the turntable on the left, then Spotify player. The car opens the racing strategy game. The helmet on the right links to Karan’s post about meeting Lewis Hamilton. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
+- Open [Seasons](http://127.0.0.1:3480/seasons). Swipe the sleeves or press the arrow keys. Each of the eight seasons has a soundtrack. The Everest sleeve links to the Chennai role in Experience. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
+- Open [Karan OS](http://127.0.0.1:3480/os). Select the centre monitor or press Command K or Control K. Search for an app, project, repository, job, song or post. Try “met Lewis” to find the Formula 1 post. Use the arrow keys and Enter to open a result. Turn left to see prints for Sam Altman, Elon Musk and Jensen Huang. Underground searches the public repository snapshot. Failures links to evidence for each setback. Replay reconstructs a fix. The terminal is a simulation. Type `night` for a hidden link.
+- In [After Hours](http://127.0.0.1:3480/after-hours), select the Karan Radio sign or the turntable. [Favourites](http://127.0.0.1:3480/after-hours?mode=radio) contains eight tracks from Liked Songs. Choose a song to open Spotify. LondonMaxxing opens the playlist. The car opens the racing strategy game. The helmet on the right links to Karan’s post about meeting Lewis Hamilton. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
 - Try the £12 challenge in [The PubMaxx Arms](http://127.0.0.1:3480/pub). The game uses sample listings from 13 December 2026.
 - Press X to switch to wireframe. Press ? to open Evie. Open City settings to change the sky or clear the visit history saved in this browser.
 
@@ -42,6 +42,6 @@ Edit the seasons in `src/data/chapters.ts`, the Spotify selections in `src/data/
 
 The WebGL scene lives in `src/lib/london`. The site uses local stills when WebGL is unavailable. The persistent controls and player live in `src/components/world`.
 
-Evie uses the public facts in `src/lib/answers.ts`. The optional local chat route expects LM Studio with `google/gemma-4-e4b` on 127.0.0.1 port 1234. With the model offline, Evie uses the built-in answers. The Agent lab builds local polls, lists and checklists from templates. It does not run generated code.
+Evie uses the public facts in `src/lib/answers.ts`. The optional local chat route expects LM Studio with `google/gemma-4-e4b` on 127.0.0.1 port 1234. With the model offline, Evie uses the built-in answers. The Agent lab builds local polls, lists and checklists from templates. Drafts stay in memory while you switch Karan OS apps. Reload the page to clear the draft. The lab does not run generated code.
 
 Voice controls depend on browser support. Dictation can use the browser vendor's speech service. Use the text input to avoid sending audio. The site contains no Spotify credentials. Keep the preview on localhost.

@@ -11,7 +11,7 @@ function destination(path: string) {
   if (path === "/") return 0;
   if (path === "/projects") return 1;
   if (path.startsWith("/writing")) return 3;
-  if (path === "/about") return 4;
+  if (path === "/about" || path === "/x") return 4;
   return 2;
 }
 const tourLinks = [
@@ -93,7 +93,7 @@ export function River() {
   const { sky, wire, scene: override, paused, pause, visit } = useWorld();
   const playing = !paused;
   const setPlaying = (value: boolean) => pause(!value);
-  const room = ["/os", "/after-hours", "/seasons", "/pub"].includes(path);
+  const room = ["/os", "/after-hours", "/seasons", "/pub", "/x"].includes(path);
   const [floor, setFloor] = useState(0);
   useEffect(() => {
     function floorFromHash() {

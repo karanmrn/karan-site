@@ -25,7 +25,7 @@ export default async function WritingPage() {
             className="book-link block rounded-md border border-line bg-panel p-5 transition hover:border-muted hover:bg-panel-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
             <div className="book" aria-hidden="true">
-              <Cover index={[4, 2, 3, 1, 0, 6, 5][i % 7]} title="Notes" />
+              <Cover index={[5, 3, 4, 1, 0, 7, 6][i % 7]} title="Notes" />
             </div>
             <div>
               <p className="text-sm text-accent-soft">{post.date}</p>

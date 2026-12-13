@@ -20,7 +20,7 @@ export function Seasons() {
     visit(chapters[next].name);
     window.history.replaceState(null, "", "#" + (next + 1));
     try {
-      localStorage.setItem("szn:record", String(next));
+      localStorage.setItem("szn:record", chapters[next].name);
     } catch {}
     window.speechSynthesis?.cancel();
   }
@@ -30,8 +30,14 @@ export function Seasons() {
       if (i >= 1 && i <= n && Number.isInteger(i)) set(i - 1);
       else
         try {
-          const saved = Number(localStorage.getItem("szn:record"));
-          if (chapters[saved]) set(saved);
+          const saved = localStorage.getItem("szn:record");
+          if (saved !== null) {
+            const old = Number(saved);
+            const idx = Number.isInteger(old)
+              ? old + Number(old >= 2)
+              : chapters.findIndex((item) => item.name === saved);
+            if (chapters[idx]) set(idx);
+          }
         } catch {}
     });
     return () => cancelAnimationFrame(id);
@@ -60,7 +66,9 @@ export function Seasons() {
     >
       <div className="record-head">
         <span className="eyebrow">Karan SZN / Personal archive</span>
-        <span className="eyebrow">Vol. 0{current + 1} / 07</span>
+        <span className="eyebrow">
+          Vol. 0{current + 1} / 0{n}
+        </span>
       </div>
       <div
         className="shelf"
@@ -82,7 +90,8 @@ export function Seasons() {
         }}
       >
         {chapters.map((it, i) => {
-          const distance = ((i - current + 10) % 7) - 3;
+          const distance =
+            ((i - current + n + Math.floor(n / 2)) % n) - Math.floor(n / 2);
           return (
             <button
               key={it.name}

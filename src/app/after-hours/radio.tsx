@@ -16,16 +16,9 @@ const modes = [
   ["postcard", "Postcard"],
   ["midnight", "00:00"],
 ];
-const stations = [
-  "LondonMaxxing",
-  "Build FM",
-  "After Hours",
-  "Transmission",
-  "Thames FM",
-];
-const lists = [[0], [1, 6, 2, 8], [3, 4, 5, 7], [], []];
-const colours = ["#f9a874", "#8ddaac", "#dda7ff", "#fac95e", "#9bbdff"];
-
+const stations = ["Favourites", "LondonMaxxing", "Transmission", "Thames FM"];
+const lists = [music.slice(1).map((_, i) => i + 1), [0], [], []];
+const colours = ["#fba982", "#8ddaac", "#fac95e", "#9bbdff"];
 export function After() {
   const params = useSearchParams();
   if (!params.has("mode")) return <Walk room="after-hours" />;
@@ -73,7 +66,7 @@ function Radio() {
       lists.findIndex((l) => l.includes(track)),
     ),
   );
-  const [song, pick] = useState(Math.max(0, track));
+  const [song, pick] = useState(track < 0 ? 1 : track);
   const [spin, start] = useState(true);
   const [air, sound] = useState(false),
     [error, report] = useState("");
@@ -138,7 +131,7 @@ function Radio() {
   const current = music[song];
   function switchTo(i: number) {
     stop();
-    if (i > 2) radio(-1);
+    if (i > 1) radio(-1);
     speechSynthesisSafe();
     tune(i);
     pick(lists[i][0] ?? 0);
@@ -169,64 +162,72 @@ function Radio() {
             </button>
           ))}
         </div>
-        <Deck label={stations[channel]} spin={spin} start={start} />
+        <Deck
+          label={channel === 0 ? current.name : stations[channel]}
+          spin={spin}
+          start={start}
+        />
       </div>
       <div className="radio-copy" key={channel}>
         <span className="eyebrow">Karan Radio　/　0{channel + 1}</span>
         <h2>{stations[channel]}</h2>
-        {channel < 3 ? (
+        {channel < 2 ? (
           <>
             <p>
-              {channel === 0
+              {channel === 1
                 ? "My London playlist. One for the train, the walk to the pub and the long way home."
-                : "A selection from my Spotify Liked Songs."}
+                : "A few records from my Spotify Liked Songs."}
             </p>
             {lists[channel].length > 1 && (
               <div className="tracks-list">
                 {lists[channel].map((i, j) => (
                   <button
                     key={i}
-                    aria-pressed={song === i}
+                    aria-pressed={track === i}
                     onClick={() => play(i)}
                   >
-                    <span>0{j + 1}</span>
+                    <span>
+                      {track === i ? "♫" : String(j + 1).padStart(2, "0")}
+                    </span>
                     <span>
                       {music[i].name}
                       <small>{music[i].artist}</small>
                     </span>
-                    <span>↗</span>
+                    <span aria-hidden="true">▷</span>
                   </button>
                 ))}
               </div>
             )}
-            <div className="options">
-              <button className="primary-link" onClick={() => play(song)}>
-                <svg
-                  width="21"
-                  height="21"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
+            {channel === 1 && (
+              <div className="options">
+                <button className="primary-link" onClick={() => play(song)}>
+                  <svg
+                    width="21"
+                    height="21"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="12" fill="currentColor" />
+                    <path
+                      d="M4 8q9-3 16 1M5 12q8-2.5 14 1M6 16q6-2 11 .6"
+                      fill="none"
+                      stroke={colours[channel]}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  Spotify player
+                </button>
+                <a
+                  className="chip"
+                  href={current.url}
+                  target="_blank"
+                  rel="noreferrer"
                 >
-                  <circle cx="12" cy="12" r="12" fill="currentColor" />
-                  <path
-                    d="M4 8q9-3 16 1M5 12q8-2.5 14 1M6 16q6-2 11 .6"
-                    fill="none"
-                    stroke={colours[channel]}
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                Spotify player
-              </button>
-              <a
-                className="chip"
-                href={current.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open {channel === 0 ? "playlist" : "track"} ↗
-              </a>
-            </div>
+                  Open playlist ↗
+                </a>
+              </div>
+            )}
             <a
               className="profile-link"
               href={spotifyProfile}
@@ -239,13 +240,13 @@ function Radio() {
               Press play inside Spotify. The platter controls motion only.
             </small>
           </>
-        ) : channel === 3 ? (
+        ) : channel === 2 ? (
           <>
             <p>
               Short stories from my life as an engineer. Computer narration
               reads each chapter.
             </p>
-            {chapters.slice(3, 6).map((c) => (
+            {chapters.slice(4, 7).map((c) => (
               <div className="route-link" key={c.name}>
                 {c.name}
                 <Narrate text={c.story} />

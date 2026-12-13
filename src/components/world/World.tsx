@@ -215,6 +215,15 @@ export function Universe({ children }: { children: ReactNode }) {
             >
               X-ray · X
             </button>
+            <button
+              className="chip"
+              onClick={() => {
+                settings.current?.close();
+                window.dispatchEvent(new Event("tour-open"));
+              }}
+            >
+              City view
+            </button>
             <button className="chip" onClick={() => pause(!paused)}>
               {paused ? "Resume motion" : "Pause motion"}
             </button>

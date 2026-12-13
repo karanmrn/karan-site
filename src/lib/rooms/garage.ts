@@ -241,6 +241,29 @@ export function garage(s: SetDesign) {
     "italic Arial",
   );
   s.halo(0, 2.59, -4.31, neon, 5, 0.34);
+  s.hit(
+    "Favourite songs",
+    "/after-hours?mode=radio",
+    0,
+    2.58,
+    -4.49,
+    4.48,
+    1.1,
+  );
+  s.at(0, 0, -4.43, 0, () => {
+    s.sign(
+      0,
+      1.87,
+      0,
+      2.74,
+      0.34,
+      "♫  KARAN RADIO",
+      "#190e2c",
+      "#ffced8",
+      "bold monospace",
+    );
+    s.hit("Favourite songs", "/after-hours?mode=radio", 0, 1.87, 0, 2.8, 0.44);
+  });
   s.at(-5.4, 0, 0.27, half, () => {
     s.block(0, 0, 4.08, 1.16);
     s.box(0, 0.5, 0, 4, 1, 1.03, 0x7a3726, s.wood);

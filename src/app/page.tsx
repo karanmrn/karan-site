@@ -50,8 +50,8 @@ export default function Home() {
         <Link href="/seasons">
           Seasons <Arrow />
         </Link>
-        <Link href="#to-x">
-          On X <Arrow />
+        <Link href="/x">
+          X <Arrow />
         </Link>
         <Link href="/resume">
           <span>Experience</span> <Arrow />

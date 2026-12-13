@@ -1,11 +1,15 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { useWorld } from "./World";
 import { usePassage, Passage } from "./Passage";
 import { paintPrint } from "@/lib/rooms/prints";
 import type { Room } from "@/lib/rooms/kit";
 import type { buildRoom } from "@/lib/rooms/walk";
 
+const Finder = dynamic(() => import("./Finder").then((m) => m.Finder), {
+  loading: () => <p>Opening search…</p>,
+});
 const places = {
   pub: {
     title: "The PubMaxx Arms",
@@ -22,26 +26,16 @@ const places = {
   },
   os: {
     title: "Karan OS",
-    hint: "Pick a monitor",
-    items: [
-      ["Agent lab", "/os?app=lab"],
-      ["Terminal", "/os?app=terminal"],
-      ["Fingerprint", "/os?app=print"],
-      ["Underground", "/os?app=map"],
-      ["Replay", "/os?app=replay"],
-      ["Thinking room", "/os?app=graph"],
-      ["Failures", "/os?app=museum"],
-      ["Ask Evie", "evie"],
-      ["Studio prints", "fan0"],
-    ],
+    hint: "Select a screen",
+    items: [],
   },
   "after-hours": {
     title: "After Hours",
-    hint: "Select the car for the pit wall",
+    hint: "Tap the sign for music or the car to race",
     items: [
       ["Pit wall", "/after-hours?mode=garage"],
       ["Lewis Hamilton", "lewis"],
-      ["Karan Radio", "/after-hours?mode=radio"],
+      ["Favourite songs", "/after-hours?mode=radio"],
       ["Free throws", "/after-hours?mode=court"],
       ["Postcard", "/after-hours?mode=postcard"],
       ["Apartment", "/after-hours?mode=flat"],
@@ -95,7 +89,8 @@ export function Walk({
   const draw = useRef(() => {});
   function action(key: string) {
     panel.current?.close();
-    if (key === "spotify") radio(0);
+    if (key.startsWith("song:")) radio(Number(key.slice(5)));
+    else if (key === "spotify") radio(0);
     else if (key === "evie") ask();
     else if (key === "exit") {
       if (tour)
@@ -115,6 +110,26 @@ export function Walk({
       panel.current?.showModal();
     }
   }
+  useEffect(() => {
+    if (room !== "os") return;
+    const toggle = (e: KeyboardEvent) => {
+      if (
+        !(e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) ||
+        canvas.current?.closest(".stop[inert]")
+      )
+        return;
+      if (panel.current?.open) {
+        e.preventDefault();
+        panel.current.close();
+        return;
+      }
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      dispatch.current("guide");
+    };
+    window.addEventListener("keydown", toggle);
+    return () => window.removeEventListener("keydown", toggle);
+  }, [room]);
   useEffect(() => {
     dispatch.current = action;
     draw.current = () =>
@@ -220,7 +235,9 @@ export function Walk({
         </Head>
         <p>
           {status === "offline"
-            ? "3D unavailable. Use the room guide."
+            ? room === "os"
+              ? "3D unavailable. Open Search to browse apps."
+              : "3D unavailable. Use the room guide."
             : status === "loading"
               ? "Opening the door…"
               : view.hint + " · Drag to look around"}
@@ -229,10 +246,18 @@ export function Walk({
       {!activeTask && (
         <button
           className="room-help"
-          aria-label="Room guide"
+          aria-label={room === "os" ? "Search Karan OS" : "Room guide"}
           onClick={() => action("guide")}
         >
-          Room guide <span>＋</span>
+          {room === "os" ? (
+            <>
+              Search <span className="key-hint">⌘ K</span>
+            </>
+          ) : (
+            <>
+              Room guide <span>＋</span>
+            </>
+          )}
         </button>
       )}
       {activeTask && (
@@ -261,8 +286,17 @@ export function Walk({
         </div>
       )}
       <dialog
-        className="room-sheet"
+        className={
+          "room-sheet" +
+          (room === "os" && note === "guide" ? " finder-shell" : "")
+        }
+        aria-label={
+          room === "os" && note === "guide" ? "Karan OS search" : view.title
+        }
         ref={panel}
+        onClose={(e) => {
+          if (!e.currentTarget.open) show("");
+        }}
         onClick={(e) => {
           if (e.target === panel.current) panel.current.close();
         }}
@@ -271,7 +305,9 @@ export function Walk({
           <form method="dialog">
             <button aria-label="Close guide">×</button>
           </form>
-          {note === "lewis" ? (
+          {note === "guide" && room === "os" ? (
+            <Finder run={action} />
+          ) : note === "lewis" ? (
             <>
               <small>44　/　FORMULA 1</small>
               <h2>Lewis Hamilton</h2>

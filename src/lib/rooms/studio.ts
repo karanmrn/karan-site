@@ -1,3 +1,4 @@
+import { activity } from "@/data/studio";
 import { paintPrint, prints } from "./prints";
 import { SetDesign, dark } from "./kit";
 import { pot } from "./shell";
@@ -60,34 +61,90 @@ export function studio(s: SetDesign) {
         } else if (i === 1) {
           c.font = "bold 151px Arial";
           c.fillStyle = "#ffc78f";
-          c.fillText("5,577", 44, 276);
+          c.fillText(
+            activity[activity.length - 1].toLocaleString("en-GB"),
+            44,
+            276,
+          );
           c.font = "32px monospace";
           c.fillText("commits   /   2026", 53, 351);
-          for (let j = 0; j < 34; j++)
-            for (let k = 0; k < 9; k++) {
-              c.fillStyle = ["#15284c", "#275d65", "#4dbe98", "#84ffbd"][
-                Math.floor(s.rand() * 4)
-              ];
-              c.fillRect(50 + j * 25, 412 + k * 25, 20, 20);
-            }
+          const years = activity.slice(-4),
+            maximum = Math.max(...years, 1);
+          c.font = "32px monospace";
+          years.forEach((count, j) => {
+            const x = 50 + j * 221;
+            c.fillStyle = "#7af4bf";
+            c.fillRect(
+              x,
+              583 - (158 * count) / maximum,
+              172,
+              Math.max(3, (158 * count) / maximum),
+            );
+            c.fillStyle = "#d5e8ff";
+            c.fillText(String(2023 + j), x, 637);
+            c.fillText(
+              count.toLocaleString("en-GB"),
+              x,
+              Math.min(555, 575 - (158 * count) / maximum),
+            );
+          });
         } else {
-          for (let j = 0; j < 39; j++) {
-            c.strokeStyle = "#bbadff53";
-            c.lineWidth = 2;
+          const sky = c.createLinearGradient(0, 0, 0, h);
+          sky.addColorStop(0, "#132348");
+          sky.addColorStop(0.54, "#3e4587");
+          sky.addColorStop(0.98, "#ffa965");
+          c.fillStyle = sky;
+          c.fillRect(0, 0, w, h);
+          c.fillStyle = "#ffe7be";
+          c.beginPath();
+          c.arc(802, 178, 87, 0, Math.PI * 2);
+          c.fill();
+          for (let n = 0; n < 10; n++) {
+            const y = 290 + n * 27;
             c.beginPath();
-            c.ellipse(809, 500, 490, 80 + j * 6, -0.65, 0, Math.PI * 2);
-            c.stroke();
+            c.moveTo(0, y);
+            c.bezierCurveTo(225, y - 148, 434, y + 226, 960, y - 108);
+            c.lineTo(960, h);
+            c.lineTo(0, h);
+            c.closePath();
+            c.fillStyle = [
+              "#ce92a0",
+              "#ae6a94",
+              "#825d92",
+              "#674982",
+              "#3c386a",
+              "#312c5c",
+              "#282853",
+              "#1f244d",
+              "#191f42",
+              "#121e37",
+            ][n];
+            c.fill();
           }
-          c.fillStyle = "#fff8e5";
-          c.font = "italic 148px Georgia";
-          c.fillText("Agent lab", 52, 323);
-          c.font = "36px monospace";
-          c.fillText("Open workspace  ↗", 59, 461);
+          c.fillStyle = "#fff6e4";
+          c.font = "italic 136px Georgia";
+          c.fillText("Karan OS", 58, 219, 615);
+          c.fillStyle = "#09132aee";
+          c.beginPath();
+          c.roundRect(55, 393, 845, 121, 56);
+          c.fill();
+          c.strokeStyle = "#aeefdf";
+          c.lineWidth = 6;
+          c.beginPath();
+          c.arc(126, 448, 23, 0, Math.PI * 2);
+          c.moveTo(143, 465);
+          c.lineTo(165, 487);
+          c.stroke();
+          c.font = "46px Arial";
+          c.fillStyle = "#fff8e9";
+          c.fillText("Search the studio", 208, 470);
+          c.font = "45px monospace";
+          c.fillText("↗", 794, 469);
         }
       });
       s.hit(
-        ["Terminal", "Agent lab", "GitHub fingerprint"][i + 1],
-        "/os?app=" + ["terminal", "lab", "print"][i + 1],
+        ["Terminal", "Search Karan OS", "GitHub fingerprint"][i + 1],
+        ["/os?app=terminal", "guide", "/os?app=print"][i + 1],
         0,
         1.925,
         0.04,
@@ -96,6 +153,7 @@ export function studio(s: SetDesign) {
       );
     });
   }
+  s.hit("Search Karan OS", "guide", 0, 1.05, -1.419, 1.22, 0.18, 0.46);
   s.box(0, 1.044, -1.419, 1.15, 0.048, 0.36, silver, s.gloss);
   for (let i = -7; i <= 7; i++)
     for (let k = 0; k < 5; k++)

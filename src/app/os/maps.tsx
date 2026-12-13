@@ -1,4 +1,5 @@
 "use client";
+import { activity } from "@/data/studio";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useWorld } from "@/components/world/World";
@@ -229,8 +230,6 @@ export function Network() {
     </div>
   );
 }
-// GitHub contributionsCollection.totalCommitContributions by calendar year, 13 December 2026.
-const activity = [0, 0, 1, 0, 0, 153, 65, 2, 5577];
 export function Fingerprint() {
   const [year, setYear] = useState(2026),
     [yaw, turn] = useState(0);

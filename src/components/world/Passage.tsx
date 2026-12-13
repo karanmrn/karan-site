@@ -88,7 +88,7 @@ export function ReturnToRiver() {
       ? path.slice(1)
       : path.startsWith("/projects")
         ? "pub"
-        : path === "/about"
+        : path === "/about" || path === "/x"
           ? "x"
           : path === "/resume"
             ? "os"

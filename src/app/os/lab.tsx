@@ -13,14 +13,55 @@ type Speech = {
 };
 type VoiceConstructor = new () => Speech;
 const stages = ["Brief", "Plan", "Prototype", "Review"];
-export function Lab() {
+export function usePrototype() {
   const [idea, set] = useState("A list of London pubs with a garden"),
     [step, show] = useState(0),
     [mode, change] = useState("List"),
-    [status, report] = useState("");
+    [brief, remember] = useState("");
   const [rows, edit] = useState<string[]>([]),
     [input, write] = useState(""),
     [votes, vote] = useState<Record<string, number>>({});
+  return {
+    idea,
+    set,
+    step,
+    show,
+    mode,
+    change,
+    brief,
+    remember,
+    rows,
+    edit,
+    input,
+    write,
+    votes,
+    vote,
+  };
+}
+export function Lab({
+  prototype,
+}: {
+  prototype: ReturnType<typeof usePrototype>;
+}) {
+  const {
+    idea,
+    set,
+    step,
+    show,
+    mode,
+    change,
+    brief,
+    remember,
+    rows,
+    edit,
+    input,
+    write,
+    votes,
+    vote,
+  } = prototype;
+  const [status, report] = useState("");
+  const count = (key: string) => (Object.hasOwn(votes, key) ? votes[key] : 0);
+  const total = rows.reduce((sum, key) => sum + count(key), 0);
   const speech = useRef<Speech | null>(null);
   useEffect(() => () => speech.current?.abort(), []);
   function dictate() {
@@ -57,6 +98,11 @@ export function Lab() {
     }
   }
   function plan() {
+    if (idea.trim() === brief) {
+      show(1);
+      return;
+    }
+    remember(idea.trim());
     change(
       /vote|poll|choice|choose|decide/i.test(idea)
         ? "Poll"
@@ -88,7 +134,7 @@ export function Lab() {
             0{i + 1}　{name}
           </button>
         ))}
-        <small>Interactive simulation · local templates</small>
+        <small>Local templates · Kept while you switch apps</small>
       </div>
       <div key={step} className="story">
         <span className="micro">
@@ -138,6 +184,7 @@ export function Lab() {
                   className="chip"
                   aria-pressed={mode === m}
                   onClick={() => {
+                    if (m === mode) return;
                     change(m);
                     vote({});
                   }}
@@ -193,16 +240,13 @@ export function Lab() {
                     onClick={() =>
                       vote({
                         ...votes,
-                        [s]:
-                          mode === "Poll"
-                            ? (votes[s] || 0) + 1
-                            : Number(!votes[s]),
+                        [s]: mode === "Poll" ? count(s) + 1 : Number(!count(s)),
                       })
                     }
                   >
                     {mode === "Poll"
-                      ? "Vote · " + (votes[s] || 0)
-                      : votes[s]
+                      ? "Vote · " + count(s)
+                      : count(s)
                         ? "✓ Done"
                         : "Mark done"}
                   </button>
@@ -226,16 +270,35 @@ export function Lab() {
           </>
         ) : (
           <>
+            {mode === "Poll" && total > 0 && (
+              <div className="tally">
+                {rows.map((s) => (
+                  <div key={s}>
+                    <span>{s}</span>
+                    <b>
+                      {count(s)} · {Math.round((count(s) / total) * 100)}%
+                    </b>
+                    <progress aria-label={s} value={count(s)} max={total} />
+                  </div>
+                ))}
+              </div>
+            )}
+            {mode === "Checklist" && rows.length > 0 && (
+              <p>
+                {total} of {rows.length} complete
+              </p>
+            )}
             <p>
               {rows.length} items · {mode}.{" "}
               {rows.length < (mode === "Poll" ? 2 : 1)
                 ? "Add more items before testing."
-                : mode !== "List" && !Object.values(votes).some(Boolean)
+                : mode !== "List" && !total
                   ? "Try a vote or tick an item to test the main action."
                   : "The main interaction has data. Next, test the empty state and try a duplicate."}
             </p>
             <p>
-              This demo resets when you close the app. It has no shared storage.
+              Your draft stays in Karan OS while you switch apps. Reload to
+              clear it.
             </p>
             <div className="options">
               <button className="chip" onClick={() => show(2)}>

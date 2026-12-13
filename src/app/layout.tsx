@@ -11,6 +11,7 @@ import "./night.css";
 import "./world.css";
 import "./voyage.css";
 import "./walk.css";
+import "./personal.css";
 import { Universe } from "@/components/world/World";
 import { ReturnToRiver } from "@/components/world/Passage";
 import { River } from "@/components/River";

@@ -11,15 +11,12 @@ const links = [
   ["After Hours", "/after-hours"],
   ["Projects", "/projects"],
   ["Experience", "/resume"],
-  ["Writing", "/writing"],
-  ["About", "/about"],
-  ["PubMaxx Arms", "/pub"],
-  ["On X", "/#to-x"],
+  ["X", "/x"],
 ];
 export function Navbar() {
   const path = usePathname(),
     index = useRef<HTMLDialogElement>(null);
-  const { ask, menu, radio, track } = useWorld();
+  const { menu } = useWorld();
   const close = () => index.current?.close();
   return (
     <header className="masthead">
@@ -83,34 +80,10 @@ export function Navbar() {
             <button
               onClick={() => {
                 close();
-                ask();
-              }}
-            >
-              Ask Evie
-            </button>
-            <button
-              onClick={() => {
-                close();
-                radio(track < 0 ? 0 : track);
-              }}
-            >
-              Karan Radio
-            </button>
-            <button
-              onClick={() => {
-                close();
                 menu();
               }}
             >
               City settings
-            </button>
-            <button
-              onClick={() => {
-                close();
-                window.dispatchEvent(new Event("tour-open"));
-              }}
-            >
-              City view
             </button>
           </div>
         </div>

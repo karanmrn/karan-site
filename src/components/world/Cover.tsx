@@ -64,6 +64,21 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
           </>
         )}
         {i === 2 && (
+          <g>
+            <circle cx="200" cy="154" r="83" fill="#fff493" />
+            {seq(20).map((j) => (
+              <path
+                key={j}
+                d={`M18 ${308 - j * 4} L104 ${243 - j * 5} L140 ${264 - j * 5} L216 ${217 - j * 8} L300 ${270 - j * 4} L382 ${224 - j * 6}`}
+                stroke={ink}
+                strokeWidth={2.5}
+                fill="none"
+              />
+            ))}
+            <path d="M18 316L104 248L140 269L216 222L300 275L382 229V322H18Z" />
+          </g>
+        )}
+        {i === 3 && (
           <>
             <circle cx="200" cy="210" r="130" fill={ink} />
             {seq(24).map((j) => (
@@ -78,7 +93,7 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
             <path d="M157 201l42-92 45 92z" fill="#fff6e0" />
           </>
         )}
-        {i === 3 && (
+        {i === 4 && (
           <>
             <circle cx="280" cy="164" r="76" fill="#ffdc9d" />
             {seq(24).map((j) => (
@@ -113,7 +128,7 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
             ))}
           </>
         )}
-        {i === 4 && (
+        {i === 5 && (
           <>
             {seq(39).map((j) => (
               <ellipse
@@ -132,7 +147,7 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
             <circle cx="211" cy="182" r="13" fill="#fff" />
           </>
         )}
-        {i === 5 && (
+        {i === 6 && (
           <g transform="rotate(-11,200,200)">
             <circle cx="200" cy="200" r="151" fill="#a43234" />
             <path
@@ -140,20 +155,17 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
               fill="#ffefc3"
             />
             <path d="M137 153H263L242 300Q200 312 158 300Z" fill="#0a4236" />
-            <text
-              x="200"
-              y="221"
-              fontSize="27"
-              fontWeight="950"
-              textAnchor="middle"
-              letterSpacing="-2"
-              fill="#fff5cc"
-            >
-              PUBMAXX
-            </text>
+            <image
+              href="/images/pubmaxx-x.svg"
+              x="159"
+              y="177"
+              width="82"
+              height="82"
+              style={{ filter: "invert(1)" }}
+            />
           </g>
         )}
-        {i === 6 && (
+        {i === 7 && (
           <>
             {seq(16).map((j) => (
               <rect
@@ -206,7 +218,7 @@ export function Cover({ index: i, title }: { index: number; title?: string }) {
           x="28"
           y="369"
           fill={tint}
-          fontSize={i === 4 ? 47 : 56}
+          fontSize={i === 5 ? 47 : 56}
           fontStyle="italic"
           fontFamily="var(--font-instrument-serif),serif"
           letterSpacing="-1"

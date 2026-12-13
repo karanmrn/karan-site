@@ -24,10 +24,25 @@ export const chapters = [
     track: 2,
     story:
       "At Orkash Services, daily reports depended on over 100 GB of data. I designed the tables behind those reports. The time it took to produce them fell by 60%.",
-    link: "/os?app=graph",
-    action: "Connect the ideas",
+    link: "/resume#floor-1",
+    action: "Read about Orkash",
     alternate:
       "Imagine I became a full-time data scientist. I’d follow one problem all the way from a raw event to a prediction.",
+  },
+  {
+    name: "Everest",
+    year: "2020 – 2022",
+    subtitle: "Back in Chennai",
+    tint: "#e6a3c5",
+    ink: "#4e153e",
+    location: 2,
+    track: 7,
+    story:
+      "At Everest, I worked with product and marketing on A/B tests. We agreed on what counted as a conversion and cut the time it took to analyse an experiment from weeks to days.",
+    link: "/resume#floor-2",
+    action: "Read about Everest",
+    alternate:
+      "Imagine I took those experiments offline. I’d run a café with two menus and see which one brought people back.",
   },
   {
     name: "Cardiff",
@@ -54,8 +69,8 @@ export const chapters = [
     track: 3,
     story:
       "At Tenacium DC in London, I led four people building pipelines for more than 50 million events a day. Three production models depended on what came out the other end.",
-    link: "/projects/databricks-streaming-ml-feature-platform",
-    action: "Follow the events",
+    link: "/resume#floor-3",
+    action: "Read about Tenacium",
     alternate:
       "Imagine I worked on race telemetry. I’d put those streaming pipelines to work on tyre temperatures and pit windows.",
   },
@@ -69,8 +84,8 @@ export const chapters = [
     track: 1,
     story:
       "At Pets Choice, I work on AI systems that help teams ask questions about margins and rebates. At home I run coding agents across several Macs and build the tools that keep them organised.",
-    link: "/os?app=lab",
-    action: "Enter the agent lab",
+    link: "/resume#floor-4",
+    action: "Read about Pets Choice",
     alternate:
       "Imagine I never picked up an AI tool. I’d still be trying to make two teams agree on how to measure the same thing.",
   },
@@ -117,7 +132,7 @@ export const routes = [
     name: "Meet Karan",
     path: "/seasons",
     scene: 0,
-    words: "Seven chapters, from Chennai to London.",
+    words: "Eight chapters, from Chennai to London.",
   },
   {
     name: "Hire Karan",
