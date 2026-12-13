@@ -15,7 +15,7 @@ const offers = [
 ] as const;
 const money = (p: number) => "£" + (p / 100).toFixed(2);
 const menus = ["Bar", "Budget", "Challenge", "Under the hood", "Receipt"];
-function Interior({ choose }: { choose: (i: number) => void }) {
+export function Interior({ choose }: { choose: (i: number) => void }) {
   const { radio } = useWorld();
   const room = useRef<HTMLDivElement>(null);
   return (
@@ -71,8 +71,8 @@ function Interior({ choose }: { choose: (i: number) => void }) {
     </div>
   );
 }
-export function Arms() {
-  const [mode, set] = useState(0),
+export function Arms({ tap }: { tap: number }) {
+  const [mode, set] = useState(menus[tap] ? tap : 0),
     [budget, pour] = useState(500),
     [af, toggle] = useState(false);
   const [seconds, count] = useState(30),

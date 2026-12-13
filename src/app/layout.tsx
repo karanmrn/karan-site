@@ -9,7 +9,9 @@ import "./globals.css";
 import "./portfolio.css";
 import "./night.css";
 import "./world.css";
+import "./voyage.css";
 import { Universe } from "@/components/world/World";
+import { ReturnToRiver } from "@/components/world/Passage";
 import { River } from "@/components/River";
 
 const instrumentSerif = Instrument_Serif({
@@ -75,6 +77,7 @@ export default function RootLayout({
               Skip to main content
             </a>
             <Navbar />
+            <ReturnToRiver />
             {children}
             <Footer />
           </div>

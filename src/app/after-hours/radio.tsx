@@ -66,7 +66,7 @@ export function After() {
   );
 }
 function Radio() {
-  const { track, radio, paused } = useWorld();
+  const { track, radio } = useWorld();
   const [channel, tune] = useState(
     Math.max(
       0,
@@ -169,38 +169,7 @@ function Radio() {
             </button>
           ))}
         </div>
-        <div className="deck-wrap">
-          <div className="deck" data-running={spin && !paused}>
-            <div className="hardware">
-              <span>KS-07</span>
-              <span>STEREO　◉</span>
-            </div>
-            <button
-              aria-label={spin ? "Stop the platter" : "Spin the platter"}
-              className="platter"
-              onClick={() => start(!spin)}
-            >
-              <span className="groove">
-                <i />
-                <b>KS</b>
-                <small>{stations[channel]}</small>
-              </span>
-            </button>
-            <div className="arm-pin">
-              <i />
-            </div>
-            <div className="arm" />
-            <div className="slider" />
-            <div className="leds">● ● ●</div>
-            <button
-              aria-label="Toggle record motion"
-              className="platter-power"
-              onClick={() => start(!spin)}
-            >
-              {spin ? "Ⅱ" : "▶"}
-            </button>
-          </div>
-        </div>
+        <Deck label={stations[channel]} spin={spin} start={start} />
       </div>
       <div className="radio-copy" key={channel}>
         <span className="eyebrow">Karan Radio　/　0{channel + 1}</span>
@@ -347,5 +316,51 @@ function Flat() {
         </Link>
       </div>
     </section>
+  );
+}
+
+export function Deck({
+  label,
+  spin,
+  start,
+}: {
+  label: string;
+  spin: boolean;
+  start: (v: boolean) => void;
+}) {
+  const { paused } = useWorld();
+  return (
+    <div className="deck-wrap">
+      <div className="deck" data-running={spin && !paused}>
+        <div className="hardware">
+          <span>KS-07</span>
+          <span>STEREO　◉</span>
+        </div>
+        <button
+          aria-label={spin ? "Stop the platter" : "Spin the platter"}
+          className="platter"
+          onClick={() => start(!spin)}
+        >
+          <span className="groove">
+            <i />
+            <b>KS</b>
+            <small>{label}</small>
+          </span>
+        </button>
+        <div className="arm-pin">
+          <i />
+        </div>
+        <div className="arm" />
+        <div className="slider" />
+        <div className="leds">● ● ●</div>
+        <button
+          aria-label="Toggle record motion"
+          className="platter-power"
+          onClick={() => start(!spin)}
+        >
+          {spin ? "Ⅱ" : "▶"}
+        </button>
+      </div>
+    </div>
   );
 }

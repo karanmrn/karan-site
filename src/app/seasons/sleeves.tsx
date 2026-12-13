@@ -1,6 +1,6 @@
 "use client";
 import { useState, useRef, useEffect, type CSSProperties } from "react";
-import Link from "next/link";
+import { Passage as Link } from "@/components/world/Passage";
 import { chapters } from "@/data/chapters";
 import { Cover } from "@/components/world/Cover";
 import { Narrate, useWorld } from "@/components/world/World";

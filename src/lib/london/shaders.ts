@@ -5,6 +5,7 @@ layout(location=2) in float size;
 uniform vec4 view; // world centre, horizon, scale, vanishing point
 uniform vec2 resolution;
 uniform float orbit;
+uniform float rangeZ;
 uniform float turn;
 uniform float lift;
 uniform vec3 illumination;
@@ -36,9 +37,9 @@ void main(){
  }
  p.x-=view.x;
  p.xz=mat2(cos(orbit),sin(orbit),-sin(orbit),cos(orbit))*p.xz;
- float d=1.-p.z/35.;
+ float d=1.-p.z/rangeZ;
  vec2 projected=p.xy*vec2(resolution.y/resolution.x,1.)*view.z;
- gl_Position=vec4(projected*2.+(view.wy*2.-1.)*d,(d-1.)*.68,d);
+ gl_Position=vec4(projected*2.+(view.wy*2.-1.)*d,.965*d-.065,d);
  gl_PointSize=max(2.,resolution.y*view.z*size/d);
  float haze=smoothstep(0.,86.,-p.z);
  colour=mix(pigment,vec3(.20,.29,.475),haze*.75);
@@ -91,6 +92,7 @@ uniform vec2 resolution;
 uniform vec4 view;
 uniform vec3 sky;
 uniform float weather;
+uniform float rush;
 uniform float xray;
 out vec4 frag;
 float field(vec2 p){return texture(noiseMap,p).r;}
@@ -152,6 +154,12 @@ void main(){
    p.x+=((n-.5)*.064+ripple*.057)*(.18+depth*3.);
  }
  vec4 layer=texture(city,p);
+ // Separate the highlights at the edges during the crossing.
+ if(rush>0.){
+   vec2 delta=(uv-.5)*rush*length(uv-.5)*.022;
+   layer.r=mix(layer.r,texture(city,p+delta).r,.44);
+   layer.b=mix(layer.b,texture(city,p-delta).b,.44);
+ }
  vec3 col=layer.rgb;
  if(layer.a<.999)col+=air(p)*(1.-layer.a);
  if(depth>0.){

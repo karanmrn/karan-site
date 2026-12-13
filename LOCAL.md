@@ -12,6 +12,16 @@ Use Node.js 24 and npm. The archive includes the application, its local assets a
 
 If the preview is already running, open the link directly. For live editing, run `npm run dev -- --hostname 127.0.0.1 --port 3478` and use port 3478. Run `npm run lint` and `npm run typecheck` before building.
 
+## Follow the Thames
+
+Scroll down the [home page](http://127.0.0.1:3480/) to raise Tower Bridge. Follow the river to the pub, the Shard, the London Eye and Westminster. Use the dots to go straight to a stop. The taps, desk screens and turntable work inside the journey. Select Back to the Thames to return to the same stop.
+
+The [newspaper](http://127.0.0.1:3480/#to-x) includes public X posts and replies. I sorted a selection of X search results by the likes shown on 13 December 2026. X search can omit posts. The embedded originals may show newer counts. Open Off duty to see January and June 2020 side by side.
+
+The animation uses native page scrolling. The flight function in `src/lib/london/voyage.ts` sets the camera position. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/components/world/Press.tsx`. The X player loads when the reader approaches Westminster. It needs a network connection.
+
+To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal.
+
 ## Explore
 
 - Open [Seasons](http://127.0.0.1:3480/seasons). Swipe the sleeves or press the arrow keys. Each season has a soundtrack. Select Computer narration to hear the browser read the text. The What if? stories are fiction.

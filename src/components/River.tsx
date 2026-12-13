@@ -4,6 +4,7 @@ import { useWorld } from "./world/World";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { landmarks } from "@/lib/london/city";
+import { bindVoyage, flight } from "@/lib/london/voyage";
 import { createRenderer } from "@/lib/london/renderer";
 
 function destination(path: string) {
@@ -109,6 +110,7 @@ export function River() {
   const [tour, expand] = useState(false);
 
   const [lower, scrolled] = useState(false);
+  const [stop, arrive] = useState(0);
   const [choice, select] = useState<{ key: string; index: number } | null>(
     null,
   );
@@ -118,8 +120,10 @@ export function River() {
       ? 1
       : path === "/after-hours"
         ? 3
-        : destination(path));
-  const key = path + ":" + auto;
+        : path === "/"
+          ? stop
+          : destination(path));
+  const key = path + ":" + auto + ":" + tour;
   const target = choice?.key === key ? choice.index : auto;
   const [active, setActive] = useState([0, 0, 0, 0, 0]);
   const request = useRef({
@@ -133,6 +137,7 @@ export function River() {
     pan: 0,
     tilt: 0,
     scroll: 0,
+    trip: -1,
     wake: () => {},
   });
   useEffect(() => {
@@ -152,6 +157,10 @@ export function River() {
       scroll = 0,
       last = 0,
       delay = 0;
+    let trail: HTMLElement | null = null;
+    let paint: ReturnType<typeof bindVoyage> | undefined;
+    let lastTrip = -2,
+      lastPaused = false;
     let seed = Math.random() * 6.28;
     try {
       const saved = sessionStorage.getItem("london-seed");
@@ -165,7 +174,14 @@ export function River() {
     const effects = [0, 0, 0, 0, 0];
     function draw(now: number) {
       frame = 0;
-      if (!engine || document.hidden) return;
+      if (document.hidden) return;
+      if (trail && (state.trip !== lastTrip || lastPaused !== !state.playing)) {
+        paint?.(Math.max(0, state.trip), !state.playing || !engine);
+        delay = 0;
+        lastTrip = state.trip;
+        lastPaused = !state.playing;
+      }
+      if (!engine) return;
       if (state.playing && now - last < delay) {
         wake();
         return;
@@ -191,12 +207,25 @@ export function River() {
         : 1;
       scene = from + (waypoint - from) * progress ** 2 * (3 - 2 * progress);
       moving = progress < 1;
+      const riding =
+        state.trip > 0 && state.trip < 4.35 && !state.expanded && state.playing;
+      const camera = riding ? flight(state.trip) : undefined;
+      if (camera) {
+        scene = camera.scene;
+        from = scene;
+        progress = 1;
+        waypoint = state.scene;
+      }
       pan = ease(pan, state.pan);
       tilt = ease(tilt, state.tilt);
       zoom = ease(zoom, Number(state.expanded));
       scroll = ease(scroll, state.scroll);
       for (let i = 0; i < effects.length; i++)
         effects[i] = ease(effects[i], state.effects[i]);
+      const lift =
+        camera && state.trip < 0.5
+          ? Math.sin(Math.min(1, state.trip * 2) * Math.PI) ** 2
+          : 0;
       engine.render(
         scene,
         time,
@@ -206,10 +235,11 @@ export function River() {
         zoom,
         small.matches,
         seed,
-        effects,
+        lift ? [Math.max(effects[0], lift), ...effects.slice(1)] : effects,
         state.sky,
         state.wire,
         state.floor,
+        camera,
       );
       delay = moving ? 0 : 31;
       if (state.playing) wake();
@@ -228,7 +258,7 @@ export function River() {
       );
       el.width = Math.max(1, Math.round(w * ratio));
       el.height = Math.max(1, Math.round(h * ratio));
-      wake();
+      update();
     }
     function initialise() {
       try {
@@ -236,12 +266,15 @@ export function River() {
       } catch {
         engine = undefined;
       }
+      lastTrip = -2;
       show(!!engine);
       resize();
     }
     function lost(e: Event) {
       e.preventDefault();
       engine = undefined;
+      lastTrip = -2;
+      wake();
       show(false);
       expand(false);
     }
@@ -256,9 +289,34 @@ export function River() {
       state.pan = e.clientX / innerWidth - 0.5;
       state.tilt = e.clientY / innerHeight - 0.5;
     }
-    let previousLower = false;
+    let previousLower = false,
+      previousStop = -1;
     function update() {
-      const next = scrollY > Math.max(370, innerHeight * 0.52);
+      const route = document.getElementById("voyage");
+      if (route !== trail) {
+        if (!route) {
+          el.parentElement?.style.removeProperty("--arrival");
+          el.parentElement?.style.removeProperty("--travel-fade");
+        }
+        trail = route;
+        paint = route ? bindVoyage(route) : undefined;
+        lastTrip = -2;
+      }
+      const step = route?.querySelector<HTMLElement>("#to-pub")?.offsetTop || 1;
+      state.trip = route ? Math.max(0, scrollY / step) : -1;
+      const next = route
+        ? state.trip >= 4.35
+        : scrollY > Math.max(370, innerHeight * 0.52);
+      if (route) {
+        const stop =
+          state.playing && engine
+            ? flight(state.trip).stop
+            : Math.min(4, Math.round(state.trip));
+        if (previousStop !== stop) {
+          previousStop = stop;
+          arrive(stop);
+        }
+      }
       if (next !== previousLower) {
         previousLower = next;
         scrolled(next);
@@ -275,6 +333,7 @@ export function River() {
     const observer = new ResizeObserver(resize);
     observer.observe(el);
     window.addEventListener("pointermove", pointer);
+    window.addEventListener("voyage", update);
     window.addEventListener("scroll", update, { passive: true });
     document.addEventListener("visibilitychange", wake);
 
@@ -288,6 +347,7 @@ export function River() {
       engine?.dispose();
       observer.disconnect();
       window.removeEventListener("pointermove", pointer);
+      window.removeEventListener("voyage", update);
       window.removeEventListener("scroll", update);
       document.removeEventListener("visibilitychange", wake);
 
@@ -304,6 +364,7 @@ export function River() {
     state.playing = playing;
     state.expanded = tour;
     state.scene = target;
+    window.dispatchEvent(new Event("voyage"));
     state.wake();
     document.getElementById("portfolio")!.inert = tour;
   }, [active, playing, tour, target, sky, wire, floor, path]);
@@ -315,6 +376,15 @@ export function River() {
     if (tour) node.current?.focus({ preventScroll: true });
   }, [tour, target]);
   function step(direction: number) {
+    if (path === "/" && !tour && !lower && (scrollY > 5 || playing)) {
+      const id = ["bridge", "pub", "os", "after-hours", "x"][
+        (stop + direction + 5) % 5
+      ];
+      document
+        .getElementById("to-" + id)
+        ?.scrollIntoView({ behavior: paused ? "instant" : "smooth" });
+      return;
+    }
     const to = (target + direction + landmarks.length) % landmarks.length;
     select({ key, index: to });
     visit(landmarks[to]);
@@ -336,6 +406,7 @@ export function River() {
       data-paused={paused}
       data-wire={wire}
       data-home={path === "/" && !lower}
+      data-ride={path === "/" && stop > 0 && !lower && !tour}
       data-place={station}
       data-live={ready}
       aria-label="London after dark"

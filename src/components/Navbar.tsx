@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { Passage as Link } from "./world/Passage";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Contact, Arrow } from "./Contact";
@@ -14,6 +14,7 @@ const links = [
   ["Writing", "/writing"],
   ["About", "/about"],
   ["PubMaxx Arms", "/pub"],
+  ["On X", "/#to-x"],
 ];
 export function Navbar() {
   const path = usePathname(),
