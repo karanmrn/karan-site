@@ -125,13 +125,6 @@ body:has(dialog[open]) {
 #portfolio .line-map {
   bottom: 5.4vh;
 }
-#portfolio .landing:has(.spatial:not([inert])) .line-map {
-  opacity: 0;
-  visibility: hidden;
-}
-#portfolio .line-map {
-  transition: opacity 0.28s;
-}
 body:has(main.walkspace) #portfolio .masthead {
   position: fixed;
   inset: 0 0 auto;
@@ -312,13 +305,16 @@ body:has(main.walkspace) {
     bottom: 85%;
   }
   #portfolio .river-line {
-    width: 54vw;
+    width: min(46vw, 192px);
   }
   #portfolio .fly {
     font-size: 15px;
   }
   #portfolio .hero-links {
     margin-top: 9px;
+  }
+  .space-caption p {
+    font-size: 13px;
   }
   .space-caption {
     bottom: 10%;
@@ -479,38 +475,14 @@ body:has(.walkspace[data-task="true"]) .river-return {
 body:has(main.walkspace[data-task="true"]) #portfolio .river-return {
   display: none;
 }
-#portfolio .landing:has(.spatial:not([inert])) .line-map {
-  opacity: 1;
-  visibility: visible;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 4.6vh;
-}
-#portfolio .landing:has(.spatial:not([inert])) .river-line {
-  width: clamp(170px, 17vw, 260px);
-}
-#portfolio
-  .landing:has(.spatial:not([inert]))
-  .river-line
-  a[aria-current]
-  span {
-  visibility: hidden;
-}
-#portfolio .landing:has(.spatial:not([inert])) .river-line a:hover span {
-  visibility: visible;
+/* The route stays fixed under the pointer when a room becomes active. */
+@media (min-width: 821px) {
+  #portfolio .spatial .space-caption {
+    bottom: calc(5.4vh + 79px);
+    left: 7.3%;
+  }
 }
 @media (max-width: 820px) {
-  #portfolio .landing:has(.spatial:not([inert])) .line-map {
-    left: 7vw;
-    transform: none;
-    bottom: 3svh;
-  }
-  #portfolio .landing:has(.spatial:not([inert])) .river-line {
-    width: min(44vw, 192px);
-  }
-  .space-caption p {
-    font-size: 13px;
-  }
   #portfolio .activity .lab .list {
     display: grid;
     grid-template-columns: 1fr 1fr;

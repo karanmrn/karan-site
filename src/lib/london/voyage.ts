@@ -4,6 +4,41 @@ export function smooth(a: number, b: number, v: number) {
   const u = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return u * u * (3 - 2 * u);
 }
+// Native scrolling supplies a destination. A critically damped spring samples
+// that destination in units of river legs, with the same timing at 60/120 Hz.
+export function routeMotion() {
+  let velocity = 0,
+    previousTime = 0;
+  return (
+    position: number,
+    target: number,
+    now: number,
+    snap: boolean,
+    touch: boolean,
+  ) => {
+    const dt = Math.min(1 / 30, Math.max(0, (now - previousTime) / 1000));
+    previousTime = now;
+    const distance = target - position;
+    if (snap || Math.abs(distance) < 0.00008) {
+      velocity = 0;
+      return target;
+    }
+    // Drop residual momentum as soon as the user reverses. A long flick
+    // needs faster catch-up than a single wheel notch.
+    if (velocity * distance < 0) velocity = 0;
+    const speed = (touch ? 26 : 18) + Math.min(12, Math.abs(distance) * 12);
+    const decay = Math.exp(-speed * dt);
+    const rate = velocity - speed * distance;
+    const remaining = (distance - rate * dt) * decay;
+    velocity = (velocity - speed * rate * dt) * decay;
+    if (remaining * distance <= 0) {
+      velocity = 0;
+      return target;
+    }
+    return target - remaining;
+  };
+}
+
 export function flight(position: number) {
   const p = Math.min(4, Math.max(0, position));
   const segment = Math.floor(p);
@@ -28,6 +63,8 @@ export function bindVoyage(root: HTMLElement) {
   const river = document.querySelector<HTMLElement>(".river")!;
   const hint = root.querySelector<HTMLElement>(".trace-start")!;
   const position = root.querySelector<SVGPathElement>(".traced")!;
+  const map = root.querySelector<HTMLElement>(".line-map")!;
+  const lastEntry = rooms.map(() => -1);
   let previous = -1;
   return (progress: number, paused: boolean) => {
     const { stop, travel, enter, intro } = flight(progress);
@@ -60,10 +97,13 @@ export function bindVoyage(root: HTMLElement) {
     );
     river.style.setProperty("--travel-fade", String(paused ? 0 : intro));
     hint.style.visibility = progress > 0.23 ? "hidden" : "visible";
-    root.style.setProperty("--out", String(smooth(4.12, 4.32, progress)));
-    root.style.setProperty(
-      "--away",
-      String(paused ? Number(atRest !== 0) : intro),
+    hint.style.opacity = String(paused ? Number(atRest === 0) : 1 - intro);
+    const leaving = smooth(4.12, 4.32, progress);
+    map.style.opacity = String(1 - leaving);
+    if (map.inert !== (leaving === 1)) map.inert = leaving === 1;
+    river.style.setProperty(
+      "--shore",
+      String(paused ? Number(progress >= 4.35) : smooth(4.32, 4.68, progress)),
     );
     panels.forEach((panel, i) => {
       const d = progress - i;
@@ -72,8 +112,9 @@ export function bindVoyage(root: HTMLElement) {
         const value = paused
           ? Number(atRest === i)
           : smooth(-0.255, -0.015, d) * (1 - smooth(0.09, 0.25, d));
-        if (value === 0 && panel.style.visibility === "hidden") return;
-        panel.inert = value < 0.88;
+        if (lastEntry[i] === value) return;
+        lastEntry[i] = value;
+        if (panel.inert !== value < 0.88) panel.inert = value < 0.88;
         panel.style.visibility = value === 0 ? "hidden" : "visible";
         panel.style.opacity = String(smooth(0.02, 0.4, value));
         room.dataset.entry = String(value);
@@ -88,7 +129,7 @@ export function bindVoyage(root: HTMLElement) {
           : smooth(-0.23, -0.052, d) * (1 - smooth(0.115, 0.246, d));
       const hidden = amount < 0.002;
       if (hidden && panel.style.visibility === "hidden") return;
-      panel.inert = amount < 0.37;
+      if (panel.inert !== amount < 0.37) panel.inert = amount < 0.37;
       panel.style.visibility = hidden ? "hidden" : "visible";
       panel.style.opacity = String(amount);
       const z = 1 - amount;

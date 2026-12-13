@@ -183,8 +183,27 @@ export function Walk({
       { rootMargin: "105% 0px" },
     );
     if (tour && marker) observe.observe(marker);
+    // The pub is the first room and pays the shared Three.js startup cost.
+    // Use idle time over the bridge instead of doing it mid-scroll. Keep the
+    // observer for deep links, fast swipes and the remaining rooms.
+    let cancelWarmup: (() => void) | undefined;
+    if (
+      tour &&
+      room === "pub" &&
+      scrollY < innerHeight &&
+      (!location.hash || location.hash === "#to-bridge")
+    ) {
+      if (typeof window.requestIdleCallback === "function") {
+        const id = window.requestIdleCallback(() => void load());
+        cancelWarmup = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(() => void load(), 150);
+        cancelWarmup = () => window.clearTimeout(id);
+      }
+    }
     return () => {
       disposed = true;
+      cancelWarmup?.();
       host.removeEventListener("crossing", update);
       observe.disconnect();
       engine.current?.dispose();

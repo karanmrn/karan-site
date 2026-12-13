@@ -4,7 +4,7 @@ import { useWorld } from "./world/World";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { landmarks } from "@/lib/london/city";
-import { bindVoyage, flight } from "@/lib/london/voyage";
+import { bindVoyage, flight, routeMotion } from "@/lib/london/voyage";
 import { createRenderer } from "@/lib/london/renderer";
 
 function destination(path: string) {
@@ -121,7 +121,7 @@ export function River() {
   );
   const auto =
     override ??
-    ((path === "/" && lower) || path === "/pub"
+    (path === "/pub"
       ? 1
       : path === "/after-hours"
         ? 3
@@ -164,6 +164,10 @@ export function River() {
       delay = 0;
     let trail: HTMLElement | null = null;
     let paint: ReturnType<typeof bindVoyage> | undefined;
+    const advance = routeMotion();
+    const touch = matchMedia("(pointer: coarse)");
+    let destination = -1,
+      leg = 1;
     let lastTrip = -2,
       lastPaused = false;
     let seed = Math.random() * 6.28;
@@ -180,7 +184,21 @@ export function River() {
     function draw(now: number) {
       frame = 0;
       if (document.hidden) return;
+      const snap =
+        !state.playing || !engine || state.expanded || lastTrip === -2;
+      state.trip = advance(state.trip, destination, now, snap, touch.matches);
+      // Keep driving the route even while a room covers the river canvas.
+      // Otherwise the last wheel tick can strand the camera in a doorway.
+      if (state.trip !== destination) wake();
       if (trail && (state.trip !== lastTrip || lastPaused !== !state.playing)) {
+        const stop =
+          !state.playing || !engine
+            ? Math.min(4, Math.round(state.trip))
+            : flight(state.trip).stop;
+        if (stop !== previousStop) {
+          previousStop = stop;
+          arrive(stop);
+        }
         paint?.(Math.max(0, state.trip), !state.playing || !engine);
         delay = 0;
         lastTrip = state.trip;
@@ -226,7 +244,8 @@ export function River() {
         scene = camera.scene;
         from = scene;
         progress = 1;
-        waypoint = state.scene;
+        waypoint = camera.scene;
+        moving = state.trip !== destination;
       }
       pan = ease(pan, state.pan);
       tilt = ease(tilt, state.tilt);
@@ -253,7 +272,7 @@ export function River() {
         state.floor,
         camera,
       );
-      delay = moving ? 0 : 31;
+      delay = moving || state.trip !== destination ? 0 : 31;
       if (state.playing) wake();
     }
     function wake() {
@@ -309,39 +328,47 @@ export function River() {
         if (!route) {
           el.parentElement?.style.removeProperty("--arrival");
           el.parentElement?.style.removeProperty("--travel-fade");
+          el.parentElement?.style.removeProperty("--shore");
         }
+        if (trail) trackSize.unobserve(trail);
         trail = route;
         paint = route ? bindVoyage(route) : undefined;
+        if (trail) trackSize.observe(trail);
+        leg = route?.querySelector<HTMLElement>("#to-pub")?.offsetTop || 1;
         lastTrip = -2;
       }
-      const step = route?.querySelector<HTMLElement>("#to-pub")?.offsetTop || 1;
-      state.trip = route ? Math.max(0, scrollY / step) : -1;
+      const actual = route ? Math.max(0, scrollY / leg) : -1;
+      destination = Math.min(4.68, actual);
       const next = route
-        ? state.trip >= 4.35
+        ? actual >= 4.35
         : scrollY > Math.max(370, innerHeight * 0.52);
-      if (route) {
-        const stop =
-          state.playing && engine
-            ? flight(state.trip).stop
-            : Math.min(4, Math.round(state.trip));
-        if (previousStop !== stop) {
-          previousStop = stop;
-          arrive(stop);
-        }
-      }
       if (next !== previousLower) {
         previousLower = next;
         scrolled(next);
       }
-      state.scroll = state.playing
-        ? Math.min(
-            1,
-            scrollY /
-              Math.max(1, document.documentElement.scrollHeight - innerHeight),
-          )
-        : 0;
+      state.scroll = !state.playing
+        ? 0
+        : route
+          ? Math.min(1, actual / 4.68)
+          : Math.min(
+              1,
+              scrollY /
+                Math.max(
+                  1,
+                  document.documentElement.scrollHeight - innerHeight,
+                ),
+            );
       wake();
     }
+    // Read layout only when the track changes, outside the scroll hot path.
+    const trackSize = new ResizeObserver(() => {
+      const size = trail?.querySelector<HTMLElement>("#to-pub")?.offsetTop || 1;
+      if (size !== leg) {
+        leg = size;
+        lastTrip = -2;
+        update();
+      }
+    });
     const observer = new ResizeObserver(resize);
     observer.observe(el);
     window.addEventListener("pointermove", pointer);
@@ -358,6 +385,7 @@ export function River() {
       cancelAnimationFrame(frame);
       engine?.dispose();
       observer.disconnect();
+      trackSize.disconnect();
       window.removeEventListener("pointermove", pointer);
       window.removeEventListener("voyage", update);
       window.removeEventListener("scroll", update);
@@ -417,7 +445,8 @@ export function River() {
       data-room={room}
       data-paused={paused}
       data-wire={wire}
-      data-home={path === "/" && !lower}
+      data-home={path === "/"}
+      data-lower={lower}
       data-ride={path === "/" && stop > 0 && !lower && !tour}
       data-place={station}
       data-live={ready}

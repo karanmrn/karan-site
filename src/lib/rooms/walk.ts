@@ -137,14 +137,23 @@ export function buildRoom(
     );
     camera.updateProjectionMatrix();
   }
+  let width = 0,
+    height = 0,
+    ratio = 0;
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    engine.setPixelRatio(
-      Math.min(devicePixelRatio, 1.65, Math.sqrt(2150000 / (w * h))),
+    const scale = Math.min(
+      devicePixelRatio,
+      1.65,
+      Math.sqrt(2150000 / (w * h)),
     );
-    engine.setSize(w, h, false);
+    if (w === width && h === height && scale === ratio) return;
+    width = w;
+    height = h;
+    ratio = scale;
+    engine.setDrawingBufferSize(w, h, scale);
     camera.aspect = w / h;
     angles();
     wake();
@@ -411,10 +420,14 @@ export function buildRoom(
   document.addEventListener("close", wake, { signal, capture: true });
   canvas.addEventListener("webglcontextlost", fail, { signal });
   resize();
+  // Compile materials as the room approaches, before the first visible frame.
+  if (tour)
+    void engine.compileAsync(set.scene, camera).catch(() => {
+      /* Normal rendering compiles on demand. */
+    });
   return {
     reset,
     update(amount: number, freeze: boolean, xray: boolean) {
-      if (!active && amount > 0) resize();
       if (amount <= 0 && active) reset();
       active = amount > 0;
       paused = freeze;

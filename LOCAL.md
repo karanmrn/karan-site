@@ -18,9 +18,9 @@ Scroll down the [home page](http://127.0.0.1:3480/) to raise Tower Bridge. Follo
 
 The [newspaper](http://127.0.0.1:3480/#to-x) opens into a separate [X archive](http://127.0.0.1:3480/x). Select a headline to read the original post. Copy the page URL to share a specific selection. I sorted a selection of X search results by the likes shown on 13 December 2026. X search can omit posts. The embedded originals may show newer counts. Open Off duty to see January and June 2020 side by side.
 
-The animation uses native page scrolling. The camera follows the path in `src/lib/london/flight.ts`. The rooms, objects and walking controls live in `src/lib/rooms`. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/data/press.ts`. The X player loads when the reader approaches Westminster. It needs a network connection.
+The animation follows native page scrolling. The camera, doors and map share the smoothed scroll position in `src/lib/london/voyage.ts`. Reduced motion follows each scroll directly. The camera follows the path in `src/lib/london/flight.ts`. The rooms, objects and walking controls live in `src/lib/rooms`. Edit the stops in `src/components/world/Voyage.tsx` and the selections in `src/data/press.ts`. The X player loads when the reader approaches Westminster. It needs a network connection.
 
-To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/river.mjs` in a second terminal. Run `node tests/studio.mjs` to check app switching and the X archive. Run `node tests/navigation.mjs` to check menu timing and project links.
+To run the optional browser test, install Chrome and run `npm install --no-save --package-lock=false playwright-core`. Start the preview on port 3480. Run `node tests/scroll.mjs` in a second terminal to check wheel movement, touch scrolling and reduced motion. Run `node tests/river.mjs` to check the route shortcuts. Run `node tests/studio.mjs` to check app switching and the X archive. Run `node tests/navigation.mjs` to check menu timing and project links.
 
 ## Walk inside
 
