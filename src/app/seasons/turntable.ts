@@ -1,3 +1,4 @@
+import { frameBudget } from "@/lib/motion";
 // One continuous position for all eight covers. The hidden record wraps behind
 // the stack, so fast reversals never send it flying across the front.
 export function turntable(
@@ -6,6 +7,7 @@ export function turntable(
   paused: boolean,
   select: (index: number) => void,
 ) {
+  const budget = frameBudget("seasons");
   const covers = Array.from(
     root.querySelectorAll<HTMLButtonElement>(".sleeve"),
   );
@@ -80,6 +82,7 @@ export function turntable(
     let previous: number | undefined,
       elapsed = 0;
     function tick(now: number) {
+      budget(now, previous !== undefined);
       elapsed += previous === undefined ? 8 : Math.min(25, now - previous);
       previous = now;
       const t = clamp(elapsed / duration);
@@ -171,6 +174,7 @@ export function turntable(
         let last = performance.now();
         function follow(now: number) {
           if (wheelTarget === null) return;
+          budget(now);
           const dt = Math.max(1, Math.min(24, now - last));
           last = now;
           const remaining = wheelTarget - position;

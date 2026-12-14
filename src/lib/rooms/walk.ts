@@ -1,3 +1,4 @@
+import { compactDevice, frameBudget } from "../motion";
 import * as T from "three";
 import { SetDesign, type Room, type Hit } from "./kit";
 import { pub } from "./pub";
@@ -76,9 +77,12 @@ export function buildRoom(
   ) => void,
 ) {
   const set = new SetDesign(room);
+  const budget = frameBudget(room);
+  const compact = compactDevice();
+  let resolution = compact ? 0.78 : 1;
   const engine = new T.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: !compact,
     alpha: false,
     powerPreference: "high-performance",
   });
@@ -155,11 +159,9 @@ export function buildRoom(
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const scale = Math.min(
-      devicePixelRatio,
-      1.65,
-      Math.sqrt(2150000 / (w * h)),
-    );
+    const scale =
+      resolution *
+      Math.min(devicePixelRatio, 1.65, Math.sqrt(2150000 / (w * h)));
     if (w === width && h === height && scale === ratio) return;
     width = w;
     height = h;
@@ -185,6 +187,20 @@ export function buildRoom(
     frame = 0;
     if (!active || document.hidden) return;
     // A long idle interval advances the light, never the first walking step.
+    if (
+      budget(
+        now,
+        !paused &&
+          (entry < 1 ||
+            !!drag ||
+            !!keys.size ||
+            !!path.length ||
+            room === "after-hours"),
+      )
+    ) {
+      resolution = Math.max(0.6, resolution * 0.83);
+      resize();
+    }
     const elapsed = Math.max(0, (now - last) / 1000);
     const dt = Math.min(0.052, elapsed);
     clearTimeout(sleeping);

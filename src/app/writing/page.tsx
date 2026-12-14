@@ -1,15 +1,11 @@
-import type { Metadata } from "next";
+import { sharing } from "@/lib/sharing";
 import Link from "next/link";
 import { Cover } from "@/components/world/Cover";
 import { Badge } from "@/components/Badge";
 
 import { getWritingPosts } from "@/lib/writing";
 
-export const metadata: Metadata = {
-  title: "Writing",
-  description:
-    "Writing notes on data engineering, AI systems, analytics platforms, and experimentation.",
-};
+export const metadata = sharing("writing");
 
 export default async function WritingPage() {
   const posts = await getWritingPosts();

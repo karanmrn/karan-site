@@ -1,3 +1,5 @@
+import { sharing } from "@/lib/sharing";
+export const metadata = sharing("home");
 import { Voyage, FlightLink } from "@/components/world/Voyage";
 
 import { LocalTime } from "@/components/LocalTime";

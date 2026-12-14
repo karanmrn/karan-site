@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { atmosphere } from "@/lib/london/weather";
+import { compactDevice } from "@/lib/motion";
 import { useRoomNews } from "./useRoomNews";
 import { useWorld } from "./World";
 import { usePassage, Passage } from "./Passage";
@@ -214,7 +215,7 @@ export function Walk({
       } else prepare();
     };
     update();
-    if (tour && !started) {
+    if (tour && !started && !compactDevice()) {
       window.addEventListener("scroll", noteScroll, { passive: true });
       timer = window.setTimeout(warm, room === "pub" ? 205 : 570);
     }
@@ -288,7 +289,12 @@ export function Walk({
                 ? "Opening the door…"
                 : view.hint + " · Drag to look around"}
         </p>
-        {news && (
+        {room === "pub" && news && (
+          <small className={status === "offline" ? "room-news" : "sr-only"}>
+            Listed pints · {news.split("\n").join(". ")}
+          </small>
+        )}
+        {room !== "pub" && news && (
           <small className="room-news">
             {room === "os" ? "GitHub" : "Race weekend"} · {news}
           </small>

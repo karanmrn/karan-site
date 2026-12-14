@@ -17,6 +17,7 @@
     "next-mdx-remote": "6.0.0",
     "react": "19.2.9",
     "react-dom": "19.2.9",
+    "sharp": "0.35.6",
     "three": "0.180.0"
   },
   "devDependencies": {
@@ -26,6 +27,7 @@
     "@types/three": "0.180.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
+    "playwright-core": "1.66.0",
     "tailwindcss": "4.3.0",
     "typescript": "6.0.3"
   }

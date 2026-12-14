@@ -2,7 +2,7 @@ import type { atmosphere } from "./weather";
 import { sample } from "./flight";
 import { smooth, workView } from "./voyage";
 import type { flight } from "./voyage";
-import { buildCity, wheel, spacing } from "./city";
+import { projectQuay, buildCity, wheel, spacing } from "./city";
 import { leaves } from "./bridge";
 import { City, random } from "./geometry";
 import { worldVertex, worldFragment, screenVertex, finish } from "./shaders";
@@ -190,6 +190,8 @@ export function createRenderer(el: HTMLCanvasElement) {
   const hull = makeBatch(boat.triangles),
     cabin = makeBatch(boat.lamps, true);
   const hands = makeBatch([]);
+  const quay = makeBatch([]);
+  let nextQuay: number[] | undefined;
   let lastMinute = -1,
     handMinute = -1,
     londonHour = 0,
@@ -275,6 +277,9 @@ export function createRenderer(el: HTMLCanvasElement) {
   let width = 0,
     height = 0;
   return {
+    projects(names: string[]) {
+      nextQuay = projectQuay(names);
+    },
     render(
       scene: number,
       time: number,
@@ -398,6 +403,10 @@ export function createRenderer(el: HTMLCanvasElement) {
       gl.uniform1f(w.xray, wire ? 1 : 0);
       gl.uniform1f(w.turn, 0);
       shapes(gl.TRIANGLES);
+      if (scene > 2 && scene < 4) {
+        quay(gl.TRIANGLES, nextQuay);
+        nextQuay = undefined;
+      }
       lines(gl.LINES);
       if (scene < 1) {
         gl.uniform1f(w.bridgeOpen, effects[0]);

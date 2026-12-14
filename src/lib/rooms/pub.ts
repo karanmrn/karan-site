@@ -1,4 +1,5 @@
 import { SetDesign, brass, oak } from "./kit";
+import { display } from "./interior";
 import { pot, lamp } from "./shell";
 const half = Math.PI / 2;
 export function pub(s: SetDesign) {
@@ -83,6 +84,9 @@ export function pub(s: SetDesign) {
   s.cylinder(0, 0.21, -1.36, 0.03, 7.86, brass, s.gloss, 0, half);
   s.block(0, -2, 8.12, 1.15);
   for (const x of [-3.44, -1.86, 1.86, 3.44]) stool(x, -0.89);
+  // Fit the listings into the three centre panels without covering the pump.
+  display(s, 0.605, -1.549, 2.98, 0.744);
+  s.hit("Pint prices · Pubmaxxing", "pubmaxxing", 0, 0.605, -1.53, 2.98, 0.744);
   // A single oversized brass pump badge, using the three polygons in mark-mono.svg.
   s.cylinder(0, 1.29, -1.73, 0.28, 0.21, brass, s.gloss);
   s.cylinder(0, 1.58, -1.73, 0.105, 0.65, brass, s.gloss);

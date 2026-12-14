@@ -2,7 +2,7 @@
 import { Walk } from "@/components/world/Walk";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useSearchParams } from "next/navigation";
 import { music, spotifyProfile } from "@/data/music";
 import { chapters } from "@/data/chapters";
@@ -42,6 +42,46 @@ export function After() {
     </Walk>
   );
 }
+function NowPlaying() {
+  const [song, show] = useState<{
+    title: string;
+    artist: string;
+    id: string;
+  } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function read() {
+      if (document.hidden) return;
+      try {
+        const response = await fetch("/api/now-playing", {
+          signal: controller.signal,
+          priority: "low",
+        });
+        show(response.status === 200 ? await response.json() : null);
+      } catch {
+        if (!controller.signal.aborted) show(null);
+      }
+    }
+    void read();
+    const timer = setInterval(read, 45000);
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      clearInterval(timer);
+      controller.abort();
+      document.removeEventListener("visibilitychange", read);
+    };
+  }, []);
+  return song ? (
+    <a
+      className="profile-link"
+      href={"https://open.spotify.com/track/" + song.id}
+      target="_blank"
+      rel="noreferrer"
+    >
+      Karan is listening to {song.title} · {song.artist} on Spotify ↗
+    </a>
+  ) : null;
+}
 function Radio() {
   const { track, radio, sound } = useWorld();
   const [channel, tune] = useState(
@@ -50,8 +90,24 @@ function Radio() {
       lists.findIndex((l) => l.includes(track)),
     ),
   );
+  const [initialTrack] = useState(track);
   const [song, pick] = useState(track < 0 ? 1 : track);
   const [spin, start] = useState(true);
+  useEffect(() => {
+    if (initialTrack >= 0) return;
+    const id = requestAnimationFrame(() => {
+      try {
+        const previous = Number(localStorage.getItem("szn:vinyl"));
+        const next =
+          Number.isInteger(previous) && previous > 0 && previous < music.length
+            ? (previous % (music.length - 1)) + 1
+            : 1;
+        pick(next);
+        localStorage.setItem("szn:vinyl", String(next));
+      } catch {}
+    });
+    return () => cancelAnimationFrame(id);
+  }, [initialTrack]);
   function ambience() {
     sound.setVolume(sound.volume ? 0 : 0.39);
   }
@@ -74,7 +130,14 @@ function Radio() {
   return (
     <section
       className="radio-room"
-      style={{ "--tone": colours[channel] } as CSSProperties}
+      style={
+        {
+          "--tone":
+            channel === 0
+              ? chapters[(song - 1 + chapters.length) % chapters.length].tint
+              : colours[channel],
+        } as CSSProperties
+      }
     >
       <div className="player-panel">
         <div className="station-list">
@@ -97,12 +160,16 @@ function Radio() {
       <div className="radio-copy" key={channel}>
         <span className="eyebrow">Karan Radio　/　0{channel + 1}</span>
         <h2>{stations[channel]}</h2>
+        {channel === 0 && <NowPlaying />}
         {channel < 2 ? (
           <>
             <p>
               {channel === 1
                 ? "My London playlist. One for the train, the walk to the pub and the long way home."
-                : "Eight picks from my Liked Songs on Spotify."}
+                : "On the turntable · " +
+                  current.name +
+                  " by " +
+                  current.artist}
             </p>
             {lists[channel].length > 1 && (
               <div className="tracks-list">

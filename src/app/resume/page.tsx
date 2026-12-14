@@ -1,3 +1,4 @@
+import { sharing } from "@/lib/sharing";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { Contact, Arrow } from "@/components/Contact";
@@ -5,7 +6,7 @@ import { projects } from "@/data/projects";
 import { companySystems } from "@/data/work";
 import styles from "./career.module.css";
 
-export const metadata = { title: "Experience", description: site.description };
+export const metadata = sharing("resume");
 
 export default function Experience() {
   return (
@@ -24,7 +25,10 @@ export default function Experience() {
         >
           Pubmaxxing
         </a>
-        .
+        .{" "}
+        <a className="cv-copy" href="/Karan-Manoharan-CV.pdf" download>
+          Download CV (PDF)
+        </a>
       </p>
       <div className="options">
         <Contact className="primary-link">

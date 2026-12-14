@@ -1,3 +1,4 @@
+import { sharing } from "@/lib/sharing";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,10 +29,7 @@ export async function generateMetadata({
   try {
     const post = await getWritingPost(slug);
 
-    return {
-      title: post.title,
-      description: post.summary,
-    };
+    return sharing("writing", { ...post, slug });
   } catch {
     return {};
   }

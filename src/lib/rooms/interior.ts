@@ -217,7 +217,34 @@ export function display(
     last = text;
     const h = canvas.height;
     c.clearRect(0, 0, 960, h);
-    if (text) {
+    if (text && s.room === "pub") {
+      c.fillStyle = "#102d26";
+      c.fillRect(0, 0, 960, h);
+      c.strokeStyle = "#d4b780";
+      c.lineWidth = 4;
+      c.strokeRect(6, 6, 948, h - 12);
+      c.textBaseline = "middle";
+      c.font = "bold 30px monospace";
+      c.fillStyle = "#f6c885";
+      c.fillText("PINTS   /   LONDON", 34, 36);
+      c.fillText("PUBMAXXING", 735, 36);
+      text.split("\n").forEach((row, i) => {
+        const [pub, drink, price] = row.split(" · ");
+        const y = 88 + 54 * i;
+        c.textAlign = "left";
+        c.font = "bold 44px Georgia";
+        c.fillStyle = "#fff7dc";
+        c.fillText(pub, 34, y, 505);
+        c.fillStyle = "#c4dfc6";
+        c.font = "34px Arial";
+        c.fillText(drink, 560, y, 185);
+        c.fillStyle = "#ffc875";
+        c.textAlign = "right";
+        c.font = "bold 46px monospace";
+        c.fillText(price, 926, y, 160);
+      });
+      c.textAlign = "left";
+    } else if (text) {
       c.fillStyle = race ? "#160910" : "#101524";
       c.fillRect(0, 0, 960, h);
       c.fillStyle = race ? "#ff284d" : "#7ef7c3";

@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import { sharing } from "@/lib/sharing";
 import { CertificationCard } from "@/components/CertificationCard";
 import { Container } from "@/components/Container";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -8,16 +8,7 @@ import {
   featuredCertifications,
 } from "@/data/certifications";
 
-export const metadata: Metadata = {
-  title: "Certifications",
-  description:
-    "Karan Manoharan's certifications across dbt, SQL, Snowflake, Spark, Azure, AWS, Python, BI, and platform engineering.",
-  openGraph: {
-    title: "Certifications | Karan Manoharan",
-    description:
-      "Credentials across dbt, SQL, Snowflake, Spark, Azure, AWS, Python, BI, and platform engineering.",
-  },
-};
+export const metadata = sharing("certifications");
 
 const issuerCount = new Set(
   certifications.map((cert) =>

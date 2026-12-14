@@ -133,15 +133,24 @@ function Terminal({ launch }: { launch: Launch }) {
             projects: "/projects",
             night: "/after-hours?mode=garage",
             pubmaxxing: "/pub",
-            evie: "/projects",
-            kstack: "/projects",
+            evie: "/projects#evie",
+            kstack: "/projects#kstack",
+            "box box": "/after-hours?mode=garage",
+            "44": "/x",
+            "side b": "/seasons#8",
+            "cd ..": "/",
+            pint: "/pub",
             spotify: "/after-hours?mode=radio",
             firstmate: "https://github.com/kunchenguid/firstmate/pull/8217",
           };
           const output: Record<string, string> = {
             whoami: "Karan Manoharan · Senior AI Engineer / Pubmaxxing founder",
+            "nvidia-smi":
+              "Studio inventory · 4 × NVIDIA DGX Spark. Try models.",
+            models: "LM Studio on Mac · Qwen 4, Qwen 3.8, Gemma 4",
+            pwd: "London / The Shard / Karan OS",
             ls: "Pubmaxxing   Evie   kstack   Firstmate   Spotify",
-            help: "lab  map  graph  print  desk  projects  ls  whoami  firstmate  night  clear",
+            help: "lab  map  graph  print  desk  projects  models  ls  whoami  firstmate  night  clear",
           };
           if (Object.hasOwn(links, cmd)) open(links[cmd]);
           run(

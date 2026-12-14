@@ -3,9 +3,10 @@ import { activity } from "@/data/studio";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useWorld } from "@/components/world/World";
-import repos from "@/data/repositories.json";
+import snapshot from "@/data/repositories.json";
 import { site } from "@/lib/site";
 import { remember } from "@/components/Contact";
+import { useStations } from "@/components/world/useStations";
 const lines = [
   [
     "Agents",
@@ -54,22 +55,58 @@ const lines = [
   ],
 ];
 export function ArchiveMap() {
+  const repos = useStations();
+  const [since, compare] = useState(0);
+  useEffect(() => {
+    if (repos === snapshot) return;
+    const clear = () => compare(0);
+    const id = requestAnimationFrame(() => {
+      try {
+        compare(Number(localStorage.getItem("szn:underground")) || 0);
+        localStorage.setItem("szn:underground", String(Date.now()));
+      } catch {}
+    });
+    window.addEventListener("clear-trail", clear);
+    return () => {
+      cancelAnimationFrame(id);
+      window.removeEventListener("clear-trail", clear);
+    };
+  }, [repos]);
+  const changes = repos.filter(
+    (r) => !r.fork && r.pushed && Date.parse(r.pushed) > since,
+  );
+  const network = [
+    [
+      "Riverside",
+      "#f6a06e",
+      ...repos
+        .filter((r) => !r.fork)
+        .slice(0, 6)
+        .map((r) => r.name),
+    ],
+    ...lines,
+  ];
   const [pick, select] = useState("Evie");
   const [search, query] = useState("");
   const results = repos.filter((r) =>
     r.name.toLowerCase().includes(search.trim().toLowerCase()),
   );
-  const repo = repos.find((r) => r.name === pick)!;
+  const repo = repos.find((r) => r.name === pick) ?? repos[0];
   return (
     <div className="transit">
       <div className="section-row">
         <h2>GitHub Underground</h2>
-        <Link className="textlink" href="/projects">
+        <Link className="textlink" href={site.github + "?tab=repositories"}>
           All {repos.length} repositories ↗
         </Link>
       </div>
       <p>
-        Pick a station. Double rings connect projects on more than one line.
+        {since && changes.length
+          ? changes.length +
+            (changes.length === 1 ? " project updated" : " projects updated") +
+            " since your last visit. "
+          : ""}
+        Riverside shows my six latest projects by the London Eye.
       </p>
       <input
         className="field"
@@ -100,34 +137,41 @@ export function ArchiveMap() {
         </div>
       ) : (
         <div className="tracks">
-          {lines.map(([area, c, ...names]) => (
-            <div key={area} style={{ "--route": c } as React.CSSProperties}>
+          {network.map(([area, c, ...names]) => (
+            <div
+              key={area}
+              style={
+                { "--route": c, "--count": names.length } as React.CSSProperties
+              }
+            >
               <b>{area}</b>
-              {names.map((name) => (
-                <button
-                  key={name}
-                  onClick={() => {
-                    select(name);
-                    remember(name);
-                  }}
-                  aria-pressed={name === pick}
-                >
-                  <i
-                    className={
-                      lines.filter((l) => l.includes(name)).length > 1
-                        ? "junction"
-                        : ""
-                    }
-                  />
-                  {name
-                    .replace(
-                      "Kafka-Real-Time-Stock-Market-Project",
-                      "Kafka stocks",
-                    )
-                    .replace("Azure-Databricks-Project", "Azure")
-                    .replace("mac-studio-setup", "Mac Studio")}
-                </button>
-              ))}
+              {names
+                .filter((name) => repos.some((r) => r.name === name))
+                .map((name) => (
+                  <button
+                    key={name}
+                    onClick={() => {
+                      select(name);
+                      remember(name);
+                    }}
+                    aria-pressed={name === repo.name}
+                  >
+                    <i
+                      className={
+                        network.filter((l) => l.includes(name)).length > 1
+                          ? "junction"
+                          : ""
+                      }
+                    />
+                    {name
+                      .replace(
+                        "Kafka-Real-Time-Stock-Market-Project",
+                        "Kafka stocks",
+                      )
+                      .replace("Azure-Databricks-Project", "Azure")
+                      .replace("mac-studio-setup", "Mac Studio")}
+                  </button>
+                ))}
             </div>
           ))}
         </div>
@@ -235,13 +279,13 @@ export function Fingerprint() {
     [yaw, turn] = useState(0);
   const { paused } = useWorld(),
     node = useRef<HTMLCanvasElement>(null);
-  const group = repos.filter((r) => r.year <= year);
+  const group = snapshot.filter((r) => r.year <= year);
   const commits = activity[year - 2018];
   useEffect(() => {
     const canvas = node.current!,
       ctx = canvas.getContext("2d")!;
     const spin = performance.now();
-    const count = repos.filter((r) => r.year <= year);
+    const count = snapshot.filter((r) => r.year <= year);
     let raf = 0,
       last = 0;
     const draw = (t: number) => {

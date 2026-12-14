@@ -1,6 +1,7 @@
+import { sharing } from "@/lib/sharing";
 import { Suspense } from "react";
 import { After } from "./radio";
-export const metadata = { title: "After Hours" };
+export const metadata = sharing("after-hours");
 export default function Page() {
   return (
     <Suspense

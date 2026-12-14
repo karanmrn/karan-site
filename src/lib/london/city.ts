@@ -338,3 +338,37 @@ export function buildCity() {
   g.block(0, 5.58, 0, 0.6, 0.4, 1.65, ivory);
   return g;
 }
+
+// Recent original repositories get a building either side of the Eye.
+// A stable roof profile identifies each project as the list changes.
+export function projectQuay(names: string[]) {
+  const g = new City();
+  names.slice(0, 6).forEach((name, i) => {
+    let hash = 17;
+    for (const ch of name)
+      hash = (Math.imul(hash, 31) + ch.charCodeAt(0)) >>> 0;
+    const floors = 5 + (hash % 9);
+    const accent = [0xffbb72, 0xaffad4, 0xa0d6ff, 0xc6aaff][(hash >>> 6) % 4];
+    const height = floors * 0.48;
+    g.move(
+      spacing * 3 + (i % 2 ? -1 : 1) * (8 + Math.floor(i / 2) * 2.75),
+      0.75,
+      -6.6,
+      i % 2 ? 0.18 : -0.18,
+    );
+    g.block(0, 0, 0, 2.34, height, 2, 0x223257);
+    g.block(0, height, 0, 2.38, 0.07, 2.05, accent);
+    g.block(0, height + 0.07, 0, 1.55, 0.37, 1.3, 0x27344f, 0.75);
+    for (let row = 0; row < floors; row++)
+      for (let k = 0; k < 5; k++)
+        g.panel(
+          k * 0.42 - 0.84,
+          0.13 + row * 0.48,
+          1.01,
+          0.25,
+          0.22,
+          (hash >> ((row * 5 + k) % 31)) & 1 ? accent : 0x40516f,
+        );
+  });
+  return g.triangles;
+}

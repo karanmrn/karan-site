@@ -1,6 +1,7 @@
+import { sharing } from "@/lib/sharing";
 import { Suspense } from "react";
 import { Desktop } from "./desktop";
-export const metadata = { title: "Karan OS" };
+export const metadata = sharing("os");
 export default function OS() {
   return (
     <Suspense

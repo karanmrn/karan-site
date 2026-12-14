@@ -205,6 +205,7 @@ export function Seasons() {
       </div>
       <section className="chapter" aria-live="polite">
         <div>
+          {!alternate && current < 5 && <Postmark index={current} />}
           <span className="eyebrow season-lines">
             <Lines current={current} alternate={alternate} field="year" />
           </span>
@@ -244,5 +245,52 @@ export function Seasons() {
         </div>
       </section>
     </main>
+  );
+}
+
+// Small edition marks sit outside the moving record stack.
+const marks = [
+  [
+    "MAA",
+    "M15 50q6 -4 12 0t12 0t12 0t12 0t12 0M24 45q-5 -14 6 -20m-12 1q11 -8 19 2m-18 8q7 -13 17 -14M49 43l11 -17v17zM45 45h24",
+  ],
+  [
+    "DEL",
+    "M20 49h49M27 49V31h36v18M25 30h40v-5H25zM29 25v-5h32v5M38 49V38q7 -13 14 0v11",
+  ],
+  [
+    "MAA",
+    "M16 49h57M24 49l4 -24h11l4 24M25 25h17l-8 -8zM27 34h13M26 42h14M49 44q6 -4 12 0t12 0M53 24h14m-7 -7v14",
+  ],
+  [
+    "CWL",
+    "M18 50V27h6v5h6V22h6v6h6v-6h6v6h6v-6h6v10h6v-5h6v23zM37 50V40q8 -12 16 0v10M19 35h52",
+  ],
+  [
+    "LON",
+    "M12 49h66M14 43q9 -2 12 -13m0 19V26l4 -7 4 7v23m22 0V26l4 -7 4 7v23m0 -19q3 11 12 13M34 28h22M34 41h22M24 32h12m18 0h12",
+  ],
+];
+function Postmark({ index }: { index: number }) {
+  const [code, path] = marks[index];
+  return (
+    <svg className="stamp" viewBox="0 0 90 90" aria-hidden="true">
+      <g stroke="currentColor" fill="none" strokeWidth="1.6">
+        <circle cx="45" cy="45" r="42" strokeDasharray="3 2" />
+        <circle cx="45" cy="45" r="38" />
+        <path d={path} />
+      </g>
+      <text
+        x="45"
+        y="70"
+        textAnchor="middle"
+        fontFamily="monospace"
+        fontSize="16"
+        letterSpacing="3"
+        fill="currentColor"
+      >
+        {code}
+      </text>
+    </svg>
   );
 }

@@ -32,27 +32,6 @@ export const metadata: Metadata = {
     template: `%s | ${site.name}`,
   },
   description: site.description,
-  openGraph: {
-    title: `${site.name} - Senior AI Engineer and founder of Pubmaxxing`,
-    description: site.description,
-    url: site.url,
-    siteName: site.name,
-    type: "website",
-    images: [
-      {
-        url: "/og",
-        width: 1200,
-        height: 630,
-        alt: "Karan Manoharan | Senior AI Engineer and founder of Pubmaxxing",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} - Senior AI Engineer and founder of Pubmaxxing`,
-    description: site.description,
-    images: ["/og"],
-  },
   icons: {
     icon: "/icon.svg",
   },

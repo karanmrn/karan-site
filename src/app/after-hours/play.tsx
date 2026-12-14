@@ -1,5 +1,44 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+function Calendar() {
+  const [races, set] = useState<
+    { name: string; start: string; past: boolean }[]
+  >([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/weekend?calendar", {
+      signal: controller.signal,
+      priority: "low",
+    })
+      .then(async (res) => {
+        if (res.status === 200) set(await res.json());
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+  if (!races.length) return null;
+  return (
+    <section className="race-dates">
+      <small>{races[0].past ? "Last races" : "Next races"} · London time</small>
+      <ol>
+        {races.map((r) => (
+          <li key={r.start}>
+            {r.name}
+            <time dateTime={r.start}>
+              {new Date(r.start).toLocaleString("en-GB", {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Europe/London",
+              })}
+            </time>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
 export function Race() {
   const [lap, change] = useState(5),
     [rain, forecast] = useState(7);
@@ -65,6 +104,7 @@ export function Race() {
           ))}
         </div>
         <p>Lap times · Orange slicks / Mint intermediates</p>
+        <Calendar />
       </div>
     </div>
   );
