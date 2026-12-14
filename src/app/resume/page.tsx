@@ -25,10 +25,7 @@ export default function Experience() {
         >
           Pubmaxxing
         </a>
-        .{" "}
-        <a className="cv-copy" href="/Karan-Manoharan-CV.pdf" download>
-          Download CV (PDF)
-        </a>
+        .
       </p>
       <div className="options">
         <Contact className="primary-link">
