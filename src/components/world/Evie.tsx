@@ -28,6 +28,11 @@ export function Evie({ close }: { close: () => void }) {
                 ? 0
                 : 2,
       );
+    // Keep visitor questions in the browser on public deployments.
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname)) {
+      set("From the portfolio");
+      return;
+    }
     set("Thinking locally…");
     try {
       const data = await fetch("/api/evie", {
@@ -52,8 +57,8 @@ export function Evie({ close }: { close: () => void }) {
       <i className="orb" />
       <h2>Ask Evie</h2>
       <p>
-        Explore Karan’s work with a local guide. Answers run on the portfolio
-        host, using public profile notes.
+        Ask about Karan’s work, projects or music. Evie uses Karan’s public
+        profile notes.
       </p>
       <div className="options">
         {[
