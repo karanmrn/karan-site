@@ -75,7 +75,7 @@ The existing home link offers to resume the last saved room, page or river stop.
 
 ## Portfolio maintenance
 
-Run `node scripts/cv.mjs` after you change the public CV. This creates the one-page PDF in Chrome. Review the result before committing it. The original LinkedIn export stays private.
+Use the CV supplied by Karan for the download on the Experience page. Check the contact details and embedded links before publishing a replacement. Do not generate a CV from the website copy.
 
 The three prices on the bar come from the public Pubmaxxing homepage. If its markup changes, the board clears. The six most recently pushed original public repositories determine the buildings near the London Eye. GitHub Underground uses the same list for Riverside. The return visit count records pushes since the last map visit in this browser.
 

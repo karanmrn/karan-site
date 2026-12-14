@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const origin = "http://127.0.0.1:" + (process.env.PORT || 3480);
@@ -43,13 +45,27 @@ try {
     }),
   );
   await p.route("**/api/now-playing", (r) => r.fulfill({ status: 204 }));
+  await p.goto(origin);
+  await p
+    .getByText("First principles, full AI psychosis.", { exact: true })
+    .waitFor();
   await p.goto(origin + "/pub");
   await p
     .getByText(/Listed pints.*Test tavern.*£4.50/)
     .waitFor({ state: "attached" });
   await p.goto(origin + "/resume");
-  const cv = await p.request.get(origin + "/Karan-Manoharan-CV.pdf");
-  assert.equal((await cv.body()).subarray(0, 5).toString(), "%PDF-");
+  const [download] = await Promise.all([
+    p.waitForEvent("download"),
+    p.getByRole("link", { name: "Download CV (PDF)" }).click(),
+  ]);
+  assert.equal(download.suggestedFilename(), "Karan-Manoharan-CV.pdf");
+  const cv = await readFile(await download.path());
+  assert.equal(cv.subarray(0, 5).toString(), "%PDF-");
+  // A generated summary can also be a valid PDF. Pin the reviewed attachment.
+  assert.equal(
+    createHash("sha256").update(cv).digest("hex"),
+    "ff4c7d37f6c502b881aeccec205ff6500397ff004764ccc06284271f348588c4",
+  );
   await p.getByRole("link", { name: /Early projects/ }).click();
   const heading = p.getByRole("heading", { name: "Early projects" });
   await heading.waitFor();
