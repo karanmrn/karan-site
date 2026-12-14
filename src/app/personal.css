@@ -650,10 +650,9 @@
   .intro h1 em {
     animation-delay: 65ms;
   }
-  #portfolio main:not(.landing) h1 {
+  #portfolio main:not(.landing, .records) h1 {
     animation: title-in 220ms cubic-bezier(0.19, 0.75, 0.18, 1) backwards;
   }
-  .chapter p,
   .project-name,
   .directory[open] nav a {
     animation: title-in 160ms ease-out backwards;
@@ -831,5 +830,63 @@ body:has(#voyage)
     white-space: nowrap;
     display: block;
     line-height: 1.5;
+  }
+}
+
+/* Each outgoing story fades away before the next becomes fully legible. */
+.chapter .season-lines {
+  display: grid;
+  align-items: start;
+}
+.season-lines > span {
+  grid-area: 1/1;
+}
+.season-lines > span[aria-hidden="true"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.chapter .primary-link .season-lines {
+  text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .river:not([data-paused="true"]) ~ #portfolio .records {
+    & .season-lines > span {
+      transition:
+        opacity 185ms 105ms ease-out,
+        transform 245ms 95ms cubic-bezier(0.17, 0.71, 0.3, 1),
+        visibility 0s 100ms;
+    }
+    & .season-lines > span[aria-hidden="true"] {
+      transform: translate3d(0, 5px, 0);
+      transition:
+        opacity 110ms ease-in,
+        visibility 0s 110ms,
+        transform 0s 110ms;
+    }
+    & .selector .tick,
+    & .eyebrow {
+      transition:
+        color 230ms ease,
+        border-color 230ms ease;
+    }
+  }
+}
+
+@media (max-width: 820px) {
+  #portfolio .chapter h1.season-lines {
+    align-items: center;
+    font-size: min(44px, 10.6vw);
+  }
+  .chapter h1 [data-long] {
+    font-size: min(44px, 9vw);
+    letter-spacing: -0.035em;
+  }
+  #portfolio .chapter p.season-lines {
+    align-items: center;
+    line-height: 1.43;
+  }
+  #portfolio .chapter .options {
+    margin-top: 14px;
   }
 }

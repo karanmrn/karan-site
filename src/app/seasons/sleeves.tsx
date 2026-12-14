@@ -14,6 +14,42 @@ import { Cover } from "@/components/world/Cover";
 import { Narrate, useWorld } from "@/components/world/World";
 import { Arrow } from "@/components/Contact";
 
+// Shared grid cells reserve the tallest story at the current reading width.
+// Only the active text is exposed to assistive technology.
+function Lines({
+  current,
+  alternate,
+  field,
+}: {
+  current: number;
+  alternate: boolean;
+  field: "subtitle" | "story" | "action" | "year";
+}) {
+  return (
+    <>
+      {chapters.map((item, i) => (
+        <span
+          key={item.name}
+          data-long={
+            field === "subtitle" && item.subtitle.length > 23 ? true : undefined
+          }
+          aria-hidden={alternate || i !== current}
+        >
+          {item[field]}
+        </span>
+      ))}
+      {alternate && (
+        <span aria-hidden={false}>
+          {field === "subtitle"
+            ? "What if?"
+            : field === "year"
+              ? "Imagined timeline"
+              : chapters[current].alternate}
+        </span>
+      )}
+    </>
+  );
+}
 export function Seasons() {
   const [current, set] = useState(0),
     [alternate, flip] = useState(false);
@@ -169,16 +205,22 @@ export function Seasons() {
       </div>
       <section className="chapter" aria-live="polite">
         <div>
-          <span className="eyebrow">
-            {alternate ? "Imagined timeline" : c.year}
+          <span className="eyebrow season-lines">
+            <Lines current={current} alternate={alternate} field="year" />
           </span>
-          <h1 key={current}>{alternate ? "What if?" : c.subtitle}</h1>
+          <h1 className="season-lines">
+            <Lines current={current} alternate={alternate} field="subtitle" />
+          </h1>
         </div>
         <div>
-          <p key={current}>{alternate ? c.alternate : c.story}</p>
+          <p className="season-lines">
+            <Lines current={current} alternate={alternate} field="story" />
+          </p>
           <div className="options">
             <Link className="primary-link" href={c.link}>
-              {c.action}
+              <span className="season-lines">
+                <Lines current={current} alternate={false} field="action" />
+              </span>
               <Arrow />
             </Link>
             <button className="chip" onClick={() => radio(c.track)}>

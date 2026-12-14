@@ -30,7 +30,7 @@ Select the X on the pump or the Pubmaxxing title to open the live site in anothe
 
 ## Explore
 
-- Open [Seasons](http://127.0.0.1:3480/seasons). Drag the covers, swipe horizontally on a trackpad or press the arrow keys. Each of the eight seasons has a soundtrack. The Everest sleeve links to the Chennai role in Experience. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
+- Open [Seasons](http://127.0.0.1:3480/seasons). Drag a cover, swipe horizontally, roll the mouse wheel over a record or use the arrow keys. Scroll outside the artwork to move down the page. Each of the eight seasons has a soundtrack. The Everest sleeve links to the Chennai role in Experience. Select Computer narration to hear the browser read the text. The What if? stories are fiction.
 - Select the MacBook Pro or one of the four NVIDIA DGX Spark units in [Karan OS](http://127.0.0.1:3480/os) to see local models. Press Command K or Control K to search projects, apps, repositories and songs. Try “met Lewis” for the Formula 1 post.
 - In [After Hours](http://127.0.0.1:3480/after-hours), select the Karan Radio sign or the turntable. [Favourites](http://127.0.0.1:3480/after-hours?mode=radio) contains eight tracks from Liked Songs. Choose a song to open Spotify. LondonMaxxing opens the playlist. The car opens the racing strategy game. The helmet on the right links to Karan’s post about meeting Lewis Hamilton. Press play inside the embed. Spotify controls availability and preview length. The turntable switch controls the animation. Thames FM makes its own ambient sound.
 - Open [Pit wall](http://127.0.0.1:3480/after-hours?mode=garage) to play the F1 tyre strategy game.
@@ -63,7 +63,7 @@ The browser requests `/api/weather` after the first paint and refreshes about ev
 
 [Open-Meteo](https://open-meteo.com/en/docs) supplies modelled current conditions under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The artwork interprets these values. The local preview uses the free non-commercial API. Check the [usage terms](https://open-meteo.com/en/terms) before commercial use.
 
-Run `node tests/weather.mjs` and `node tests/seasons.mjs` against the local preview for weather fallback, manual presets, scrubbing, rapid reversal and reduced motion.
+Run `node tests/weather.mjs`, `node tests/seasons.mjs` and `node tests/season-motion.mjs` against the local preview for weather fallback, manual presets, scrubbing, rapid reversal and reduced motion.
 
 ## The rooms and their sound
 

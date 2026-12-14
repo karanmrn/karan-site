@@ -531,12 +531,19 @@ body:has(.records) {
   top: 50%;
   left: 50%;
   --step: 73%;
+  --spread: 14%;
+  --fan: 0;
   transform: translate3d(
-      calc(-50% + var(--off) * var(--step) - var(--centre) * 5%),
+      calc(
+        -50% + var(--off) * var(--step) + var(--fan) * var(--spread) -
+          var(--centre) * 5%
+      ),
       calc(-48% - var(--centre) * 2%),
       calc(var(--depth) * -185px)
     )
-    rotateY(calc(var(--off) * -31deg - var(--centre) * 8deg))
+    rotateY(
+      calc(var(--off) * -31deg - var(--fan) * 11deg - var(--centre) * 8deg)
+    )
     rotateZ(calc(var(--centre) * -3deg));
   cursor: grab;
   will-change: transform;
@@ -574,8 +581,8 @@ body:has(.records) {
   top: 2%;
   left: 2%;
   border-radius: 50%;
-  transform: translateX(calc(var(--centre) * 25%))
-    rotate(calc(var(--centre) * 58deg));
+  transform: translateX(calc(var(--disc, var(--centre)) * 25%))
+    rotate(calc(var(--disc, var(--centre)) * 58deg));
   box-shadow:
     2px 3px 5px #0008,
     inset 0 0 0 2px #292938;
@@ -652,7 +659,8 @@ body:has(.records) {
     margin-top: 2svh;
   }
   .sleeve {
-    --step: 63%;
+    --step: 66%;
+    --spread: 16%;
   }
   .selector {
     gap: 1px;
