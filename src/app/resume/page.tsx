@@ -1,3 +1,4 @@
+import { sharing } from "@/lib/sharing";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { Contact, Arrow } from "@/components/Contact";
@@ -5,7 +6,7 @@ import { projects } from "@/data/projects";
 import { companySystems } from "@/data/work";
 import styles from "./career.module.css";
 
-export const metadata = { title: "Experience", description: site.description };
+export const metadata = sharing("resume");
 
 export default function Experience() {
   return (
@@ -133,7 +134,7 @@ export default function Experience() {
         </article>
       </section>
 
-      <section>
+      <section id="education">
         <h2>Education</h2>
         <article className={styles.entry}>
           <div className={styles.meta}>
@@ -143,9 +144,6 @@ export default function Experience() {
           <div>
             <h3>Cardiff University</h3>
             <p>MSc Data Science and Analytics</p>
-            <Link href="/projects#university-projects">
-              Early projects <Arrow />
-            </Link>
           </div>
         </article>
         <article className={styles.entry}>

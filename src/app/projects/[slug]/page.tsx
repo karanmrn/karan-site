@@ -1,3 +1,4 @@
+import { sharing } from "@/lib/sharing";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CaseStudyLayout } from "@/components/CaseStudyLayout";
@@ -23,10 +24,7 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
-    title: project.title,
-    description: project.summary,
-  };
+  return sharing("projects", { ...project, slug });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

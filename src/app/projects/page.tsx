@@ -1,9 +1,7 @@
+import { sharing } from "@/lib/sharing";
 import { Showcase } from "@/components/Showcase";
 import { Source } from "@/components/Source";
-export const metadata = {
-  title: "Projects",
-  description: "Pubmaxxing, Evie and my open-source work.",
-};
+export const metadata = sharing("projects");
 export default function ProjectsPage() {
   return (
     <main className="frame inner selected-work" id="main-content">

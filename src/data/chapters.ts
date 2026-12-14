@@ -54,7 +54,7 @@ export const chapters = [
     track: 6,
     story:
       "After working on product data in Chennai, I moved to Wales for my MSc. At Cardiff University I studied data science and analytics and represented other students.",
-    link: "/resume",
+    link: "/resume#education",
     action: "See my education",
     alternate:
       "Imagine I stayed in research. My next study would ask when people trust a model more than the evidence behind it.",

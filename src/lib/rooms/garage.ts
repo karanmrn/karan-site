@@ -330,6 +330,25 @@ export function garage(s: SetDesign) {
       0.93,
     );
   });
+  // A wall-mounted display near the helmet. Open the original thread from the room.
+  s.at(5.72, 2.23, 1.8, -half, () => {
+    s.box(0, 0, 0, 1.69, 1.14, 0.08, carbon);
+    s.wall(0, 0, 0.049, 1.6, 1.05, (c, w, h) => {
+      c.fillStyle = "#10141c";
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = "#a1adca";
+      c.font = "44px monospace";
+      c.fillText("@karansznx     /     23 OCT 23", 55, 109);
+      c.fillStyle = "#fff7e6";
+      c.font = "bold 82px Arial";
+      c.fillText("I FINALLY MET", 55, 285);
+      c.fillText("LEWIS HAMILTON!!", 55, 392, 850);
+      c.fillStyle = "#ffcd3b";
+      c.font = "42px monospace";
+      c.fillText("44    /    OPEN ON X", 55, 545);
+    });
+    s.hit("Meeting Lewis · X", "lewis", 0, 0, 0.06, 1.65, 1.1, 0.1);
+  });
   s.at(5.42, 0, -0.17, -half, () => {
     s.box(0, 0.49, 0, 1.57, 0.98, 1.11, carbon);
     s.box(0, 1.01, 0, 1.68, 0.06, 1.16, 0xffce61, s.light);

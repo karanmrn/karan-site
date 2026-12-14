@@ -27,14 +27,22 @@ export async function GET() {
             /^[\w.-]+\/[\w.-]+$/.test(e.repo.name) &&
             Number.isFinite(Date.parse(e.created_at)) &&
             (e.type === "PushEvent" ||
-              (e.type === "PullRequestEvent" && e.payload.action === "opened")),
+              (e.type === "ReleaseEvent" &&
+                e.payload?.action === "published") ||
+              (e.type === "PullRequestEvent" &&
+                e.payload?.action === "opened")),
         )
         .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0];
       if (item)
         return Response.json(
           {
             repo: item.repo.name,
-            action: item.type === "PushEvent" ? "Pushed" : "Opened PR",
+            action:
+              item.type === "ReleaseEvent"
+                ? "Released"
+                : item.type === "PushEvent"
+                  ? "Pushed"
+                  : "Opened PR",
             date: item.created_at,
           },
           { headers: { "Cache-Control": "public, max-age=300, s-maxage=600" } },

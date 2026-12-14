@@ -7,7 +7,7 @@ import { featured, projectLink } from "@/data/featured";
 import { music } from "@/data/music";
 import { chapters } from "@/data/chapters";
 import { companySystems } from "@/data/work";
-import repos from "@/data/repositories.json";
+import { useStations, type Station } from "./useStations";
 import { site } from "@/lib/site";
 import { Cover } from "./Cover";
 import { useWorld } from "./World";
@@ -55,8 +55,7 @@ const actions: Entry[] = [
     kind: "App",
     action: "/os?app=map",
     hint: "projects map repository code",
-    detail:
-      "I mapped my GitHub projects onto Tube lines. Pick a stop to see the code.",
+    detail: "Follow the Riverside line or search my public repositories.",
   },
   {
     label: "Terminal",
@@ -172,17 +171,21 @@ const other: Entry[] = [
     detail: "Return to the starting view of the desk.",
   },
   ...posts,
-  ...repos.map((r) => ({
-    label: r.name,
-    kind: "Repository",
-    action: site.github + "/" + r.name,
-    detail: [r.language, r.year, r.fork ? "Fork" : "GitHub"]
-      .filter(Boolean)
-      .join(" · "),
-  })),
 ];
-const entries = [...actions, ...other];
-function find(text: string) {
+function find(text: string, repos: Station[]) {
+  const entries: Entry[] = [
+    ...actions,
+    ...other,
+    ...repos.map((r) => ({
+      label: r.name,
+      kind: "Repository",
+      action: site.github + "/" + r.name,
+      detail: [r.language, r.year, r.fork ? "Fork" : "GitHub"]
+        .filter(Boolean)
+        .join(" · "),
+    })),
+  ];
+
   const q = text.toLowerCase().trim();
   if (!q) return actions.slice(0, 3);
   return entries
@@ -314,7 +317,8 @@ export function Finder({ run }: { run: (action: string) => void }) {
   const input = useRef<HTMLInputElement>(null),
     list = useRef<HTMLDivElement>(null);
   const { visit } = useWorld();
-  const results = find(query),
+  const repos = useStations();
+  const results = find(query, repos),
     row = results[index];
   useEffect(() => {
     input.current?.focus({ preventScroll: true });

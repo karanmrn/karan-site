@@ -3,7 +3,6 @@ import type { Room } from "@/lib/rooms/kit";
 export function useRoomNews(room: Room) {
   const [news, set] = useState("");
   useEffect(() => {
-    if (room === "pub") return;
     const controller = new AbortController();
     let timer: number;
     async function read() {
@@ -11,16 +10,24 @@ export function useRoomNews(room: Room) {
       let next = "";
       try {
         const desk = room === "os";
-        const res = await fetch(desk ? "/api/desk" : "/api/weekend", {
-          priority: "low",
-          signal: AbortSignal.any([
-            controller.signal,
-            AbortSignal.timeout(4900),
-          ]),
-        });
+        const res = await fetch(
+          room === "pub" ? "/api/pints" : desk ? "/api/desk" : "/api/weekend",
+          {
+            priority: "low",
+            signal: AbortSignal.any([
+              controller.signal,
+              AbortSignal.timeout(4900),
+            ]),
+          },
+        );
         if (res.ok && res.status !== 204) {
           const item = await res.json();
-          if (desk && item.repo) {
+          if (room === "pub" && Array.isArray(item)) {
+            next = item
+              .slice(0, 3)
+              .map((row) => [row.pub, row.drink, row.price].join(" · "))
+              .join("\n");
+          } else if (desk && item.repo) {
             const day = new Date(item.date).toLocaleDateString("en-GB", {
               day: "numeric",
               month: "short",

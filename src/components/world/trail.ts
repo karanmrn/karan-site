@@ -21,6 +21,7 @@ export function remember(path: string) {
 export function forget() {
   try {
     localStorage.removeItem(key);
+    localStorage.removeItem("szn:vinyl");
   } catch {}
   window.dispatchEvent(new Event("clear-trail"));
 }

@@ -1,3 +1,5 @@
+import { sharing } from "@/lib/sharing";
+export const metadata = sharing("home");
 import { Voyage, FlightLink } from "@/components/world/Voyage";
 
 import { LocalTime } from "@/components/LocalTime";
@@ -28,7 +30,7 @@ export default function Home() {
               </a>
               .
             </p>
-            <p>I’m mapping what a pint costs across London.</p>
+            <p>First principles, full AI psychosis.</p>
             <div className="hero-links">
               <FlightLink />
             </div>

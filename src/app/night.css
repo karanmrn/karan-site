@@ -659,7 +659,9 @@ dialog::backdrop {
     padding-top: 9px;
   }
   .identity p + p {
-    display: none;
+    font-size: 14px;
+    line-height: 1.25;
+    margin-top: 3px;
   }
   .intro h1 {
     font-size: clamp(54px, 9.8svh, 74px);

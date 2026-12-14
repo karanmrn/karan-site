@@ -1,4 +1,6 @@
 "use client";
+import { compactDevice, monitorMotion, frameBudget } from "@/lib/motion";
+import { riverside, stations } from "./world/useStations";
 import { useEffect, useRef, useState } from "react";
 import { useWorld } from "./world/World";
 import Link from "next/link";
@@ -89,6 +91,7 @@ function Control({
 
 export function River() {
   const path = usePathname();
+  useEffect(monitorMotion, []);
   const node = useRef<HTMLCanvasElement>(null);
   const {
     daylight,
@@ -174,6 +177,8 @@ export function River() {
       scroll = 0,
       last = 0,
       delay = 0;
+    const budget = frameBudget("river");
+    let resolution = compactDevice() ? 0.74 : 1;
     let route = flight(0);
     let sun = Number(document.documentElement.dataset.theme === "light");
     let trail: HTMLElement | null = null;
@@ -236,6 +241,10 @@ export function River() {
       if (state.playing && now - last < delay) {
         wake();
         return;
+      }
+      if (budget(now, state.playing && delay === 0)) {
+        resolution = Math.max(0.6, resolution * 0.83);
+        resize();
       }
       const dt = Math.min(64, now - last);
       last = now;
@@ -315,16 +324,25 @@ export function River() {
     function resize() {
       const w = el.clientWidth,
         h = el.clientHeight;
-      const ratio = Math.min(
-        Math.max(devicePixelRatio, 1.25),
-        2,
-        Math.sqrt(2400000 / (w * h)),
-      );
+      const ratio =
+        resolution *
+        Math.min(
+          Math.max(devicePixelRatio, 1.25),
+          2,
+          Math.sqrt(2400000 / (w * h)),
+        );
       const width = Math.max(1, Math.round(w * ratio)),
         height = Math.max(1, Math.round(h * ratio));
       if (el.width !== width) el.width = width;
       if (el.height !== height) el.height = height;
       update();
+    }
+    let loaded = false;
+    async function populate() {
+      const rows = await stations();
+      if (!loaded) return;
+      engine?.projects(riverside(rows).map((r) => r.name));
+      wake();
     }
     function initialise() {
       try {
@@ -334,6 +352,7 @@ export function River() {
       }
       lastTrip = -2;
       show(!!engine);
+      if (loaded) void populate();
       resize();
     }
     function lost(e: Event) {
@@ -417,9 +436,15 @@ export function River() {
     el.addEventListener("webglcontextrestored", initialise);
 
     initialise();
+    const timer = window.setTimeout(() => {
+      loaded = true;
+      if (engine) void populate();
+    }, 2200);
     update();
     return () => {
       cancelAnimationFrame(frame);
+      loaded = false;
+      clearTimeout(timer);
       engine?.dispose();
       observer.disconnect();
       trackSize.disconnect();

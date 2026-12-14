@@ -1,8 +1,9 @@
+import { sharing } from "@/lib/sharing";
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { Arrow, Contact } from "@/components/Contact";
 
-export const metadata = { title: "About", description: site.description };
+export const metadata = sharing("about");
 export default function AboutPage() {
   return (
     <main id="main-content" className="frame inner reading">

@@ -3,153 +3,53 @@ import { activity } from "@/data/studio";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useWorld } from "@/components/world/World";
-import repos from "@/data/repositories.json";
+import snapshot from "@/data/repositories.json";
 import { site } from "@/lib/site";
 import { remember } from "@/components/Contact";
-const lines = [
-  [
-    "Agents",
-    "#bc9dff",
-    "Evie",
-    "kstack",
-    "firstmate",
-    "fleet-deck",
-    "WorldKnowledge",
-  ],
-  [
-    "Data",
-    "#83c8ff",
-    "Azure-Databricks-Project",
-    "dbt-project",
-    "pubmaxxing",
-    "Kafka-Real-Time-Stock-Market-Project",
-    "TaskDE",
-  ],
-  [
-    "Products",
-    "#ffc466",
-    "Evie",
-    "pubmaxx-webmcp",
-    "pubmaxxing",
-    "karan-site",
-    "Momentum",
-  ],
-  [
-    "Open source",
-    "#83e8ba",
-    "kstack",
-    "firstmate",
-    "no-mistakes",
-    "grok-ship",
-    "mac-studio-setup",
-  ],
-  [
-    "Experiments",
-    "#ff7f82",
-    "Cut36",
-    "room-miner",
-    "AgentMarxet",
-    "agent-reel",
-    "WorldKnowledge",
-  ],
-];
+import { riverside, useStations } from "@/components/world/useStations";
+
 export function ArchiveMap() {
-  const [pick, select] = useState("Evie");
+  const repos = useStations();
   const [search, query] = useState("");
-  const results = repos.filter((r) =>
-    r.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  const repo = repos.find((r) => r.name === pick)!;
+  const term = search.trim().toLowerCase();
+  const results = term
+    ? repos.filter((repo) => repo.name.toLowerCase().includes(term))
+    : riverside(repos);
   return (
     <div className="transit">
-      <div className="section-row">
-        <h2>GitHub Underground</h2>
-        <Link className="textlink" href="/projects">
-          All {repos.length} repositories ↗
-        </Link>
-      </div>
-      <p>
-        Pick a station. Double rings connect projects on more than one line.
-      </p>
+      <h2>GitHub Underground</h2>
       <input
         className="field"
+        type="search"
         aria-label="Find a station"
-        placeholder="Find any public repository"
+        placeholder="Search repositories"
         value={search}
         onChange={(e) => query(e.target.value)}
       />
-      {search.trim() ? (
-        <div className="station-results">
-          {results.length ? (
-            results.map((r) => (
-              <button
-                className="chip"
-                key={r.name}
-                aria-pressed={r.name === pick}
-                onClick={() => {
-                  select(r.name);
-                  remember(r.name);
-                }}
-              >
-                {r.name} {r.fork ? "· Fork" : ""}
-              </button>
-            ))
-          ) : (
-            <p>No matching repository.</p>
-          )}
-        </div>
-      ) : (
-        <div className="tracks">
-          {lines.map(([area, c, ...names]) => (
-            <div key={area} style={{ "--route": c } as React.CSSProperties}>
-              <b>{area}</b>
-              {names.map((name) => (
-                <button
-                  key={name}
-                  onClick={() => {
-                    select(name);
-                    remember(name);
-                  }}
-                  aria-pressed={name === pick}
-                >
-                  <i
-                    className={
-                      lines.filter((l) => l.includes(name)).length > 1
-                        ? "junction"
-                        : ""
-                    }
-                  />
-                  {name
-                    .replace(
-                      "Kafka-Real-Time-Stock-Market-Project",
-                      "Kafka stocks",
-                    )
-                    .replace("Azure-Databricks-Project", "Azure")
-                    .replace("mac-studio-setup", "Mac Studio")}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="route-link">
-        <div>
-          <strong>{repo.name}</strong>
-          <br />
-          <small>
-            {repo.language || "Repository"} · {repo.year}{" "}
-            {repo.fork ? "· Fork" : ""}
-          </small>
-        </div>
-        <a
-          className="chip"
-          href={site.github + "/" + repo.name}
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub ↗
-        </a>
-      </div>
+      <p className="line-caption" role="status">
+        {term
+          ? results.length === 1
+            ? "1 match"
+            : results.length + " matches"
+          : "Riverside line"}
+      </p>
+      <nav
+        aria-label="Repositories"
+        className={term ? "station-results" : "stations"}
+      >
+        {results.map((repo) => (
+          <a
+            key={repo.name}
+            href={site.github + "/" + repo.name}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => remember(repo.name)}
+          >
+            <span>{repo.name}</span>
+            <small>{repo.fork ? "Fork" : repo.language || repo.year}</small>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }
@@ -235,13 +135,13 @@ export function Fingerprint() {
     [yaw, turn] = useState(0);
   const { paused } = useWorld(),
     node = useRef<HTMLCanvasElement>(null);
-  const group = repos.filter((r) => r.year <= year);
+  const group = snapshot.filter((r) => r.year <= year);
   const commits = activity[year - 2018];
   useEffect(() => {
     const canvas = node.current!,
       ctx = canvas.getContext("2d")!;
     const spin = performance.now();
-    const count = repos.filter((r) => r.year <= year);
+    const count = snapshot.filter((r) => r.year <= year);
     let raf = 0,
       last = 0;
     const draw = (t: number) => {
