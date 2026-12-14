@@ -1,6 +1,6 @@
 "use client";
 import { compactDevice, monitorMotion, frameBudget } from "@/lib/motion";
-import { stations } from "./world/useStations";
+import { riverside, stations } from "./world/useStations";
 import { useEffect, useRef, useState } from "react";
 import { useWorld } from "./world/World";
 import Link from "next/link";
@@ -341,12 +341,7 @@ export function River() {
     async function populate() {
       const rows = await stations();
       if (!loaded) return;
-      engine?.projects(
-        rows
-          .filter((r) => !r.fork)
-          .slice(0, 6)
-          .map((r) => r.name),
-      );
+      engine?.projects(riverside(rows).map((r) => r.name));
       wake();
     }
     function initialise() {

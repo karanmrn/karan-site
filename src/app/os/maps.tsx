@@ -6,194 +6,50 @@ import { useWorld } from "@/components/world/World";
 import snapshot from "@/data/repositories.json";
 import { site } from "@/lib/site";
 import { remember } from "@/components/Contact";
-import { useStations } from "@/components/world/useStations";
-const lines = [
-  [
-    "Agents",
-    "#bc9dff",
-    "Evie",
-    "kstack",
-    "firstmate",
-    "fleet-deck",
-    "WorldKnowledge",
-  ],
-  [
-    "Data",
-    "#83c8ff",
-    "Azure-Databricks-Project",
-    "dbt-project",
-    "pubmaxxing",
-    "Kafka-Real-Time-Stock-Market-Project",
-    "TaskDE",
-  ],
-  [
-    "Products",
-    "#ffc466",
-    "Evie",
-    "pubmaxx-webmcp",
-    "pubmaxxing",
-    "karan-site",
-    "Momentum",
-  ],
-  [
-    "Open source",
-    "#83e8ba",
-    "kstack",
-    "firstmate",
-    "no-mistakes",
-    "grok-ship",
-    "mac-studio-setup",
-  ],
-  [
-    "Experiments",
-    "#ff7f82",
-    "Cut36",
-    "room-miner",
-    "AgentMarxet",
-    "agent-reel",
-    "WorldKnowledge",
-  ],
-];
+import { riverside, useStations } from "@/components/world/useStations";
+
 export function ArchiveMap() {
   const repos = useStations();
-  const [since, compare] = useState(0);
-  useEffect(() => {
-    if (repos === snapshot) return;
-    const clear = () => compare(0);
-    const id = requestAnimationFrame(() => {
-      try {
-        compare(Number(localStorage.getItem("szn:underground")) || 0);
-        localStorage.setItem("szn:underground", String(Date.now()));
-      } catch {}
-    });
-    window.addEventListener("clear-trail", clear);
-    return () => {
-      cancelAnimationFrame(id);
-      window.removeEventListener("clear-trail", clear);
-    };
-  }, [repos]);
-  const changes = repos.filter(
-    (r) => !r.fork && r.pushed && Date.parse(r.pushed) > since,
-  );
-  const network = [
-    [
-      "Riverside",
-      "#f6a06e",
-      ...repos
-        .filter((r) => !r.fork)
-        .slice(0, 6)
-        .map((r) => r.name),
-    ],
-    ...lines,
-  ];
-  const [pick, select] = useState("Evie");
   const [search, query] = useState("");
-  const results = repos.filter((r) =>
-    r.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-  const repo = repos.find((r) => r.name === pick) ?? repos[0];
+  const term = search.trim().toLowerCase();
+  const results = term
+    ? repos.filter((repo) => repo.name.toLowerCase().includes(term))
+    : riverside(repos);
   return (
     <div className="transit">
-      <div className="section-row">
-        <h2>GitHub Underground</h2>
-        <Link className="textlink" href={site.github + "?tab=repositories"}>
-          All {repos.length} repositories ↗
-        </Link>
-      </div>
-      <p>
-        {since && changes.length
-          ? changes.length +
-            (changes.length === 1 ? " project updated" : " projects updated") +
-            " since your last visit. "
-          : ""}
-        Riverside shows my six latest projects by the London Eye.
-      </p>
+      <h2>GitHub Underground</h2>
       <input
         className="field"
+        type="search"
         aria-label="Find a station"
-        placeholder="Find any public repository"
+        placeholder="Search repositories"
         value={search}
         onChange={(e) => query(e.target.value)}
       />
-      {search.trim() ? (
-        <div className="station-results">
-          {results.length ? (
-            results.map((r) => (
-              <button
-                className="chip"
-                key={r.name}
-                aria-pressed={r.name === pick}
-                onClick={() => {
-                  select(r.name);
-                  remember(r.name);
-                }}
-              >
-                {r.name} {r.fork ? "· Fork" : ""}
-              </button>
-            ))
-          ) : (
-            <p>No matching repository.</p>
-          )}
-        </div>
-      ) : (
-        <div className="tracks">
-          {network.map(([area, c, ...names]) => (
-            <div
-              key={area}
-              style={
-                { "--route": c, "--count": names.length } as React.CSSProperties
-              }
-            >
-              <b>{area}</b>
-              {names
-                .filter((name) => repos.some((r) => r.name === name))
-                .map((name) => (
-                  <button
-                    key={name}
-                    onClick={() => {
-                      select(name);
-                      remember(name);
-                    }}
-                    aria-pressed={name === repo.name}
-                  >
-                    <i
-                      className={
-                        network.filter((l) => l.includes(name)).length > 1
-                          ? "junction"
-                          : ""
-                      }
-                    />
-                    {name
-                      .replace(
-                        "Kafka-Real-Time-Stock-Market-Project",
-                        "Kafka stocks",
-                      )
-                      .replace("Azure-Databricks-Project", "Azure")
-                      .replace("mac-studio-setup", "Mac Studio")}
-                  </button>
-                ))}
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="route-link">
-        <div>
-          <strong>{repo.name}</strong>
-          <br />
-          <small>
-            {repo.language || "Repository"} · {repo.year}{" "}
-            {repo.fork ? "· Fork" : ""}
-          </small>
-        </div>
-        <a
-          className="chip"
-          href={site.github + "/" + repo.name}
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub ↗
-        </a>
-      </div>
+      <p className="line-caption" role="status">
+        {term
+          ? results.length === 1
+            ? "1 match"
+            : results.length + " matches"
+          : "Riverside line"}
+      </p>
+      <nav
+        aria-label="Repositories"
+        className={term ? "station-results" : "stations"}
+      >
+        {results.map((repo) => (
+          <a
+            key={repo.name}
+            href={site.github + "/" + repo.name}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => remember(repo.name)}
+          >
+            <span>{repo.name}</span>
+            <small>{repo.fork ? "Fork" : repo.language || repo.year}</small>
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

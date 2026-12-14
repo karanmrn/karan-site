@@ -134,7 +134,7 @@ export default function Experience() {
         </article>
       </section>
 
-      <section>
+      <section id="education">
         <h2>Education</h2>
         <article className={styles.entry}>
           <div className={styles.meta}>
@@ -144,9 +144,6 @@ export default function Experience() {
           <div>
             <h3>Cardiff University</h3>
             <p>MSc Data Science and Analytics</p>
-            <Link href="/projects#university-projects">
-              Early projects <Arrow />
-            </Link>
           </div>
         </article>
         <article className={styles.entry}>

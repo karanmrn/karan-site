@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import snapshot from "@/data/repositories.json";
-export type Station = (typeof snapshot)[number] & { pushed?: string };
+export type Station = (typeof snapshot)[number];
+
+export function riverside(repos: Station[]) {
+  return repos.filter((repo) => !repo.fork).slice(0, 6);
+}
 let cached: Station[] | undefined;
 let expires = 0;
 let pending: Promise<Station[]> | undefined;

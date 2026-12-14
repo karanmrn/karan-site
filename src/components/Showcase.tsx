@@ -1,7 +1,6 @@
 "use client";
-import { ProjectDemo } from "./ProjectDemo";
 import { useWorld } from "./world/World";
-
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { featured, projectLink } from "@/data/featured";
 import { Arrow, remember } from "./Contact";
@@ -107,7 +106,6 @@ function Project({ item }: { item: (typeof featured)[number] }) {
           <small>{item.category}</small>
           <h2>{item.name}</h2>
           <p>{item.detail}</p>
-          <ProjectDemo name={item.name} />
 
           <div className="options">
             <a
@@ -129,14 +127,9 @@ function Project({ item }: { item: (typeof featured)[number] }) {
                 Ask Evie
               </button>
             ) : (
-              <a
-                className="outline-link"
-                href={item.url + "/tree/master/skills/ci-failure-attribution"}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Read the skill <Arrow />
-              </a>
+              <Link className="outline-link" href={"/os?app=lab"}>
+                Open the lab
+              </Link>
             )}
           </div>
         </div>

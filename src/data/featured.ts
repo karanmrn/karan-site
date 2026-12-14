@@ -22,7 +22,7 @@ export const featured = [
     category: "Open source · AI agents",
     summary: "The skills I use to run coding agents across my Macs.",
     detail:
-      "When a test fails, I want to know if my change broke it. Here’s how one kstack skill compares two runs.",
+      "I use kstack to compare answers from several agents and clean up old Git worktrees. It includes five skills I wrote, alongside work from other developers.",
     url: "https://github.com/karanmrn/kstack",
     action: "View on GitHub",
   },

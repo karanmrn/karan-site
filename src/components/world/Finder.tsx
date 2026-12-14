@@ -55,8 +55,7 @@ const actions: Entry[] = [
     kind: "App",
     action: "/os?app=map",
     hint: "projects map repository code",
-    detail:
-      "I mapped my GitHub projects onto Tube lines. Pick a stop to see the code.",
+    detail: "Follow the Riverside line or search my public repositories.",
   },
   {
     label: "Terminal",

@@ -5,7 +5,6 @@ type Repository = {
   fork: boolean;
   language: string | null;
   created_at: string;
-  pushed_at: string;
 };
 export async function GET() {
   try {
@@ -35,7 +34,6 @@ export async function GET() {
           language: r.language || "",
           year: new Date(r.created_at).getUTCFullYear(),
           fork: r.fork === true,
-          pushed: r.pushed_at,
         });
       }
       if (list.length < 100) break;

@@ -21,27 +21,20 @@ try {
   await p.route("**/api/underground", (r) =>
     r.fulfill({
       json: [
-        {
-          name: "river-check",
+        ...Array.from({ length: 7 }, (_, index) => ({
+          name: index === 0 ? "river-check" : "station-" + index,
           year: 2026,
-          pushed: new Date().toISOString(),
           fork: false,
           language: "Swift",
-        },
+        })),
+        { name: "search-only", year: 2026, fork: true, language: "TypeScript" },
       ],
     }),
   );
-  await p.route("**/api/weekend?calendar", (r) =>
-    r.fulfill({
-      json: [
-        {
-          name: "British Grand Prix",
-          start: "2026-07-05T14:00:00Z",
-          past: true,
-        },
-      ],
-    }),
-  );
+  let calendarRequested = false;
+  p.on("request", (r) => {
+    if (r.url().includes("/api/weekend?calendar")) calendarRequested = true;
+  });
   await p.route("**/api/now-playing", (r) => r.fulfill({ status: 204 }));
   await p.goto(origin);
   await p
@@ -60,33 +53,55 @@ try {
     (await p.request.get(origin + "/Karan-Manoharan-CV.pdf")).status(),
     404,
   );
-  await p.getByRole("link", { name: /Early projects/ }).click();
-  const heading = p.getByRole("heading", { name: "Early projects" });
-  await heading.waitFor();
+  assert.equal(await p.locator('[href*="university-projects"]').count(), 0);
+  await p.goto(origin + "/seasons#4");
+  await p.getByRole("link", { name: "See my education" }).click();
+  await p.waitForURL("**/resume#education");
   await p.waitForFunction(() => {
-    const y = document
-      .getElementById("university-projects")
-      ?.getBoundingClientRect().top;
-    return y > innerHeight * 0.34 && y < innerHeight * 0.6;
+    const heading = document
+      .querySelector("#education h2")
+      ?.getBoundingClientRect();
+    return (
+      heading &&
+      heading.top > innerHeight * 0.34 &&
+      heading.bottom < innerHeight
+    );
   });
-  assert.equal(await p.locator("#university-projects a").count(), 7);
-  await p.goto(origin + "/projects#evie");
-  await p.getByLabel("Remember a preference").fill("a quiet table");
-  await p.getByText(/Next time I’ll look for a quiet table/).waitFor();
-  await p.goto(origin + "/projects#kstack");
-  await p.getByLabel(/also fails/).uncheck();
-  await p.getByText(/Only this branch/).waitFor();
+  await p.goto(origin + "/projects");
+  assert.equal(await p.locator(".gallery article").count(), 3);
+  assert.deepEqual(
+    await p
+      .locator("main > section")
+      .evaluateAll((nodes) => nodes.map((n) => n.id)),
+    ["open-source", "contributions"],
+  );
+  for (const project of ["Evie", "kstack"]) {
+    await p.getByRole("button", { name: "Explore " + project }).click();
+    const dialog = p.getByRole("dialog", { name: project });
+    await dialog.getByRole("link", { name: /View on GitHub/ }).waitFor();
+    assert.equal(await dialog.locator("input,output,.sample").count(), 0);
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  }
   await p.goto(origin + "/os?app=map");
-  await p.getByRole("button", { name: "river-check" }).click();
+  const map = p.locator(".transit");
+  const station = map.getByRole("link", { name: /river-check/ });
+  await station.waitFor();
   assert.equal(
-    await p.locator(".transit .route-link a").getAttribute("href"),
+    await station.getAttribute("href"),
     "https://github.com/karanmrn/river-check",
   );
+  assert.equal(await map.getByRole("link").count(), 6);
+  assert.ok(await map.evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await p.getByLabel("Find a station").fill("search-only");
+  await map.getByRole("link", { name: /search-only/ }).waitFor();
+  assert.equal(await map.getByRole("link").count(), 1);
   await p.goto(origin + "/os?app=terminal");
   await p.getByLabel("Terminal command").fill("box box");
   await p.getByLabel("Terminal command").press("Enter");
   await p.locator(".console a").click();
-  await p.getByText("British Grand Prix").waitFor();
+  await p.getByLabel("Pit lap").waitFor();
+  assert.equal(await p.locator(".race-dates").count(), 0);
+  assert.equal(calendarRequested, false);
   await p.goto(origin + "/after-hours?mode=radio");
   await p.waitForFunction(() => localStorage.getItem("szn:vinyl") === "1");
   await p.reload();
@@ -110,7 +125,7 @@ try {
   assert.equal(overlap, false, "The postmark covers the title");
   assert.deepEqual(errors, []);
   console.log(
-    "PASS mobile prices, no CV download, anchors, project demos, stations, terminal, calendar, vinyl and chapter title",
+    "PASS mobile prices, no CV download, education, minimal projects, stations, pit strategy, vinyl and chapter title",
   );
 } finally {
   await browser.close();

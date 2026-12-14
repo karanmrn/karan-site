@@ -12,11 +12,10 @@ const failures = [],
   images = new Set();
 for (const url of urls) {
   const html = await (await fetch(base + url.pathname)).text();
-  if (
-    url.pathname === "/projects" &&
-    !html.includes('id="university-projects"')
-  )
-    failures.push("No anchor for Early projects");
+  if (html.includes("university-projects"))
+    failures.push("Obsolete university section or link on " + url.pathname);
+  if (url.pathname === "/resume" && !html.includes('id="education"'))
+    failures.push("Missing Education destination for Seasons");
   if (
     !html.includes(
       'property="og:url" content="' + url.href.replace(/\/$/, "") + '"',

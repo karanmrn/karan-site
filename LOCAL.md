@@ -77,7 +77,7 @@ The existing home link offers to resume the last saved room, page or river stop.
 
 The Experience page has no CV download. Karan will supply a new CV separately.
 
-The three prices on the bar come from the public Pubmaxxing homepage. If its markup changes, the board clears. The six most recently pushed original public repositories determine the buildings near the London Eye. GitHub Underground uses the same list for Riverside. The return visit count records pushes since the last map visit in this browser.
+The three prices on the bar come from the public Pubmaxxing homepage. If its markup changes, the board clears. The six most recently pushed original public repositories determine the buildings near the London Eye. GitHub Underground shows those same projects on one Riverside line. Each station opens its repository. Search includes public forks and older work.
 
 Karan Radio works without Spotify credentials. Showing the owner's listening activity is optional. Use a dedicated Spotify authorisation with the `user-read-currently-playing` scope. Set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` and `SPOTIFY_REFRESH_TOKEN` only in the server environment. Set `SHOW_SPOTIFY_PLAYBACK=true` only when the owner wants to publish the current track. Keep all secrets out of Git. The radio hides the track when playback stops or authorisation expires.
 
