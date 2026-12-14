@@ -27,13 +27,13 @@ const issuerCount = new Set(
 
 export default function CertificationsPage() {
   return (
-    <main className="py-16 sm:py-24">
-      <Container size="wide">
+    <main id="main-content" className="py-16 sm:py-24">
+      <Container size="wide" className="certificates">
         <section className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-end">
           <SectionHeader
-            eyebrow="Certifications"
-            title="A credential trail across the systems Karan actually builds."
-            description="This section is intentionally grouped by hiring signal: data engineering, SQL depth, cloud platform work, Python, BI, and product thinking. Credential links are included where provided."
+            headingLevel="h1"
+            title="Certifications"
+            description="Courses and assessments I’ve completed in data engineering, cloud computing and analytics."
           />
           <div className="grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-3">
             <div className="bg-background/95 p-5">
@@ -68,11 +68,7 @@ export default function CertificationsPage() {
         </section>
 
         <section className="mt-16">
-          <SectionHeader
-            eyebrow="Featured"
-            title="The credentials that reinforce the senior data-engineering story."
-            description="This is the first set a CTO or founder should notice before scanning the full archive."
-          />
+          <SectionHeader eyebrow="Featured" title="Data engineering" />
           <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {featuredCertifications.map((certification, index) => (
               <CertificationCard

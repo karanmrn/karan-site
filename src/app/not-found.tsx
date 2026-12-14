@@ -3,7 +3,7 @@ import { Container } from "@/components/Container";
 
 export default function NotFound() {
   return (
-    <main className="py-32">
+    <main id="main-content" className="py-32">
       <Container>
         <p className="text-xs uppercase tracking-[0.18em] text-accent-soft">
           404

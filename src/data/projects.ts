@@ -51,9 +51,9 @@ export const projects: Project[] = [
     title: "Snowflake Iceberg Lakehouse Platform",
     summary:
       "A Snowflake Iceberg lakehouse unifying Finance, Sales, Procurement, and Operations data across 1,389 outlets.",
-    focus: "Pets Choice / Senior Data Engineer",
+    focus: "Pets Choice / Senior AI Data Engineer",
     tags: ["Snowflake", "Iceberg", "Lakehouse", "Commercial Data"],
-    status: "November 2024 - Present",
+    status: "Commercial analytics",
     state: "SHIPPED · PRODUCTION",
     architecture: {
       title: "What I built",
@@ -96,27 +96,6 @@ export const projects: Project[] = [
         },
       ],
     },
-    evidence: {
-      title: "Platform evidence",
-      note: "Public repository screenshots and brand context make the work feel tangible without exposing internal dashboards or sensitive data.",
-      images: [
-        {
-          src: "https://github.com/user-attachments/assets/0ff562b8-6cbe-4ece-8bb7-42ff26db5ff5",
-          alt: "Snowflake data platform repository screenshot",
-          caption: "Snowflake platform repository evidence",
-        },
-        {
-          src: "https://github.com/user-attachments/assets/1ca2430a-1f20-428a-bfe4-051846303eb9",
-          alt: "Azure portal resources for Pets Choice data platform",
-          caption: "Azure resources behind the ingestion layer",
-        },
-        {
-          src: "https://github.com/user-attachments/assets/13781164-ba03-463c-9668-8bcded488828",
-          alt: "Azure Data Lake Gen2 containers for Pets Choice data platform",
-          caption: "ADLS Gen2 containers for parquet landing zones",
-        },
-      ],
-    },
     sections: [
       {
         title: "Problem",
@@ -135,7 +114,7 @@ export const projects: Project[] = [
       {
         title: "Constraints",
         body: [
-          "The confirmed scope was a Snowflake Iceberg lakehouse across 1,389 outlets, spanning Finance, Sales, Procurement, and Operations data.",
+          "I needed to combine sales, procurement, operations and finance data for 1,389 outlets.",
           "The platform had to support commercial questions without creating another disconnected reporting layer.",
         ],
       },
@@ -174,9 +153,9 @@ export const projects: Project[] = [
     title: "Semantic Metrics & Unit Economics Layer",
     summary:
       "A governed dbt semantic layer and unit-economics framework powering Power BI, Snowflake Intelligence, and ad-hoc SQL.",
-    focus: "Pets Choice / Senior Data Engineer",
+    focus: "Pets Choice / Senior AI Data Engineer",
     tags: ["dbt", "Semantic Layer", "Power BI", "Unit Economics"],
-    status: "November 2024 - Present",
+    status: "Commercial analytics",
     state: "SHIPPED · PRODUCTION",
     architecture: {
       title: "Metric operating layer",
@@ -215,8 +194,8 @@ export const projects: Project[] = [
       ],
     },
     evidence: {
-      title: "Commercial metric surface",
-      note: "The system turns product, customer, finance, rebate, and forecast data into a governed decision layer for commercial teams.",
+      title: "Brand reporting",
+      note: "The team could compare sales and margins by brand, customer or individual product.",
       images: [
         {
           src: "https://www.petschoice.co.uk/wp-content/uploads/2024/06/logo-webbox-new.png",
@@ -246,7 +225,7 @@ export const projects: Project[] = [
       {
         title: "Why it mattered",
         body: [
-          "This is the strongest business-impact case study because it connects governed metrics with concrete commercial decisions.",
+          "Sales and Finance needed the same margin calculation when they reviewed a customer account.",
           "The layer gave Power BI, Snowflake Intelligence, and ad-hoc SQL a common metric foundation.",
         ],
       },
@@ -275,8 +254,8 @@ export const projects: Project[] = [
         title: "Business impact",
         body: [
           "The framework helped Sales rebalance low-margin accounts and Finance optimise rebate structures.",
-          "It contributed to GBP 2.2M revenue growth analysis and a 15% commercial uplift claim, with public wording bounded to contribution rather than sole ownership.",
-          "The governed metric layer reduced analyst bottlenecks by 30%.",
+          "These models contributed to £2.2 million in revenue growth.",
+          "I also used Snowflake Cortex to extract pricing and rebate terms from supplier agreements.",
         ],
       },
       {
@@ -293,9 +272,9 @@ export const projects: Project[] = [
     title: "Databricks Streaming ML Feature Platform",
     summary:
       "Databricks Lakehouse pipelines processing 50M+ daily events via Kafka and Spark Structured Streaming for ML feature and reporting datasets.",
-    focus: "Tenacium DC / Data Engineer and Tech Lead",
+    focus: "Tenacium DC / Data Engineer (Tech Lead)",
     tags: ["Databricks", "Kafka", "Spark Streaming", "Great Expectations"],
-    status: "July 2023 - October 2024",
+    status: "Data engineering",
     state: "SHIPPED · PRODUCTION",
     architecture: {
       title: "Streaming reliability path",
@@ -344,8 +323,8 @@ export const projects: Project[] = [
       {
         title: "Why it mattered",
         body: [
-          "This work demonstrates my platform engineering, ML data infrastructure, team leadership, and production reliability experience.",
-          "The accurate claim is data infrastructure and datasets supporting ML models, not ownership of the ML models themselves.",
+          "Three production machine learning models depended on the data we supplied.",
+          "A failure in the pipeline could affect all three models at once.",
         ],
       },
       {
@@ -372,8 +351,8 @@ export const projects: Project[] = [
       {
         title: "Business impact",
         body: [
-          "The work supported 40% better team throughput and 60% fewer production bugs.",
-          "It cut data quality incidents from 80 to under 10 per month and reduced senior-leadership escalations.",
+          "Pipeline failures fell by 90% and production bugs fell by 60%.",
+          "Recurring data quality incidents fell to fewer than ten per month.",
           "It created reliable feature and reporting datasets for 3 production ML models.",
         ],
       },
